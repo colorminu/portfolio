@@ -835,6 +835,8 @@ img.is-broken {
 /* ---------------- 프로젝트 상세 ---------------- */
 
 .project-modal {
+  --detail-pad: clamp(12px, 2.2vw, 44px);
+  --detail-maxw: 1580px;
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -886,14 +888,14 @@ img.is-broken {
 }
 
 .project {
-  max-width: var(--maxw);
+  max-width: var(--detail-maxw);
   margin: 0 auto;
-  padding: clamp(32px, 5vw, 72px) var(--pad) clamp(70px, 9vw, 130px);
+  padding: clamp(22px, 3.4vw, 48px) var(--detail-pad) clamp(70px, 9vw, 130px);
 }
 
 .project-head {
   max-width: 900px;
-  margin-bottom: clamp(26px, 3.6vw, 44px);
+  margin-bottom: clamp(18px, 2.6vw, 34px);
 }
 
 .project-kicker {
@@ -1478,9 +1480,30 @@ img.is-broken {
   .project-title {
     font-size: clamp(25px, 7vw, 40px);
   }
+
+  .project-modal {
+    --detail-pad: 12px;
+  }
 }
 
 @media (max-width: 640px) {
+  .project-modal {
+    --detail-pad: 8px;
+  }
+
+  .project {
+    padding-top: 14px;
+    padding-bottom: clamp(56px, 14vw, 90px);
+  }
+
+  .project-head {
+    margin-bottom: 14px;
+  }
+
+  .project-media {
+    margin-bottom: 22px;
+  }
+
   .work-grid {
     grid-template-columns: 1fr;
   }
@@ -1496,6 +1519,7 @@ img.is-broken {
   .slider-foot {
     gap: 10px;
     margin-top: 8px;
+    padding: 0 4px;
   }
 
   .still-num {
