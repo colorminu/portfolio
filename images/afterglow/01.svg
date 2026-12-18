@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice" role="img">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#150a10"/>
+    <stop offset="0.52" stop-color="#3a1620"/>
+    <stop offset="1" stop-color="#0a0609"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.3" cy="0.4" r="0.55">
+    <stop offset="0" stop-color="#ff6a3d" stop-opacity="0.9"/>
+    <stop offset="0.45" stop-color="#ff6a3d" stop-opacity="0.28"/>
+    <stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0f090b"/>
+    <stop offset="1" stop-color="#080405"/>
+  </linearGradient>
+  <radialGradient id="vignette" cx="0.5" cy="0.48" r="0.78">
+    <stop offset="0.5" stop-color="#000000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000000" stop-opacity="0.62"/>
+  </radialGradient>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="96"/>
+  </filter>
+  <filter id="soft2" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="22"/>
+  </filter>
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<rect width="1600" height="900" fill="url(#glow)"/><circle cx="145" cy="546" r="85" fill="#ffb27a" opacity="0.26" filter="url(#soft2)"/>
+<circle cx="951" cy="537" r="86" fill="#ffd0a6" opacity="0.26" filter="url(#soft2)"/>
+<circle cx="551" cy="62" r="111" fill="#ffb27a" opacity="0.21" filter="url(#soft2)"/>
+<circle cx="1586" cy="227" r="55" fill="#ffb27a" opacity="0.14" filter="url(#soft2)"/>
+<circle cx="1200" cy="193" r="38" fill="#ffb27a" opacity="0.15" filter="url(#soft2)"/>
+<circle cx="286" cy="11" r="106" fill="#ffb27a" opacity="0.22" filter="url(#soft2)"/>
+<circle cx="769" cy="563" r="38" fill="#ffd0a6" opacity="0.27" filter="url(#soft2)"/>
+<circle cx="451" cy="281" r="62" fill="#ffb27a" opacity="0.29" filter="url(#soft2)"/>
+<circle cx="366" cy="478" r="36" fill="#ffd0a6" opacity="0.12" filter="url(#soft2)"/>
+<circle cx="1263" cy="43" r="51" fill="#ffb27a" opacity="0.16" filter="url(#soft2)"/>
+<path d="M 1009 380 L 1032 380 C 1108 468, 1204 477, 1276 513 C 1356 648, 1420 774, 1452 900 L 588 900 C 620 774, 684 648, 764 513 C 836 477, 932 468, 1009 380 Z" fill="#06060a"/>
+<ellipse cx="1020" cy="320" rx="59" ry="80" fill="#06060a"/>
+<path d="M 1040 249 A 59 80 0 0 1 1077 345" stroke="#ffd0a6" stroke-width="3.5" fill="none" opacity="0.6" filter="url(#soft2)"/>
+<path d="M 1140 464 C 1228 486, 1340 630, 1380 828" stroke="#ff6a3d" stroke-width="5.6" fill="none" opacity="0.45" filter="url(#soft2)"/>
+<rect x="0" y="810" width="1600" height="90" fill="#040204" opacity="0.75"/><rect width="1600" height="900" fill="url(#vignette)"/>
+<rect width="1600" height="900" filter="url(#grain)" opacity="0.075"/>
+<text x="45" y="862" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" letter-spacing="6.4" fill="#ffffff" opacity="0.24">SAMPLE STILL</text>
+</svg>

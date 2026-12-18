@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice" role="img">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#c3d3dd"/>
+    <stop offset="0.52" stop-color="#93adba"/>
+    <stop offset="1" stop-color="#41545e"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.3" cy="0.4" r="0.55">
+    <stop offset="0" stop-color="#fff0d2" stop-opacity="0.9"/>
+    <stop offset="0.45" stop-color="#fff0d2" stop-opacity="0.28"/>
+    <stop offset="1" stop-color="#fff0d2" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3e4f58"/>
+    <stop offset="1" stop-color="#1b2226"/>
+  </linearGradient>
+  <radialGradient id="vignette" cx="0.5" cy="0.48" r="0.78">
+    <stop offset="0.5" stop-color="#000000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000000" stop-opacity="0.62"/>
+  </radialGradient>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="96"/>
+  </filter>
+  <filter id="soft2" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="22"/>
+  </filter>
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<rect width="1600" height="900" fill="url(#glow)"/><rect x="0" y="504" width="1600" height="396" fill="#3e5058"/>
+<ellipse cx="1088" cy="486" rx="352" ry="45" fill="#fff0d2" opacity="0.45" filter="url(#soft)"/>
+<path d="M 0 504 L 0 378 Q 160 270 384 360 Q 544 423 736 504 Z" fill="#212a2e"/>
+<path d="M 480 504 Q 880 387 1248 450 L 1472 504 Z" fill="#181e22" opacity="0.9"/>
+<rect x="1150" y="665" width="23" height="3.6" fill="#fff0d2" opacity="0.16"/>
+<rect x="998" y="551" width="24" height="3.6" fill="#fff0d2" opacity="0.08"/>
+<rect x="961" y="577" width="24" height="3.6" fill="#fff0d2" opacity="0.07"/>
+<rect x="1241" y="548" width="16" height="3.6" fill="#fff0d2" opacity="0.21"/>
+<rect x="1247" y="801" width="17" height="3.6" fill="#fff0d2" opacity="0.13"/>
+<rect x="977" y="627" width="22" height="3.6" fill="#fff0d2" opacity="0.16"/>
+<rect x="977" y="826" width="15" height="3.6" fill="#fff0d2" opacity="0.19"/>
+<rect x="1009" y="749" width="22" height="3.6" fill="#fff0d2" opacity="0.15"/>
+<rect x="905" y="629" width="10" height="3.6" fill="#fff0d2" opacity="0.20"/>
+<rect x="951" y="815" width="27" height="3.6" fill="#fff0d2" opacity="0.06"/>
+<rect x="1205" y="751" width="10" height="3.6" fill="#fff0d2" opacity="0.15"/>
+<rect x="976" y="705" width="31" height="3.6" fill="#fff0d2" opacity="0.19"/>
+<rect x="1039" y="763" width="29" height="3.6" fill="#fff0d2" opacity="0.09"/>
+<rect x="1038" y="533" width="32" height="3.6" fill="#fff0d2" opacity="0.07"/>
+<rect x="1055" y="620" width="13" height="3.6" fill="#fff0d2" opacity="0.11"/>
+<rect x="1069" y="552" width="23" height="3.6" fill="#fff0d2" opacity="0.06"/>
+<rect x="1052" y="814" width="21" height="3.6" fill="#fff0d2" opacity="0.09"/>
+<rect x="1063" y="743" width="27" height="3.6" fill="#fff0d2" opacity="0.19"/>
+<rect x="1166" y="580" width="26" height="3.6" fill="#fff0d2" opacity="0.16"/>
+<rect x="956" y="613" width="25" height="3.6" fill="#fff0d2" opacity="0.17"/>
+<rect x="1078" y="791" width="30" height="3.6" fill="#fff0d2" opacity="0.16"/>
+<rect x="919" y="726" width="18" height="3.6" fill="#fff0d2" opacity="0.07"/>
+<rect x="1116" y="564" width="16" height="3.6" fill="#fff0d2" opacity="0.08"/>
+<rect x="1152" y="781" width="9" height="3.6" fill="#fff0d2" opacity="0.17"/>
+<rect x="1256" y="594" width="16" height="3.6" fill="#fff0d2" opacity="0.13"/>
+<rect x="1279" y="821" width="17" height="3.6" fill="#fff0d2" opacity="0.14"/>
+<path d="M -32 900 L -32 774 Q 160 720 352 810 L 416 900 Z" fill="#0d1113"/><rect width="1600" height="900" fill="url(#vignette)"/>
+<rect width="1600" height="900" filter="url(#grain)" opacity="0.075"/>
+<text x="45" y="862" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" letter-spacing="6.4" fill="#ffffff" opacity="0.24">SAMPLE STILL</text>
+</svg>

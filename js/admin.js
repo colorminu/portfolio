@@ -1,0 +1,2336 @@
+/* =========================================================
+   admin.js — 홈페이지에 내장된 관리자 화면 (#admin)
+   ---------------------------------------------------------
+   ★ 별도 서버나 DB 없이 GitHub 저장소 하나만 씁니다.
+     · 이미지  → images/... 로 업로드 (GitHub Contents API)
+     · 목록    → js/projects.js 커밋
+     · 내 정보 → js/site-config.js 커밋
+   ★ 일반 방문자는 이 화면을 볼 일이 없습니다.
+     푸터의 작은 Admin 링크 또는 주소 끝의 #admin 으로만 열립니다.
+   ★ 이 파일은 직접 수정하지 않아도 됩니다.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  /* =========================================================
+     0. 작은 도구들
+     ========================================================= */
+
+  var API = "https://api.github.com";
+  var STORE_KEY = "colorist.admin.conn";
+
+  function txt(v) {
+    return v === null || v === undefined ? "" : String(v).trim();
+  }
+
+  function esc(v) {
+    return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function clone(v) {
+    if (v === undefined || v === null) return v;
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function qsa(sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  }
+
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function stampText() {
+    var d = new Date();
+    return (
+      d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) +
+      " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes())
+    );
+  }
+
+  function splitLines(v) {
+    return String(v || "")
+      .split(/\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return s !== ""; });
+  }
+
+  function splitParas(v) {
+    return String(v || "")
+      .split(/\n\s*\n/)
+      .map(function (s) { return s.replace(/\s+$/, "").trim(); })
+      .filter(function (s) { return s !== ""; });
+  }
+
+  function baseName(p) {
+    var s = String(p || "").split("?")[0];
+    return s.substring(s.lastIndexOf("/") + 1) || s;
+  }
+
+  function sizeText(bytes) {
+    if (!bytes && bytes !== 0) return "";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
+    return (bytes / 1024 / 1024).toFixed(1) + " MB";
+  }
+
+  /* =========================================================
+     1. UTF-8 · Base64 (브라우저 없이도 검증할 수 있게 직접 구현)
+     ========================================================= */
+
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+  function utf8Bytes(str) {
+    var out = [];
+    var i, c, c2, cp;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        c2 = str.charCodeAt(i + 1);
+        if (c2 >= 0xdc00 && c2 <= 0xdfff) {
+          cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+          out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+          i++;
+        } else {
+          out.push(0xef, 0xbf, 0xbd); // 짝이 없는 상위 서로게이트
+        }
+      } else if (c >= 0xdc00 && c <= 0xdfff) {
+        out.push(0xef, 0xbf, 0xbd); // 짝이 없는 하위 서로게이트
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      }
+    }
+    return out;
+  }
+
+  function bytesToBase64(bytes) {
+    var out = "";
+    var i, b1, b2, n;
+    for (i = 0; i < bytes.length; i += 3) {
+      b1 = i + 1 < bytes.length ? bytes[i + 1] : -1;
+      b2 = i + 2 < bytes.length ? bytes[i + 2] : -1;
+      n = ((bytes[i] & 255) << 16) | (((b1 < 0 ? 0 : b1) & 255) << 8) | ((b2 < 0 ? 0 : b2) & 255);
+      out += B64.charAt((n >> 18) & 63);
+      out += B64.charAt((n >> 12) & 63);
+      out += b1 < 0 ? "=" : B64.charAt((n >> 6) & 63);
+      out += b2 < 0 ? "=" : B64.charAt(n & 63);
+    }
+    return out;
+  }
+
+  function base64ToBytes(b64) {
+    var clean = String(b64 || "").replace(/[^A-Za-z0-9+/]/g, "");
+    var out = [];
+    var i, n = 0, bits = 0, v;
+    for (i = 0; i < clean.length; i++) {
+      v = B64.indexOf(clean.charAt(i));
+      if (v < 0) continue;
+      n = (n << 6) | v;
+      bits += 6;
+      if (bits >= 8) {
+        bits -= 8;
+        out.push((n >> bits) & 255);
+      }
+    }
+    return out;
+  }
+
+  function utf8Decode(bytes) {
+    var out = "";
+    var i = 0, b, cp;
+    while (i < bytes.length) {
+      b = bytes[i++];
+      if (b < 0x80) {
+        out += String.fromCharCode(b);
+      } else if (b >= 0xc0 && b < 0xe0) {
+        out += String.fromCharCode(((b & 31) << 6) | (bytes[i++] & 63));
+      } else if (b >= 0xe0 && b < 0xf0) {
+        out += String.fromCharCode(((b & 15) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63));
+      } else if (b >= 0xf0) {
+        cp = ((b & 7) << 18) | ((bytes[i++] & 63) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63);
+        cp -= 0x10000;
+        out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 1023));
+      }
+    }
+    return out;
+  }
+
+  function textToBase64(str) {
+    return bytesToBase64(utf8Bytes(String(str)));
+  }
+
+  function base64ToText(b64) {
+    return utf8Decode(base64ToBytes(b64));
+  }
+
+  /* =========================================================
+     2. 파일로 저장할 JS 글자 만들기 (projects.js / site-config.js)
+     ========================================================= */
+
+  function jsLiteral(v) {
+    // JSON.stringify 는 따옴표·줄바꿈·한글·이모지를 모두 안전하게 다룹니다.
+    // 다만 U+2028/U+2029 는 자바스크립트에서 줄바꿈으로 읽힐 수 있어 따로 막습니다.
+    return JSON.stringify(v, null, 2)
+      .replace(/\u2028/g, "\\u2028")
+      .replace(/\u2029/g, "\\u2029");
+  }
+
+  function projectsHeader() {
+    return [
+      "/* =========================================================",
+      "   projects.js  —  작업물(프로젝트) 목록",
+      "   ---------------------------------------------------------",
+      "   ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.",
+      "   ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.",
+      "   ★ 위에서부터 차례대로 사이트에 나옵니다.",
+      "   ★ 저장 시각: " + stampText(),
+      "   ========================================================= */",
+      "",
+      ""
+    ].join("\n");
+  }
+
+  function siteHeader() {
+    return [
+      "/* =========================================================",
+      "   site-config.js  —  내 정보 (이름 / 첫 화면 / 소개 / 연락처 / 관리자 연결)",
+      "   ---------------------------------------------------------",
+      "   ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.",
+      "   ★ 항목 이름: name 이름 · role 직함 · location 지역 · email 메일",
+      "     links 연락처 목록 · hero 첫 화면 · about 소개",
+      "     categories Work 필터 순서 · github 관리자 연결 정보(토큰은 저장되지 않음)",
+      "   ★ 저장 시각: " + stampText(),
+      "   ========================================================= */",
+      "",
+      ""
+    ].join("\n");
+  }
+
+  function normalizeProject(p) {
+    p = p || {};
+    var out = {};
+    var y = txt(p.year);
+    var stills = [];
+
+    out.id = txt(p.id);
+    out.title = txt(p.title);
+    if (txt(p.client)) out.client = txt(p.client);
+    if (txt(p.category)) out.category = txt(p.category);
+    if (y) out.year = /^\d+$/.test(y) ? parseInt(y, 10) : y;
+    if (txt(p.size).toLowerCase() === "wide") out.size = "wide";
+    if (txt(p.cover)) out.cover = txt(p.cover);
+    if (txt(p.video)) out.video = txt(p.video);
+    if (txt(p.director)) out.director = txt(p.director);
+    if (txt(p.tools)) out.tools = txt(p.tools);
+    if (txt(p.role)) out.role = txt(p.role);
+
+    (Array.isArray(p.stills) ? p.stills : []).forEach(function (s) {
+      var src = typeof s === "string" ? txt(s) : txt(s && s.src);
+      var cap = s && typeof s === "object" ? txt(s.caption) : "";
+      if (!src) return;
+      stills.push(cap ? { src: src, caption: cap } : src);
+    });
+    out.stills = stills;
+
+    if (txt(p.beforeImage)) out.beforeImage = txt(p.beforeImage);
+    if (txt(p.afterImage)) out.afterImage = txt(p.afterImage);
+    if (txt(p.note)) out.note = txt(p.note);
+    return out;
+  }
+
+  function serializeProjects(list) {
+    var body = (Array.isArray(list) ? list : []).map(normalizeProject);
+    return projectsHeader() + "window.PROJECTS = " + jsLiteral(body) + ";\n";
+  }
+
+  function serializeSite(cfg) {
+    var c = clone(cfg || {});
+    if (c.github) {
+      c.github = {
+        owner: txt(c.github.owner),
+        repo: txt(c.github.repo),
+        branch: txt(c.github.branch) || "main"
+      };
+    }
+    return siteHeader() + "window.SITE = " + jsLiteral(c) + ";\n";
+  }
+
+  function runWindowScript(src) {
+    var win = {};
+    // 사이트가 <script> 로 읽는 것과 같은 방식으로 실행해 window.SITE / window.PROJECTS 를 꺼냅니다.
+    var fn = new Function("window", String(src) + "\n;return window;");
+    fn(win);
+    return win;
+  }
+
+  function parseProjectsJS(src) {
+    var w = runWindowScript(src);
+    return Array.isArray(w.PROJECTS) ? w.PROJECTS : null;
+  }
+
+  function parseSiteJS(src) {
+    var w = runWindowScript(src);
+    return w.SITE && typeof w.SITE === "object" ? w.SITE : null;
+  }
+
+  /* =========================================================
+     3. 주소 · 파일 이름 · 업로드 계획
+     ========================================================= */
+
+  function parseRepoInput(raw) {
+    var s = txt(raw)
+      .replace(/^https?:\/\//i, "")
+      .replace(/^www\./i, "")
+      .replace(/^github\.com\//i, "")
+      .replace(/^\/+/, "")
+      .replace(/\.git$/i, "")
+      .replace(/\/+$/, "");
+    var m = s.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+    if (!m) return null;
+    return { owner: m[1], repo: m[2] };
+  }
+
+  function slugify(s) {
+    var base = txt(s)
+      .toLowerCase()
+      .replace(/['"’`]/g, "")
+      .replace(/[^a-z0-9\s-]/g, " ")
+      .trim()
+      .replace(/[\s_-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return base;
+  }
+
+  function validId(id) {
+    return /^[a-z0-9][a-z0-9-]{0,63}$/.test(txt(id));
+  }
+
+  function extForFile(file) {
+    var name = (file && file.name) || "";
+    var m = name.match(/\.([A-Za-z0-9]+)$/);
+    var ext = m ? m[1].toLowerCase() : "";
+    var allowed = { jpg: 1, jpeg: 1, png: 1, webp: 1, gif: 1, avif: 1, svg: 1 };
+    if (allowed[ext]) return ext === "jpeg" ? "jpg" : ext;
+    var type = ((file && file.type) || "").toLowerCase();
+    if (type.indexOf("jpeg") >= 0) return "jpg";
+    if (type.indexOf("png") >= 0) return "png";
+    if (type.indexOf("webp") >= 0) return "webp";
+    if (type.indexOf("gif") >= 0) return "gif";
+    if (type.indexOf("avif") >= 0) return "avif";
+    if (type.indexOf("svg") >= 0) return "svg";
+    return "jpg";
+  }
+
+  function buildUploadPlan(cfg, projects, files, stamp) {
+    var plan = [];
+    var seen = {};
+
+    function add(ref, path, scope) {
+      var file = ref && files ? files[ref] : null;
+      if (!file || seen[ref]) return;
+      seen[ref] = true;
+      plan.push({ ref: ref, path: path, scope: scope, file: file });
+    }
+
+    var hero = (cfg && cfg.hero) || {};
+    var about = (cfg && cfg.about) || {};
+
+    add(hero.image, "images/hero/hero-" + stamp + "." + extForFile(files && files[hero.image]), "site");
+    add(
+      about.portrait,
+      "images/hero/portrait-" + stamp + "." + extForFile(files && files[about.portrait]),
+      "site"
+    );
+
+    (projects || []).forEach(function (p) {
+      var id = txt(p.id) || "etc";
+      add(p.cover, "images/" + id + "/cover-" + stamp + "." + extForFile(files && files[p.cover]), "projects");
+      (Array.isArray(p.stills) ? p.stills : []).forEach(function (s, i) {
+        var src = typeof s === "string" ? s : txt(s && s.src);
+        add(src, "images/" + id + "/still-" + (i + 1) + "-" + stamp + "." + extForFile(files && files[src]), "projects");
+      });
+      add(
+        p.beforeImage,
+        "images/" + id + "/before-" + stamp + "." + extForFile(files && files[p.beforeImage]),
+        "projects"
+      );
+      add(
+        p.afterImage,
+        "images/" + id + "/after-" + stamp + "." + extForFile(files && files[p.afterImage]),
+        "projects"
+      );
+    });
+
+    return plan;
+  }
+
+  function deepReplaceRefs(obj, map) {
+    if (typeof obj === "string") return map[obj] || obj;
+    if (Array.isArray(obj)) {
+      for (var i = 0; i < obj.length; i++) obj[i] = deepReplaceRefs(obj[i], map);
+      return obj;
+    }
+    if (obj && typeof obj === "object") {
+      for (var k in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, k)) obj[k] = deepReplaceRefs(obj[k], map);
+      }
+      return obj;
+    }
+    return obj;
+  }
+
+  function applyUploadPlan(cfg, projects, plan) {
+    var map = {};
+    (plan || []).forEach(function (u) {
+      map[u.ref] = u.path;
+    });
+    deepReplaceRefs(cfg, map);
+    deepReplaceRefs(projects, map);
+    return map;
+  }
+
+  // 검증 스크립트에서 쓸 수 있게 열어둡니다. (화면에는 영향 없음)
+  if (typeof window !== "undefined") {
+    window.AdminCore = {
+      utf8Bytes: utf8Bytes,
+      bytesToBase64: bytesToBase64,
+      base64ToBytes: base64ToBytes,
+      utf8Decode: utf8Decode,
+      textToBase64: textToBase64,
+      base64ToText: base64ToText,
+      jsLiteral: jsLiteral,
+      normalizeProject: normalizeProject,
+      serializeProjects: serializeProjects,
+      serializeSite: serializeSite,
+      parseProjectsJS: parseProjectsJS,
+      parseSiteJS: parseSiteJS,
+      parseRepoInput: parseRepoInput,
+      slugify: slugify,
+      validId: validId,
+      extForFile: extForFile,
+      buildUploadPlan: buildUploadPlan,
+      applyUploadPlan: applyUploadPlan,
+      deepReplaceRefs: deepReplaceRefs,
+      splitLines: splitLines,
+      splitParas: splitParas
+    };
+  }
+
+  if (typeof document === "undefined") return;
+
+  /* =========================================================
+     4. 상태
+     ========================================================= */
+
+  var S = {
+    open: false,
+    view: "login", // login | work | about | project
+    demo: false,
+    conn: null,
+    shas: {},
+    cfg: null,
+    projects: [],
+    files: {}, // blob URL → File
+    editing: null, // { isNew, index, draft, suffix, idTouched }
+    aboutImages: { hero: "", portrait: "" },
+    linksDraft: [],
+    dirty: { projects: false, site: false },
+    busy: false,
+    status: null,
+    statusTimer: 0,
+    loginError: "",
+    dialog: null,
+    lastLogin: null,
+    scrollY: 0,
+    autoTried: false
+  };
+
+  var root = null;
+  var body = null;
+
+  function status(text, kind, spin) {
+    S.status = text ? { text: text, kind: kind || "", spin: !!spin } : null;
+    renderStatus();
+    if (S.statusTimer) {
+      clearTimeout(S.statusTimer);
+      S.statusTimer = 0;
+    }
+    if (text && kind !== "error") {
+      S.statusTimer = setTimeout(function () {
+        S.status = null;
+        renderStatus();
+      }, 7000);
+    }
+  }
+
+  function renderStatus() {
+    var box = el("adm-status");
+    if (!box) return;
+    if (!S.status) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.className = "adm-status" + (S.status.kind ? " is-" + S.status.kind : "");
+    box.innerHTML =
+      (S.status.spin ? '<span class="adm-spinner" aria-hidden="true"></span>' : "") +
+      "<span>" + esc(S.status.text) + "</span>";
+  }
+
+  /* =========================================================
+     5. 로그인 정보 보관
+     ========================================================= */
+
+  function saveConn(conn, remember) {
+    var primary = remember ? window.localStorage : window.sessionStorage;
+    var other = remember ? window.sessionStorage : window.localStorage;
+    try {
+      other.removeItem(STORE_KEY);
+    } catch (e) {
+      /* 무시 */
+    }
+    try {
+      primary.setItem(STORE_KEY, JSON.stringify(conn));
+    } catch (e) {
+      /* 저장이 막힌 브라우저에서는 이번 방문에만 유지됩니다. */
+    }
+  }
+
+  function loadConn() {
+    try {
+      var a = window.localStorage.getItem(STORE_KEY);
+      if (a) return JSON.parse(a);
+    } catch (e) {
+      /* 무시 */
+    }
+    try {
+      var b = window.sessionStorage.getItem(STORE_KEY);
+      if (b) return JSON.parse(b);
+    } catch (e) {
+      /* 무시 */
+    }
+    return null;
+  }
+
+  function connRemembered() {
+    try {
+      return !!window.localStorage.getItem(STORE_KEY);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearConn() {
+    try {
+      window.localStorage.removeItem(STORE_KEY);
+    } catch (e) {
+      /* 무시 */
+    }
+    try {
+      window.sessionStorage.removeItem(STORE_KEY);
+    } catch (e) {
+      /* 무시 */
+    }
+  }
+
+  /* =========================================================
+     6. GitHub API
+     ========================================================= */
+
+  function ghMessage(st, data) {
+    var extra = data && data.message ? data.message : "";
+    if (st === 401) return "토큰이 올바르지 않거나 만료되었습니다. 새 토큰을 발급해 다시 입력해 주세요.";
+    if (st === 403)
+      return "권한이 부족합니다. 토큰의 Repository permissions → Contents 가 ‘Read and write’ 인지 확인해 주세요.";
+    if (st === 404)
+      return "저장소나 파일을 찾을 수 없습니다. ‘아이디/저장소’ 철자와 토큰의 저장소 접근 범위를 확인해 주세요.";
+    if (st === 409) return "다른 곳에서 먼저 수정되었습니다. 저장소를 새로 불러온 뒤 다시 시도해 주세요.";
+    if (st === 422)
+      return "요청을 처리할 수 없습니다. 브랜치 이름과 파일 경로를 확인해 주세요." + (extra ? " (" + extra + ")" : "");
+    if (st === 429) return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
+    return "GitHub 오류(" + st + ")" + (extra ? ": " + extra : "");
+  }
+
+  function networkMessage() {
+    return (
+      "네트워크에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요. " +
+      "피클 앱 안의 미리보기에서는 GitHub 연결이 막혀 있어, 컴퓨터 브라우저에서 열어야 저장할 수 있습니다."
+    );
+  }
+
+  async function ghFetch(path, opts) {
+    opts = opts || {};
+    var headers = {
+      Authorization: "Bearer " + S.conn.token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    if (opts.body) headers["Content-Type"] = "application/json";
+    var res;
+    try {
+      res = await fetch(API + path, {
+        method: opts.method || "GET",
+        headers: headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        cache: "no-store"
+      });
+    } catch (e) {
+      throw new Error(networkMessage());
+    }
+
+    var raw = await res.text();
+    var data = null;
+    try {
+      data = raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      data = null;
+    }
+    if (!res.ok) {
+      var err = new Error(ghMessage(res.status, data));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function repoPath(p) {
+    return txt(p)
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/");
+  }
+
+  async function ghGetFile(path) {
+    var base = "/repos/" + S.conn.owner + "/" + S.conn.repo + "/contents/" + repoPath(path);
+    var data;
+    try {
+      data = await ghFetch(base + "?ref=" + encodeURIComponent(S.conn.branch));
+    } catch (e) {
+      if (e.status === 404) return null;
+      throw e;
+    }
+    if (!data || data.type !== "file") return null;
+    var text = base64ToText(String(data.content || ""));
+    S.shas[path] = data.sha;
+    return { sha: data.sha, text: text };
+  }
+
+  async function ghPutFile(path, payload, message) {
+    var base = "/repos/" + S.conn.owner + "/" + S.conn.repo + "/contents/" + repoPath(path);
+    // 덮어쓰려면 기존 파일의 sha 가 필요합니다. (없으면 새 파일)
+    var existing = await ghGetFile(path);
+    var req = {
+      message: message,
+      content: payload.base64 !== undefined ? payload.base64 : textToBase64(payload.text || ""),
+      branch: S.conn.branch
+    };
+    if (existing && existing.sha) req.sha = existing.sha;
+    var res = await ghFetch(base, { method: "PUT", body: req });
+    if (res && res.content) S.shas[path] = res.content.sha;
+    return res;
+  }
+
+  function readFileBytes(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        resolve(new Uint8Array(fr.result));
+      };
+      fr.onerror = function () {
+        reject(new Error("사진을 읽지 못했습니다: " + (file && file.name ? file.name : "")));
+      };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+
+  /* =========================================================
+     7. 화면 틀
+     ========================================================= */
+
+  function buildShell() {
+    root.innerHTML =
+      '<div class="adm-bar"><div class="adm-bar-inner" id="adm-bar"></div></div>' +
+      '<div id="adm-banner-wrap"></div>' +
+      '<div class="adm-body" id="adm-body"></div>' +
+      '<div class="adm-status" id="adm-status" hidden></div>';
+    body = el("adm-body");
+  }
+
+  function tabButton(view, label) {
+    return (
+      '<button type="button" class="adm-tab' + (currentTab() === view ? " is-active" : "") +
+      '" data-act="tab" data-view="' + view + '">' + label + "</button>"
+    );
+  }
+
+  function currentTab() {
+    if (S.view === "about") return "about";
+    return "work";
+  }
+
+  function renderBar() {
+    var bar = el("adm-bar");
+    if (!bar) return;
+
+    var signedIn = !!(S.conn || S.demo) && S.view !== "login";
+    var mode = S.demo ? "미리보기" : S.conn ? "GitHub 연결됨" : "관리자";
+
+    var tabs = signedIn
+      ? '<div class="adm-tabs" role="tablist">' + tabButton("work", "작업물") + tabButton("about", "내 정보") + "</div>"
+      : "";
+
+    var right = "";
+    if (signedIn) {
+      right = S.demo
+        ? '<button type="button" class="adm-icon-btn adm-icon-btn--text" data-act="to-login">GitHub 연결</button>'
+        : '<button type="button" class="adm-icon-btn adm-icon-btn--text" data-act="logout">로그아웃</button>';
+    }
+
+    bar.innerHTML =
+      '<div class="adm-brand">' +
+      '<span class="adm-brand-k">' + esc(mode) + "</span>" +
+      '<span class="adm-brand-v">' + esc(siteName()) + " · Admin</span>" +
+      "</div>" +
+      tabs +
+      right +
+      '<button type="button" class="adm-close" data-act="close" aria-label="관리자 닫기">닫기 <span aria-hidden="true">✕</span></button>';
+  }
+
+  function renderBanner() {
+    var wrap = el("adm-banner-wrap");
+    if (!wrap) return;
+    if (!S.demo || S.view === "login") {
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.innerHTML =
+      '<div class="adm-banner"><div class="adm-banner-inner">' +
+      "<span>미리보기 모드 — 실제 공개 사이트 반영은 GitHub 연결 후 가능합니다. 여기서 한 편집은 저장되지 않습니다.</span>" +
+      '<button type="button" class="adm-btn adm-btn-file" data-act="to-login">GitHub 연결하기</button>' +
+      "</div></div>";
+  }
+
+  function siteName() {
+    var n = S.cfg && txt(S.cfg.name);
+    return n || "Portfolio";
+  }
+
+  function render() {
+    renderBar();
+    renderBanner();
+    if (S.view === "login") renderLogin();
+    else if (S.view === "about") renderAbout();
+    else if (S.view === "project") renderProjectForm();
+    else renderWork();
+    renderStatus();
+  }
+
+  /* =========================================================
+     8. 로그인 화면
+     ========================================================= */
+
+  function savedRepoSuggestion() {
+    var c = S.conn || loadConn() || {};
+    var g = (S.cfg && S.cfg.github) || {};
+    var owner = txt(c.owner) || txt(g.owner);
+    var repo = txt(c.repo) || txt(g.repo);
+    return owner && repo ? owner + "/" + repo : "";
+  }
+
+  function fieldHTML(o) {
+    return (
+      '<div class="adm-field' + (o.wide ? " adm-field--wide" : "") + '">' +
+      '<label class="adm-label" for="adm-' + esc(o.name) + '">' + esc(o.label) +
+      (o.required ? ' <span class="adm-req">*</span>' : "") +
+      "</label>" +
+      (o.multiline
+        ? '<textarea class="adm-textarea" id="adm-' + esc(o.name) + '" name="' + esc(o.name) + '" placeholder="' +
+          esc(o.placeholder || "") + '">' + esc(o.value || "") + "</textarea>"
+        : '<input class="adm-input" id="adm-' + esc(o.name) + '" name="' + esc(o.name) + '" type="' +
+          esc(o.type || "text") + '" value="' + esc(o.value || "") + '" placeholder="' +
+          esc(o.placeholder || "") + '"' + (o.inputmode ? ' inputmode="' + esc(o.inputmode) + '"' : "") + ">") +
+      (o.hint ? '<p class="adm-hint">' + esc(o.hint) + "</p>" : "") +
+      "</div>"
+    );
+  }
+
+  function tokenHelpHTML() {
+    return (
+      '<details class="adm-help">' +
+      "<summary>토큰은 어떻게 만드나요? (처음 한 번만, 3분)</summary>" +
+      "<ol>" +
+      "<li><a href=\"https://github.com/settings/personal-access-tokens/new\" target=\"_blank\" rel=\"noopener\">github.com/settings/personal-access-tokens/new</a> 를 엽니다. (GitHub 로그인 필요)</li>" +
+      "<li><b>Token name</b> 에 아무 이름이나 적습니다. 예: <code>portfolio-admin</code></li>" +
+      "<li><b>Expiration</b> 은 90 days 정도로 정합니다. 만료되면 새로 만들면 됩니다.</li>" +
+      "<li><b>Repository access</b> → <b>Only select repositories</b> → 포트폴리오 저장소만 고릅니다.</li>" +
+      "<li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> 를 <b>Read and write</b> 로 바꿉니다. (다른 권한은 건드리지 않습니다)</li>" +
+      "<li><b>Generate token</b> → <code>github_pat_…</code> 로 시작하는 값을 복사해 위 칸에 붙여넣습니다. 이 값은 다시 볼 수 없으니 그때 복사하세요.</li>" +
+      "</ol>" +
+      "</details>"
+    );
+  }
+
+  function renderLogin() {
+    var conn = S.conn || loadConn() || {};
+    var g = (S.cfg && S.cfg.github) || {};
+    var last = S.lastLogin || {};
+    var repoValue =
+      txt(last.repo) ||
+      (txt(conn.owner) && txt(conn.repo) ? conn.owner + "/" + conn.repo : savedRepoSuggestion());
+    var branchValue = txt(last.branch) || txt(conn.branch) || txt(g.branch) || "main";
+
+    body.innerHTML =
+      '<div class="adm-login">' +
+      '<div class="adm-panel">' +
+      '<h1 class="adm-h1">관리자 로그인</h1>' +
+      '<p class="adm-lead">GitHub 저장소에 연결하면, 이 화면에서 작업물과 내 정보를 고쳐 바로 공개 사이트에 반영할 수 있습니다. 코드는 건드릴 필요 없습니다.</p>' +
+      '<form id="adm-login-form" autocomplete="off" novalidate style="margin-top:20px">' +
+      '<div class="adm-form-grid adm-form-grid--full">' +
+      fieldHTML({
+        label: "저장소",
+        name: "repo",
+        value: repoValue,
+        placeholder: "seongminwoo/portfolio",
+        required: true,
+        hint: "GitHub 아이디/저장소 이름. 주소를 통째로 붙여넣어도 됩니다."
+      }) +
+      fieldHTML({
+        label: "브랜치",
+        name: "branch",
+        value: branchValue,
+        placeholder: "main",
+        hint: "보통 main 입니다. 모르면 그대로 두세요."
+      }) +
+      '<div class="adm-field">' +
+      '<label class="adm-label" for="adm-token">Personal access token <span class="adm-req">*</span></label>' +
+      '<div class="adm-secret">' +
+      '<input class="adm-input" id="adm-token" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" value="">' +
+      '<button type="button" class="adm-secret-toggle" data-act="toggle-token" aria-label="토큰 보기">보기</button>' +
+      "</div>" +
+      '<p class="adm-hint">이 브라우저에만 저장되고, 사이트에는 절대 올라가지 않습니다.</p>' +
+      "</div>" +
+      "</div>" +
+      '<label class="adm-check"><input type="checkbox" name="remember" checked> 이 기기에 로그인 유지</label>' +
+      '<div class="adm-error" id="adm-login-error">' + esc(S.loginError) + "</div>" +
+      '<div class="adm-btn-row">' +
+      '<button type="button" class="adm-btn adm-btn-ghost" data-act="demo">토큰 없이 관리자 UI 미리보기</button>' +
+      '<button type="button" class="adm-btn adm-btn-primary" data-act="connect" id="adm-connect">연결하기</button>' +
+      "</div>" +
+      "</form>" +
+      "</div>" +
+      tokenHelpHTML() +
+      '<p class="adm-note">아직 GitHub 저장소가 없다면, 매뉴얼(MANUAL.md) 6장 「GitHub Pages로 무료 공개하기」를 먼저 따라 해 주세요. 저장소만 있으면 이 화면에서 모든 편집이 끝납니다.</p>' +
+      "</div>";
+  }
+
+  function loginError(msg) {
+    S.loginError = msg || "";
+    var box = el("adm-login-error");
+    if (box) box.textContent = S.loginError;
+  }
+
+  function readLoginForm() {
+    var f = el("adm-login-form");
+    if (!f) return null;
+    var get = function (n) {
+      var x = f.querySelector('[name="' + n + '"]');
+      return x ? x.value : "";
+    };
+    var repo = parseRepoInput(get("repo"));
+    var token = txt(get("token"));
+    var branch = txt(get("branch")) || "main";
+    var remember = !!(f.querySelector('[name="remember"]') || {}).checked;
+    if (!repo) return { error: "저장소를 ‘아이디/저장소’ 형식으로 적어 주세요. 예: seongminwoo/portfolio" };
+    if (!token) return { error: "Personal access token 을 붙여넣어 주세요." };
+    return {
+      conn: { owner: repo.owner, repo: repo.repo, branch: branch, token: token },
+      remember: remember
+    };
+  }
+
+  /* =========================================================
+     9. 작업물 목록
+     ========================================================= */
+
+  function thumbHTML(src) {
+    return src
+      ? '<div class="adm-thumb"><img src="' + esc(src) + '" alt=""></div>'
+      : '<div class="adm-thumb adm-thumb--empty"></div>';
+  }
+
+  function workRowHTML(p, i, total) {
+    var wide = txt(p.size).toLowerCase() === "wide";
+    var stills = Array.isArray(p.stills) ? p.stills.length : 0;
+    var meta = [txt(p.client), txt(p.category), txt(p.year)].filter(function (s) { return s; }).join(" · ");
+    var tail = [stills ? "스틸 " + stills + "장" : "스틸 없음", txt(p.video) ? "영상 있음" : ""]
+      .filter(function (s) { return s; })
+      .join(" · ");
+
+    return (
+      '<li class="adm-row" data-index="' + i + '">' +
+      thumbHTML(txt(p.cover)) +
+      '<div class="adm-row-main">' +
+      '<div class="adm-row-title">' + esc(txt(p.title) || "(제목 없음)") +
+      '<span class="adm-badge' + (wide ? " adm-badge--wide" : "") + '">' + (wide ? "와이드 2칸" : "보통") + "</span>" +
+      "</div>" +
+      '<div class="adm-row-meta">' + esc(meta || "클라이언트·카테고리 없음") + (tail ? " — " + esc(tail) : "") + "</div>" +
+      "</div>" +
+      '<div class="adm-row-actions">' +
+      '<button type="button" class="adm-icon-btn" data-act="up" data-i="' + i + '" aria-label="위로"' +
+      (i === 0 ? " disabled" : "") + ">↑</button>" +
+      '<button type="button" class="adm-icon-btn" data-act="down" data-i="' + i + '" aria-label="아래로"' +
+      (i === total - 1 ? " disabled" : "") + ">↓</button>" +
+      '<button type="button" class="adm-icon-btn adm-icon-btn--text" data-act="edit" data-i="' + i + '">수정</button>' +
+      '<button type="button" class="adm-icon-btn adm-icon-btn--text adm-icon-btn--del" data-act="del" data-i="' + i + '">삭제</button>' +
+      "</div>" +
+      "</li>"
+    );
+  }
+
+  function saveBarHTML() {
+    var dirtyProjects = S.dirty.projects;
+    var dirtySite = S.dirty.site;
+    if (!dirtyProjects && !dirtySite) return "";
+    var what = [dirtyProjects ? "작업물" : "", dirtySite ? "내 정보" : ""].filter(function (s) { return s; }).join(" · ");
+    return (
+      '<div class="adm-savebar">' +
+      "<p>" + esc(what) + "에 저장하지 않은 변경사항이 있습니다.</p>" +
+      '<button type="button" class="adm-btn adm-btn-ghost" data-act="revert">되돌리기</button>' +
+      '<button type="button" class="adm-btn adm-btn-primary" data-act="publish"' + (S.busy ? " disabled" : "") + ">" +
+      (S.demo ? "미리보기 모드" : "사이트에 반영") +
+      "</button>" +
+      "</div>"
+    );
+  }
+
+  function repoLineHTML() {
+    if (S.demo) return '<p class="adm-repo">미리보기 모드 · 저장되지 않습니다</p>';
+    if (!S.conn) return "";
+    return (
+      '<p class="adm-repo"><b>' + esc(S.conn.owner + "/" + S.conn.repo) + "</b> · " +
+      esc(S.conn.branch) + " 브랜치</p>"
+    );
+  }
+
+  function renderWork() {
+    var rows = S.projects.map(function (p, i) {
+      return workRowHTML(p, i, S.projects.length);
+    }).join("");
+
+    body.innerHTML =
+      '<div class="adm-page">' +
+      '<div class="adm-page-head">' +
+      "<div>" +
+      '<h1 class="adm-h1">작업물</h1>' +
+      '<p class="adm-lead">' + S.projects.length + "개 · 위에서부터 사이트에 나오는 순서입니다.</p>" +
+      repoLineHTML() +
+      "</div>" +
+      '<button type="button" class="adm-btn adm-btn-primary" data-act="new">+ 새 프로젝트 추가</button>' +
+      "</div>" +
+      (rows
+        ? '<ul class="adm-list">' + rows + "</ul>"
+        : '<div class="adm-empty">아직 등록된 작업물이 없습니다.<br>「+ 새 프로젝트 추가」로 첫 작업물을 올려 보세요.</div>') +
+      '<p class="adm-hint" style="margin-top:16px">순서는 ↑ ↓ 로 바꿉니다. 수정·삭제·순서 변경은 아래 「사이트에 반영」을 눌러야 실제 사이트에 저장됩니다.</p>' +
+      "</div>" +
+      saveBarHTML();
+  }
+
+  /* =========================================================
+     10. 프로젝트 편집 폼
+     ========================================================= */
+
+  function categoryChoices() {
+    var out = [];
+    var list = (S.cfg && Array.isArray(S.cfg.categories) ? S.cfg.categories : []).concat(
+      S.projects.map(function (p) { return txt(p.category); })
+    );
+    list.forEach(function (c) {
+      c = txt(c);
+      if (c && out.indexOf(c) < 0) out.push(c);
+    });
+    return out;
+  }
+
+  function emptyDraft() {
+    return {
+      id: "",
+      title: "",
+      client: "",
+      category: (categoryChoices()[0] || "Commercial"),
+      year: String(new Date().getFullYear()),
+      size: "",
+      cover: "",
+      video: "",
+      director: "",
+      tools: "DaVinci Resolve",
+      role: "Colorist",
+      stills: [],
+      beforeImage: "",
+      afterImage: "",
+      note: ""
+    };
+  }
+
+  function stillSrc(s) {
+    return typeof s === "string" ? s : txt(s && s.src);
+  }
+
+  function stillCaption(s) {
+    return s && typeof s === "object" ? txt(s.caption) : "";
+  }
+
+  function embedStateHTML(url) {
+    var u = txt(url);
+    if (!u) return { cls: "", text: "비워두면 상세 화면에 대표 이미지가 크게 나옵니다." };
+    var core = window.PortfolioCore;
+    if (!core || typeof core.toEmbed !== "function")
+      return { cls: "", text: "영상 주소 확인은 사이트 스크립트가 필요합니다." };
+    var v = core.toEmbed(u);
+    if (v) return { cls: "is-ok", text: (v.provider === "youtube" ? "YouTube" : "Vimeo") + " 인식됨 ✓" };
+    return { cls: "is-bad", text: "인식 불가 — 유튜브·비메오 주소를 확인해 주세요." };
+  }
+
+  function fileNote(src) {
+    var f = S.files[src];
+    if (f) return "새로 올릴 파일 · " + f.name + (f.size ? " · " + sizeText(f.size) : "");
+    return src ? baseName(src) : "";
+  }
+
+  function imageBlockHTML(kind, src, opts) {
+    opts = opts || {};
+    src = txt(src);
+    var tall = opts.tall ? " adm-image-prev--tall" : "";
+    return (
+      '<div class="adm-image" data-image="' + esc(kind) + '">' +
+      (src
+        ? '<div class="adm-image-prev' + tall + '"><img src="' + esc(src) + '" alt=""></div>'
+        : '<div class="adm-image-prev' + tall + ' adm-image-prev--empty">이미지 없음</div>') +
+      '<div class="adm-image-side">' +
+      '<div class="adm-btn-row">' +
+      '<label class="adm-btn adm-btn-file">' + (src ? "다른 파일로 바꾸기" : "파일 선택") +
+      '<input type="file" accept="image/*" data-file="' + esc(kind) + '" hidden></label>' +
+      (src
+        ? '<button type="button" class="adm-btn adm-btn-ghost" data-act="clear-image" data-kind="' + esc(kind) + '">지우기</button>'
+        : "") +
+      "</div>" +
+      (src ? '<p class="adm-hint">' + esc(fileNote(src)) + "</p>" : "") +
+      (opts.hint ? '<p class="adm-hint">' + esc(opts.hint) + "</p>" : "") +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function stillsListHTML(stills) {
+    if (!stills.length) return "";
+    return stills
+      .map(function (s, i) {
+        return (
+          '<li class="adm-still" data-still-index="' + i + '">' +
+          '<div class="adm-still-thumb"><img src="' + esc(stillSrc(s)) + '" alt=""></div>' +
+          '<input class="adm-input adm-input--sm" data-still-caption="' + i + '" placeholder="설명 (선택)" value="' +
+          esc(stillCaption(s)) + '">' +
+          '<div class="adm-still-actions">' +
+          '<button type="button" class="adm-icon-btn" data-act="still-up" data-i="' + i + '" aria-label="앞으로"' +
+          (i === 0 ? " disabled" : "") + ">↑</button>" +
+          '<button type="button" class="adm-icon-btn" data-act="still-down" data-i="' + i + '" aria-label="뒤로"' +
+          (i === stills.length - 1 ? " disabled" : "") + ">↓</button>" +
+          '<button type="button" class="adm-icon-btn adm-icon-btn--del" data-act="still-del" data-i="' + i + '" aria-label="삭제">✕</button>' +
+          "</div>" +
+          "</li>"
+        );
+      })
+      .join("");
+  }
+
+  function stillsBlockHTML(stills) {
+    return (
+      '<ul class="adm-stills" id="adm-stills">' + stillsListHTML(stills) + "</ul>" +
+      '<div class="adm-btn-row">' +
+      '<label class="adm-btn adm-btn-file">스틸 추가' +
+      '<input type="file" accept="image/*" multiple data-file="stills" hidden></label>' +
+      "</div>" +
+      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 위에서부터 상세 화면 순서입니다.</p>'
+    );
+  }
+
+  function sectionHTML(title, inner, hint) {
+    return (
+      '<section class="adm-section">' +
+      '<div class="adm-section-head"><h2 class="adm-section-title">' + esc(title) + "</h2>" +
+      (hint ? '<span class="adm-section-hint">' + esc(hint) + "</span>" : "") +
+      "</div>" + inner + "</section>"
+    );
+  }
+
+  function sizeRadiosHTML(size) {
+    var wide = txt(size).toLowerCase() === "wide";
+    return (
+      '<div class="adm-radios">' +
+      '<label class="adm-radio' + (wide ? "" : " is-checked") + '"><input type="radio" name="size" value=""' +
+      (wide ? "" : " checked") + "> 보통 <small>16:9 · 1칸</small></label>" +
+      '<label class="adm-radio' + (wide ? " is-checked" : "") + '"><input type="radio" name="size" value="wide"' +
+      (wide ? " checked" : "") + "> 와이드 2칸 <small>21:9</small></label>" +
+      "</div>"
+    );
+  }
+
+  function renderProjectForm() {
+    var d = S.editing.draft;
+    var cats = categoryChoices();
+    var known = cats.indexOf(txt(d.category)) >= 0;
+    var catOptions = cats
+      .map(function (c) {
+        return '<option value="' + esc(c) + '"' + (c === txt(d.category) ? " selected" : "") + ">" + esc(c) + "</option>";
+      })
+      .join("");
+    if (!known) catOptions = '<option value="' + esc(txt(d.category)) + '" selected>' + esc(txt(d.category)) + "</option>" + catOptions;
+    catOptions += '<option value="__custom">직접 입력…</option>';
+
+    body.innerHTML =
+      '<div class="adm-page adm-page--form">' +
+      '<button type="button" class="adm-back" data-act="cancel-edit">← 목록으로</button>' +
+      '<div class="adm-page-head" style="margin-bottom:8px">' +
+      '<div><h1 class="adm-h1">' + (S.editing.isNew ? "새 프로젝트" : "프로젝트 수정") + "</h1>" +
+      '<p class="adm-lead">저장하면 이 브라우저의 목록이 먼저 바뀌고, 「사이트에 반영」에서 실제 사이트에 올라갑니다.</p></div>' +
+      "</div>" +
+      '<form id="adm-project-form" autocomplete="off" novalidate>' +
+      sectionHTML(
+        "기본 정보",
+        '<div class="adm-form-grid">' +
+        fieldHTML({ label: "제목", name: "title", value: d.title, placeholder: "예: IONIQ 6 N — Performance", required: true, wide: true }) +
+        fieldHTML({ label: "클라이언트", name: "client", value: d.client, placeholder: "브랜드 · 아티스트 · 제작사" }) +
+        fieldHTML({ label: "연도", name: "year", value: d.year, placeholder: "2026", type: "text", inputmode: "numeric" }) +
+        '<div class="adm-field"><label class="adm-label" for="adm-category">카테고리</label>' +
+        '<select class="adm-select" id="adm-category" name="category">' + catOptions + "</select>" +
+        '<input class="adm-input" name="categoryCustom" placeholder="새 카테고리 이름" value=""' +
+        (known ? ' hidden style="display:none"' : "") + ">" +
+        '<p class="adm-hint">Work 필터에 이 이름으로 표시됩니다.</p></div>' +
+        fieldHTML({ label: "감독", name: "director", value: d.director, placeholder: "없으면 비워두세요" }) +
+        fieldHTML({ label: "사용 툴", name: "tools", value: d.tools, placeholder: "예: DaVinci Resolve · Baselight" }) +
+        fieldHTML({ label: "역할", name: "role", value: d.role, placeholder: "예: Colorist / DI" }) +
+        '<div class="adm-field"><label class="adm-label" for="adm-id">주소용 이름 (id)</label>' +
+        '<input class="adm-input" id="adm-id" name="id" value="' + esc(d.id) + '" placeholder="예: ioniq-6n" spellcheck="false">' +
+        '<p class="adm-hint">영문 소문자·숫자·하이픈. 이미지 폴더 이름이 됩니다. 제목을 쓰면 자동으로 채워집니다.</p></div>' +
+        "</div>" +
+        '<div class="adm-field adm-field--wide" style="margin-top:14px">' +
+        '<label class="adm-label" for="adm-note">작업 노트</label>' +
+        '<textarea class="adm-textarea" id="adm-note" name="note" placeholder="보정 방향, 고민한 지점 등을 자유롭게">' +
+        esc(d.note) + "</textarea></div>",
+        "필수: 제목 · 대표 이미지"
+      ) +
+      sectionHTML("카드 크기", sizeRadiosHTML(d.size), "그리드에서 차지하는 칸") +
+      sectionHTML(
+        "영상 (YouTube · Vimeo)",
+        '<div class="adm-field">' +
+        '<label class="adm-label" for="adm-video">영상 주소</label>' +
+        '<input class="adm-input" id="adm-video" name="video" value="' + esc(d.video) +
+        '" placeholder="https://youtu.be/… 또는 https://vimeo.com/…" spellcheck="false">' +
+        '<p class="adm-embed" id="adm-embed">' +
+        '</p></div>',
+        "주소를 붙여넣으면 자동 인식"
+      ) +
+      sectionHTML("대표 이미지 (그리드 썸네일)", imageBlockHTML("cover", d.cover, {
+        hint: "16:9 · 1920×1080 권장 · 1MB 이하. 비율이 다르면 가운데 기준으로 잘립니다."
+      })) +
+      sectionHTML("스틸 갤러리", stillsBlockHTML(d.stills), "상세 화면에 순서대로") +
+      sectionHTML(
+        "Before / After (선택)",
+        '<div class="adm-form-grid">' +
+        '<div class="adm-field"><label class="adm-label">Before</label>' + imageBlockHTML("before", d.beforeImage) + "</div>" +
+        '<div class="adm-field"><label class="adm-label">After</label>' + imageBlockHTML("after", d.afterImage) + "</div>" +
+        "</div>" +
+        '<p class="adm-hint" style="margin-top:10px">두 장을 모두 넣으면 상세 화면에 드래그 비교 슬라이더가 생깁니다. 같은 구도·같은 크기여야 자연스럽습니다.</p>'
+      ) +
+      '<div class="adm-error" id="adm-form-error"></div>' +
+      '<div class="adm-btn-row" style="margin-top:20px">' +
+      '<button type="button" class="adm-btn adm-btn-ghost" data-act="cancel-edit">취소</button>' +
+      '<button type="button" class="adm-btn" data-act="save-edit">저장</button>' +
+      '<button type="button" class="adm-btn adm-btn-primary" data-act="save-edit-publish">' +
+      (S.demo ? "저장 (미리보기)" : "저장하고 사이트에 반영") + "</button>" +
+      "</div>" +
+      "</form></div>";
+
+    var embedBox = el("adm-embed");
+    if (embedBox) {
+      var st = embedStateHTML(d.video);
+      embedBox.className = "adm-embed " + st.cls;
+      embedBox.textContent = st.text;
+    }
+  }
+
+  function showFormError(messages) {
+    var box = el("adm-form-error");
+    if (!box) return;
+    box.innerHTML = messages
+      .map(function (m) {
+        return "<div>· " + esc(m) + "</div>";
+      })
+      .join("");
+    box.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  function syncStillsFromDom() {
+    if (!S.editing) return;
+    qsa("[data-still-caption]").forEach(function (input) {
+      var i = parseInt(input.getAttribute("data-still-caption"), 10);
+      var s = S.editing.draft.stills[i];
+      if (!s) return;
+      var cap = txt(input.value);
+      if (typeof s === "string") {
+        S.editing.draft.stills[i] = cap ? { src: s, caption: cap } : s;
+      } else {
+        s.caption = cap;
+      }
+    });
+  }
+
+  function refreshStills() {
+    var list = el("adm-stills");
+    if (!list) return;
+    list.innerHTML = stillsListHTML(S.editing.draft.stills);
+  }
+
+  function setImage(kind, src) {
+    if (!S.editing) return;
+    var d = S.editing.draft;
+    if (kind === "cover") d.cover = src;
+    else if (kind === "before") d.beforeImage = src;
+    else if (kind === "after") d.afterImage = src;
+    var box = document.querySelector('[data-image="' + kind + '"]');
+    if (box) {
+      var opts = kind === "cover" ? { hint: "16:9 · 1920×1080 권장 · 1MB 이하. 비율이 다르면 가운데 기준으로 잘립니다." } : {};
+      box.outerHTML = imageBlockHTML(kind, src, opts);
+    }
+  }
+
+  function readProjectForm() {
+    var f = el("adm-project-form");
+    if (!f) return null;
+    var get = function (n) {
+      var x = f.querySelector('[name="' + n + '"]');
+      return x ? x.value : "";
+    };
+    syncStillsFromDom();
+
+    var d = S.editing.draft;
+    d.title = txt(get("title"));
+    d.client = txt(get("client"));
+    d.year = txt(get("year"));
+    d.director = txt(get("director"));
+    d.tools = txt(get("tools"));
+    d.role = txt(get("role"));
+    d.note = get("note").replace(/^\s+|\s+$/g, "");
+    d.video = txt(get("video"));
+
+    var sel = f.querySelector('[name="category"]');
+    var custom = f.querySelector('[name="categoryCustom"]');
+    var cat = sel ? sel.value : "";
+    if (cat === "__custom") cat = txt(custom && custom.value);
+    d.category = txt(cat);
+
+    var sizeEl = f.querySelector('input[name="size"]:checked');
+    d.size = sizeEl ? txt(sizeEl.value) : "";
+
+    var idEl = f.querySelector('[name="id"]');
+    d.id = txt(idEl && idEl.value).toLowerCase();
+
+    var errors = [];
+    if (!d.title) errors.push("제목을 입력해 주세요.");
+    if (!d.id) errors.push("주소용 이름(id)을 입력해 주세요. 영문 소문자·숫자·하이픈만 쓸 수 있습니다.");
+    else if (!validId(d.id)) errors.push("주소용 이름은 영문 소문자·숫자·하이픈만 쓸 수 있습니다. (예: ioniq-6n)");
+    else if (idTaken(d.id, S.editing.index)) errors.push("‘" + d.id + "’ 은(는) 다른 프로젝트가 이미 쓰고 있습니다. 다른 이름을 써 주세요.");
+    if (!txt(d.cover)) errors.push("대표 이미지를 넣어 주세요. 그리드 카드에 쓰입니다.");
+    if (!txt(d.category)) errors.push("카테고리를 골라 주세요.");
+    if (d.year && !/^\d{4}$/.test(d.year)) errors.push("연도는 숫자 4자리로 적어 주세요. (예: 2026)");
+    if (!!txt(d.beforeImage) !== !!txt(d.afterImage))
+      errors.push("Before/After는 두 장을 모두 넣어야 비교 슬라이더가 표시됩니다. 한쪽만 남기려면 둘 다 비워 주세요.");
+
+    return errors;
+  }
+
+  function idTaken(id, exceptIndex) {
+    return S.projects.some(function (p, i) {
+      return i !== exceptIndex && txt(p.id).toLowerCase() === id;
+    });
+  }
+
+  function commitDraft() {
+    var d = S.editing.draft;
+    var project = normalizeProject({
+      id: d.id,
+      title: d.title,
+      client: d.client,
+      category: d.category,
+      year: d.year,
+      size: d.size,
+      cover: d.cover,
+      video: d.video,
+      director: d.director,
+      tools: d.tools,
+      role: d.role,
+      stills: d.stills,
+      beforeImage: d.beforeImage,
+      afterImage: d.afterImage,
+      note: d.note
+    });
+
+    if (S.editing.isNew) S.projects.unshift(project);
+    else S.projects[S.editing.index] = project;
+
+    S.dirty.projects = true;
+    S.editing = null;
+  }
+
+  /* =========================================================
+     11. 내 정보 화면
+     ========================================================= */
+
+  function linesText(list) {
+    return (Array.isArray(list) ? list : []).map(function (v) { return txt(v); }).filter(function (v) { return v; }).join("\n");
+  }
+
+  function linksRowsHTML(links) {
+    if (!links.length) {
+      return '<p class="adm-hint">링크가 없습니다. 「+ 링크 추가」로 인스타그램·비메오 주소를 넣어 보세요.</p>';
+    }
+    return links
+      .map(function (l, i) {
+        return (
+          '<div class="adm-link-row" data-link-row="' + i + '">' +
+          '<div class="adm-field"><input class="adm-input adm-input--sm" data-link="label" placeholder="Email · Instagram" value="' + esc(l.label) + '"></div>' +
+          '<div class="adm-field"><input class="adm-input adm-input--sm" data-link="text" placeholder="@handle" value="' + esc(l.text) + '"></div>' +
+          '<div class="adm-field"><input class="adm-input adm-input--sm" data-link="href" placeholder="https://…" value="' + esc(l.href) + '" spellcheck="false"></div>' +
+          '<button type="button" class="adm-icon-btn adm-icon-btn--del" data-act="del-link" data-i="' + i + '" aria-label="링크 삭제">✕</button>' +
+          "</div>"
+        );
+      })
+      .join("");
+  }
+
+  function refreshLinks() {
+    var box = el("adm-links");
+    if (box) box.innerHTML = linksRowsHTML(S.linksDraft);
+  }
+
+  function syncLinksFromDom() {
+    var rows = qsa("[data-link-row]");
+    if (!rows.length) return;
+    var out = [];
+    rows.forEach(function (row) {
+      var get = function (k) {
+        var x = row.querySelector('[data-link="' + k + '"]');
+        return x ? x.value : "";
+      };
+      var l = { label: txt(get("label")), text: txt(get("text")), href: txt(get("href")) };
+      if (l.label || l.text || l.href) out.push(l);
+    });
+    S.linksDraft = out;
+  }
+
+  function renderAbout() {
+    var c = S.cfg || {};
+    var hero = c.hero || {};
+    var about = c.about || {};
+
+    body.innerHTML =
+      '<div class="adm-page adm-page--form">' +
+      '<div class="adm-page-head" style="margin-bottom:10px">' +
+      '<div><h1 class="adm-h1">내 정보</h1>' +
+      '<p class="adm-lead">이름·첫 화면·소개·연락처입니다. 저장하면 공개 사이트의 About·Contact 이 바뀝니다.</p>' +
+      repoLineHTML() + "</div></div>" +
+      '<form id="adm-about-form" autocomplete="off" novalidate>' +
+      sectionHTML(
+        "기본 정보",
+        '<div class="adm-form-grid">' +
+        fieldHTML({ label: "이름", name: "name", value: c.name, placeholder: "Seong Minwoo" }) +
+        fieldHTML({ label: "직함", name: "role", value: c.role, placeholder: "Colorist" }) +
+        fieldHTML({ label: "지역", name: "location", value: c.location, placeholder: "Seoul, Korea" }) +
+        fieldHTML({ label: "이메일", name: "email", value: c.email, placeholder: "hello@example.com", hint: "Contact 영역에 크게 표시됩니다." }) +
+        "</div>"
+      ) +
+      sectionHTML(
+        "첫 화면 (Hero)",
+        '<div class="adm-form-grid">' +
+        fieldHTML({ label: "작은 문구", name: "hero.eyebrow", value: hero.eyebrow, placeholder: "Colorist · Seoul" }) +
+        fieldHTML({ label: "가용 문구", name: "hero.availability", value: hero.availability, placeholder: "Available for work", hint: "비우면 사라집니다." }) +
+        "</div>" +
+        '<div class="adm-form-grid adm-form-grid--full" style="margin-top:14px">' +
+        fieldHTML({ label: "한 줄 소개", name: "hero.line", value: hero.line, multiline: true, placeholder: "영화, 드라마, 광고, 뮤직비디오의 색을 설계합니다." }) +
+        fieldHTML({ label: "사용 툴", name: "hero.tools", value: linesText(hero.tools), multiline: true, placeholder: "DaVinci Resolve\nBaselight", hint: "한 줄에 하나씩 적습니다." }) +
+        "</div>" +
+        '<div style="margin-top:14px"><label class="adm-label">첫 화면 배경 스틸</label>' +
+        imageBlockHTML("hero", S.aboutImages.hero, { hint: "21:9 · 2100×900 권장. 없으면 이미지 영역이 사라집니다." }) +
+        "</div>"
+      ) +
+      sectionHTML(
+        "About",
+        '<div><label class="adm-label">프로필 사진</label>' +
+        imageBlockHTML("portrait", S.aboutImages.portrait, { tall: true, hint: "4:5 · 1000×1250 권장." }) +
+        "</div>" +
+        '<div class="adm-form-grid adm-form-grid--full" style="margin-top:16px">' +
+        fieldHTML({ label: "소개 문단", name: "about.bio", value: (about.bio || []).join("\n\n"), multiline: true, placeholder: "색보정은 장면에 감정을 입히는 일이라고 생각합니다.", hint: "문단은 빈 줄로 구분합니다." }) +
+        fieldHTML({ label: "툴", name: "about.tools", value: linesText(about.tools), multiline: true, hint: "한 줄에 하나씩." }) +
+        fieldHTML({ label: "경력", name: "about.career", value: linesText(about.career), multiline: true, hint: "한 줄에 하나씩. 예: 2023 – 현재  프리랜서 컬러리스트" }) +
+        fieldHTML({ label: "주요 클라이언트", name: "about.clients", value: linesText(about.clients), multiline: true, hint: "한 줄에 하나씩." }) +
+        "</div>"
+      ) +
+      sectionHTML(
+        "링크 (Contact)",
+        '<div id="adm-links">' + linksRowsHTML(S.linksDraft) + "</div>" +
+        '<div class="adm-btn-row"><button type="button" class="adm-btn adm-btn-file" data-act="add-link">+ 링크 추가</button></div>',
+        "Contact 영역에 순서대로"
+      ) +
+      '<div class="adm-error" id="adm-about-error"></div>' +
+      '<div class="adm-btn-row" style="margin-top:18px">' +
+      '<button type="button" class="adm-btn" data-act="save-about">저장</button>' +
+      '<button type="button" class="adm-btn adm-btn-primary" data-act="save-about-publish">' +
+      (S.demo ? "저장 (미리보기)" : "저장하고 사이트에 반영") + "</button>" +
+      "</div>" +
+      "</form></div>" +
+      saveBarHTML();
+  }
+
+  function setAboutImage(kind, src) {
+    if (kind === "hero") S.aboutImages.hero = src;
+    else S.aboutImages.portrait = src;
+    var box = document.querySelector('[data-image="' + kind + '"]');
+    if (box) {
+      box.outerHTML = imageBlockHTML(kind, src, {
+        tall: kind === "portrait",
+        hint: kind === "portrait" ? "4:5 · 1000×1250 권장." : "21:9 · 2100×900 권장. 없으면 이미지 영역이 사라집니다."
+      });
+    }
+  }
+
+  function readAboutForm() {
+    var f = el("adm-about-form");
+    if (!f) return null;
+    var v = function (n) {
+      var x = f.querySelector('[name="' + n + '"]');
+      return x ? x.value : "";
+    };
+    syncLinksFromDom();
+
+    var next = clone(S.cfg || {});
+    next.name = txt(v("name"));
+    next.role = txt(v("role"));
+    next.location = txt(v("location"));
+    next.email = txt(v("email"));
+
+    var hero = Object.assign({}, next.hero || {});
+    hero.eyebrow = txt(v("hero.eyebrow"));
+    hero.line = v("hero.line").replace(/\s+$/, "");
+    hero.availability = txt(v("hero.availability"));
+    hero.tools = splitLines(v("hero.tools"));
+    hero.image = txt(S.aboutImages.hero);
+    next.hero = hero;
+
+    var about = Object.assign({}, next.about || {});
+    about.portrait = txt(S.aboutImages.portrait);
+    about.bio = splitParas(v("about.bio"));
+    about.tools = splitLines(v("about.tools"));
+    about.career = splitLines(v("about.career"));
+    about.clients = splitLines(v("about.clients"));
+    next.about = about;
+
+    next.links = S.linksDraft.filter(function (l) {
+      return l.label || l.text || l.href;
+    });
+
+    if (S.conn) {
+      next.github = { owner: S.conn.owner, repo: S.conn.repo, branch: S.conn.branch };
+    }
+    return next;
+  }
+
+  /* =========================================================
+     12. 대화상자 (alert/confirm 대신 화면 안에서)
+     ========================================================= */
+
+  function renderDialog() {
+    var old = el("adm-dialog");
+    if (old) old.parentNode.removeChild(old);
+    if (!S.dialog) return;
+
+    var d = S.dialog;
+    var wrap = document.createElement("div");
+    wrap.className = "adm-dialog";
+    wrap.id = "adm-dialog";
+    wrap.innerHTML =
+      '<div class="adm-dialog-card" role="alertdialog" aria-modal="true">' +
+      '<h2 class="adm-dialog-title">' + esc(d.title) + "</h2>" +
+      '<p class="adm-dialog-text">' + d.text + "</p>" +
+      '<div class="adm-dialog-actions">' +
+      '<button type="button" class="adm-btn adm-btn-ghost" data-act="dialog-no">' + esc(d.cancel || "취소") + "</button>" +
+      '<button type="button" class="adm-btn ' + (d.danger ? "adm-btn-danger" : "adm-btn-primary") + '" data-act="dialog-yes">' +
+      esc(d.ok || "확인") + "</button>" +
+      "</div></div>";
+    (root || document.body).appendChild(wrap);
+    var yes = wrap.querySelector('[data-act="dialog-yes"]');
+    if (yes && yes.focus) {
+      try {
+        yes.focus({ preventScroll: true });
+      } catch (e) {
+        /* 무시 */
+      }
+    }
+  }
+
+  function ask(opts) {
+    return new Promise(function (resolve) {
+      S.dialog = {
+        title: opts.title || "확인",
+        text: opts.text || "",
+        ok: opts.ok || "확인",
+        cancel: opts.cancel || "취소",
+        danger: !!opts.danger,
+        resolve: resolve
+      };
+      renderDialog();
+    });
+  }
+
+  function answerDialog(result) {
+    var d = S.dialog;
+    S.dialog = null;
+    renderDialog();
+    if (d) d.resolve(result);
+  }
+
+  /* =========================================================
+     13. GitHub 연결 · 불러오기
+     ========================================================= */
+
+  async function connect(conn, remember) {
+    S.busy = true;
+    status("저장소 확인 중…", "", true);
+    try {
+      S.conn = conn;
+      var repo = await ghFetch("/repos/" + conn.owner + "/" + conn.repo);
+      if (repo && repo.permissions && repo.permissions.push === false) {
+        S.warn = "이 토큰이 읽기 전용으로 보입니다. 저장할 때 권한 오류가 나면 Contents 권한을 Read and write 로 다시 발급해 주세요.";
+      } else {
+        S.warn = "";
+      }
+      try {
+        await ghFetch("/repos/" + conn.owner + "/" + conn.repo + "/branches/" + encodeURIComponent(conn.branch));
+      } catch (e) {
+        if (e.status === 404) {
+          throw new Error("브랜치 ‘" + conn.branch + "’ 를 찾을 수 없습니다. 보통 main 입니다. 저장소의 기본 브랜치 이름을 확인해 주세요.");
+        }
+        throw e;
+      }
+
+      await loadRemote(true);
+      saveConn(conn, remember);
+      S.demo = false;
+      S.view = "work";
+      S.loginError = "";
+      status(S.warn || "연결되었습니다. 작업물과 내 정보를 불러왔습니다.", S.warn ? "" : "ok");
+    } catch (e) {
+      S.conn = null;
+      loginError(e.message);
+      status(e.message, "error");
+    } finally {
+      S.busy = false;
+      render();
+    }
+  }
+
+  async function loadRemote(initial) {
+    // 404(파일 없음)만 빈 목록으로 넘기고, 권한·네트워크 오류는 그대로 알립니다.
+    var pf = await ghGetFile("js/projects.js");
+    var sf = await ghGetFile("js/site-config.js");
+
+    var projects = null;
+    if (pf && pf.text) {
+      try {
+        projects = parseProjectsJS(pf.text);
+      } catch (e) {
+        throw new Error("저장소의 js/projects.js 를 읽지 못했습니다. 파일 형식이 바뀌었는지 확인해 주세요.");
+      }
+    }
+
+    var cfg = null;
+    if (sf && sf.text) {
+      try {
+        cfg = parseSiteJS(sf.text);
+      } catch (e) {
+        throw new Error("저장소의 js/site-config.js 를 읽지 못했습니다. 파일 형식이 바뀌었는지 확인해 주세요.");
+      }
+    }
+
+    if (!projects) projects = clone(window.PROJECTS || []);
+    if (!cfg) cfg = clone(window.SITE || {});
+
+    S.projects = (projects || []).filter(function (p) {
+      return p && txt(p.title);
+    });
+    S.cfg = cfg || {};
+    if (S.conn) {
+      S.cfg.github = { owner: S.conn.owner, repo: S.conn.repo, branch: S.conn.branch };
+    }
+    S.files = {};
+    S.dirty = { projects: false, site: false };
+    S.editing = null;
+    S.aboutImages = {
+      hero: txt((S.cfg.hero || {}).image),
+      portrait: txt((S.cfg.about || {}).portrait)
+    };
+    S.linksDraft = clone((S.cfg.links || []).filter(function (l) { return l && (l.href || l.label); }));
+
+    if (!initial) status("저장소에서 최신 내용을 다시 불러왔습니다.", "ok");
+  }
+
+  /* =========================================================
+     14. 저장(게시)
+     ========================================================= */
+
+  async function publish() {
+    if (S.busy) return;
+    if (S.demo) {
+      status("미리보기 모드입니다 — 실제 사이트에는 반영되지 않았습니다. GitHub 연결 후 저장할 수 있습니다.", "", false);
+      return;
+    }
+    if (!S.conn) {
+      status("먼저 GitHub 저장소에 연결해 주세요.", "error");
+      S.view = "login";
+      render();
+      return;
+    }
+    if (!S.dirty.projects && !S.dirty.site) {
+      status("저장할 변경사항이 없습니다.");
+      return;
+    }
+
+    S.busy = true;
+    setBusyUI(true);
+    try {
+      var stamp = Date.now().toString(36);
+      var plan = buildUploadPlan(S.cfg, S.projects, S.files, stamp);
+      var siteImages = plan.filter(function (u) { return u.scope === "site"; }).length;
+      var projImages = plan.filter(function (u) { return u.scope === "projects"; }).length;
+
+      for (var i = 0; i < plan.length; i++) {
+        status("이미지 업로드 중 " + (i + 1) + "/" + plan.length + "…", "", true);
+        var bytes = await readFileBytes(plan[i].file);
+        await ghPutFile(
+          plan[i].path,
+          { base64: bytesToBase64(bytes) },
+          "chore(admin): 이미지 추가 — " + baseName(plan[i].path)
+        );
+      }
+      var map = applyUploadPlan(S.cfg, S.projects, plan);
+      if (map[S.aboutImages.hero]) S.aboutImages.hero = map[S.aboutImages.hero];
+      if (map[S.aboutImages.portrait]) S.aboutImages.portrait = map[S.aboutImages.portrait];
+      plan.forEach(function (u) {
+        delete S.files[u.ref];
+      });
+
+      // 업로드되지 않고 남은 사진(blob:)이 있으면 그대로 저장하지 않습니다.
+      if (JSON.stringify([S.cfg, S.projects]).indexOf("blob:") >= 0) {
+        throw new Error("올리지 못한 사진이 남아 있습니다. 사진을 다시 선택한 뒤 저장해 주세요.");
+      }
+
+      if (S.dirty.projects || projImages) {
+        status("작업물 목록 저장 중…", "", true);
+        await ghPutFile(
+          "js/projects.js",
+          { text: serializeProjects(S.projects) },
+          "chore(admin): 작업물 목록 업데이트"
+        );
+      }
+      if (S.dirty.site || siteImages) {
+        status("내 정보 저장 중…", "", true);
+        await ghPutFile(
+          "js/site-config.js",
+          { text: serializeSite(S.cfg) },
+          "chore(admin): 내 정보 업데이트"
+        );
+      }
+
+      S.dirty = { projects: false, site: false };
+      status("완료! 약 30초~1분 뒤 공개 사이트에 반영됩니다.", "ok");
+    } catch (e) {
+      status("저장하지 못했습니다 — " + e.message, "error");
+    } finally {
+      S.busy = false;
+      setBusyUI(false);
+      render();
+    }
+  }
+
+  function setBusyUI(busy) {
+    qsa('[data-act="publish"], [data-act="save-edit-publish"], [data-act="save-about-publish"], [data-act="connect"]').forEach(
+      function (b) {
+        b.disabled = busy;
+      }
+    );
+    if (root) root.classList.toggle("is-busy", busy);
+  }
+
+  async function revertAll() {
+    var ok = await ask({
+      title: "되돌리기",
+      text: "저장하지 않은 변경사항을 모두 버리고, 마지막으로 불러온 내용으로 돌아갑니다. 계속할까요?",
+      ok: "되돌리기",
+      danger: true
+    });
+    if (!ok) return;
+    S.editing = null;
+    if (S.demo) {
+      S.cfg = clone(window.SITE || {});
+      S.projects = (clone(window.PROJECTS) || []).filter(function (p) { return p && txt(p.title); });
+      S.files = {};
+      S.dirty = { projects: false, site: false };
+      S.aboutImages = {
+        hero: txt((S.cfg.hero || {}).image),
+        portrait: txt((S.cfg.about || {}).portrait)
+      };
+      S.linksDraft = clone(S.cfg.links || []);
+      status("미리보기 내용을 처음 상태로 되돌렸습니다.");
+      render();
+      return;
+    }
+    status("저장소에서 다시 불러오는 중…", "", true);
+    try {
+      await loadRemote(false);
+    } catch (e) {
+      status(e.message, "error");
+    }
+    render();
+  }
+
+  /* =========================================================
+     15. 동작 처리
+     ========================================================= */
+
+  function openProjectEditor(index) {
+    var isNew = index < 0;
+    var draft = isNew ? emptyDraft() : normalizeProject(S.projects[index]);
+    if (!isNew) {
+      draft.stills = (S.projects[index].stills || []).map(function (s) {
+        return typeof s === "string" ? { src: s, caption: "" } : { src: txt(s.src), caption: txt(s.caption) };
+      });
+    }
+    S.editing = {
+      isNew: isNew,
+      index: isNew ? -1 : index,
+      draft: draft,
+      suffix: Math.random().toString(36).slice(2, 6),
+      idTouched: !isNew
+    };
+    S.view = "project";
+    render();
+    window.scrollTo(0, 0);
+    if (root) root.scrollTop = 0;
+  }
+
+  function applyEdit() {
+    var errors = readProjectForm();
+    if (errors && errors.length) {
+      showFormError(errors);
+      return false;
+    }
+    commitDraft();
+    S.view = "work";
+    render();
+    return true;
+  }
+
+  async function removeProject(i) {
+    var p = S.projects[i] || {};
+    var ok = await ask({
+      title: "프로젝트 삭제",
+      text: "‘" + esc(txt(p.title) || "제목 없음") + "’ 을(를) 목록에서 지웁니다.<br>아래 「사이트에 반영」을 눌러야 실제 사이트에서 사라집니다.",
+      ok: "삭제",
+      danger: true
+    });
+    if (!ok) return;
+    S.projects.splice(i, 1);
+    S.dirty.projects = true;
+    render();
+  }
+
+  function moveProject(i, delta) {
+    var j = i + delta;
+    if (j < 0 || j >= S.projects.length) return;
+    var tmp = S.projects[i];
+    S.projects[i] = S.projects[j];
+    S.projects[j] = tmp;
+    S.dirty.projects = true;
+    render();
+  }
+
+  function moveStill(i, delta) {
+    if (!S.editing) return;
+    syncStillsFromDom();
+    var arr = S.editing.draft.stills;
+    var j = i + delta;
+    if (j < 0 || j >= arr.length) return;
+    var tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+    refreshStills();
+  }
+
+  function switchTab(view) {
+    if (S.view === view) return;
+    if (S.editing) {
+      ask({
+        title: "편집 중인 내용이 있습니다",
+        text: "저장하지 않고 이동하면 지금 고친 내용이 사라집니다. 이동할까요?",
+        ok: "이동"
+      }).then(function (yes) {
+        if (!yes) return;
+        S.editing = null;
+        gotoView(view);
+      });
+      return;
+    }
+    gotoView(view);
+  }
+
+  function gotoView(view) {
+    if (view === "about") {
+      S.aboutImages = {
+        hero: txt((S.cfg.hero || {}).image),
+        portrait: txt((S.cfg.about || {}).portrait)
+      };
+      S.linksDraft = clone((S.cfg.links || []).filter(function (l) { return l && (l.href || l.label); }));
+      S.view = "about";
+    } else {
+      S.view = "work";
+    }
+    render();
+    if (root) root.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+
+  function logout() {
+    var warn = S.editing || S.dirty.projects || S.dirty.site ? " 저장하지 않은 편집 내용도 함께 사라집니다." : "";
+    ask({
+      title: "로그아웃",
+      text: "이 기기에 저장된 토큰을 지웁니다. 사이트는 그대로입니다." + warn + " 계속할까요?",
+      ok: "로그아웃",
+      danger: true
+    }).then(function (yes) {
+      if (!yes) return;
+      clearConn();
+      S.conn = null;
+      S.demo = false;
+      S.cfg = clone(window.SITE || {});
+      S.projects = [];
+      S.files = {};
+      S.dirty = { projects: false, site: false };
+      S.editing = null;
+      S.view = "login";
+      status("로그아웃했습니다. 저장된 토큰을 지웠습니다.", "ok");
+      render();
+    });
+  }
+
+  function startDemo() {
+    S.demo = true;
+    S.conn = null;
+    S.cfg = clone(window.SITE || {}) || {};
+    S.projects = (clone(window.PROJECTS || []) || []).filter(function (p) {
+      return p && txt(p.title);
+    });
+    S.files = {};
+    S.dirty = { projects: false, site: false };
+    S.editing = null;
+    S.aboutImages = {
+      hero: txt((S.cfg.hero || {}).image),
+      portrait: txt((S.cfg.about || {}).portrait)
+    };
+    S.linksDraft = clone(S.cfg.links || []);
+    S.view = "work";
+    status("미리보기 모드 — 자유롭게 눌러보세요. 저장은 되지 않습니다.");
+    render();
+  }
+
+  function toLogin() {
+    var back = function () {
+      S.demo = false;
+      S.loginError = "";
+      S.view = "login";
+      render();
+    };
+    if (S.dirty.projects || S.dirty.site) {
+      ask({
+        title: "GitHub 연결",
+        text: "미리보기에서 고친 내용은 연결 후 사라집니다. 계속할까요?",
+        ok: "연결하기"
+      }).then(function (yes) {
+        if (yes) back();
+      });
+      return;
+    }
+    back();
+  }
+
+  /* =========================================================
+     16. 이벤트
+     ========================================================= */
+
+  function handleFiles(files, kind) {
+    if (!files || !files.length) return;
+
+    if (!S.editing) {
+      // 내 정보 탭의 이미지
+      var file = files[0];
+      var url = URL.createObjectURL(file);
+      S.files[url] = file;
+      if (kind === "hero" || kind === "portrait") {
+        var prev = kind === "hero" ? S.aboutImages.hero : S.aboutImages.portrait;
+        if (prev && S.files[prev]) delete S.files[prev];
+        setAboutImage(kind, url);
+      }
+      return;
+    }
+
+    if (kind === "stills") {
+      Array.prototype.slice.call(files).forEach(function (file) {
+        var u = URL.createObjectURL(file);
+        S.files[u] = file;
+        S.editing.draft.stills.push({ src: u, caption: "" });
+      });
+      refreshStills();
+      return;
+    }
+
+    var f = files[0];
+    var blob = URL.createObjectURL(f);
+    S.files[blob] = f;
+    var key = kind === "cover" ? "cover" : kind === "before" ? "beforeImage" : "afterImage";
+    var old = S.editing.draft[key];
+    if (old && S.files[old]) delete S.files[old];
+    setImage(kind, blob);
+  }
+
+  function onClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var btn = t.closest("[data-act]");
+    if (!btn || !(root && root.contains(btn))) return;
+    var act = btn.getAttribute("data-act");
+    var i = parseInt(btn.getAttribute("data-i"), 10);
+
+    if (act === "dialog-yes" || act === "dialog-no") {
+      e.preventDefault();
+      answerDialog(act === "dialog-yes");
+      return;
+    }
+
+    if (act === "close") {
+      e.preventDefault();
+      if (S.editing || S.dirty.projects || S.dirty.site) {
+        ask({
+          title: "관리자 닫기",
+          text: "저장하지 않은 편집 내용이 있습니다. 닫으면 사라집니다. 닫을까요?",
+          ok: "닫기",
+          danger: true
+        }).then(function (yes) {
+          if (yes) closeAdmin();
+        });
+        return;
+      }
+      closeAdmin();
+      return;
+    }
+    if (act === "tab") {
+      e.preventDefault();
+      switchTab(btn.getAttribute("data-view"));
+      return;
+    }
+    if (act === "toggle-token") {
+      var tok = el("adm-token");
+      if (tok) {
+        var show = tok.type === "password";
+        tok.type = show ? "text" : "password";
+        btn.textContent = show ? "숨기기" : "보기";
+      }
+      return;
+    }
+    if (act === "connect") {
+      e.preventDefault();
+      var frm = el("adm-login-form");
+      if (frm) {
+        var rEl = frm.querySelector('[name="repo"]');
+        var bEl = frm.querySelector('[name="branch"]');
+        // 토큰은 남기지 않고, 저장소·브랜치만 다시 보여줍니다.
+        S.lastLogin = { repo: rEl ? rEl.value : "", branch: bEl ? bEl.value : "" };
+      }
+      var form = readLoginForm();
+      loginError("");
+      if (!form) return;
+      if (form.error) {
+        loginError(form.error);
+        return;
+      }
+      connect(form.conn, form.remember);
+      return;
+    }
+    if (act === "demo") {
+      e.preventDefault();
+      startDemo();
+      return;
+    }
+    if (act === "to-login") {
+      e.preventDefault();
+      toLogin();
+      return;
+    }
+    if (act === "logout") {
+      e.preventDefault();
+      logout();
+      return;
+    }
+    if (act === "new") {
+      e.preventDefault();
+      openProjectEditor(-1);
+      return;
+    }
+    if (act === "edit") {
+      e.preventDefault();
+      openProjectEditor(i);
+      return;
+    }
+    if (act === "del") {
+      e.preventDefault();
+      removeProject(i);
+      return;
+    }
+    if (act === "up") {
+      e.preventDefault();
+      moveProject(i, -1);
+      return;
+    }
+    if (act === "down") {
+      e.preventDefault();
+      moveProject(i, 1);
+      return;
+    }
+    if (act === "cancel-edit") {
+      e.preventDefault();
+      if (S.editing) {
+        syncStillsFromDom();
+        var touched =
+          S.editing.isNew ||
+          JSON.stringify(normalizeProject(S.editing.draft)) !== JSON.stringify(normalizeProject(S.projects[S.editing.index] || {}));
+        if (touched) {
+          ask({
+            title: "편집 취소",
+            text: "저장하지 않은 편집 내용이 사라집니다. 목록으로 돌아갈까요?",
+            ok: "돌아가기"
+          }).then(function (yes) {
+            if (!yes) return;
+            S.editing = null;
+            S.view = "work";
+            render();
+          });
+          return;
+        }
+      }
+      S.editing = null;
+      S.view = "work";
+      render();
+      return;
+    }
+    if (act === "save-edit") {
+      e.preventDefault();
+      applyEdit();
+      return;
+    }
+    if (act === "save-edit-publish") {
+      e.preventDefault();
+      if (applyEdit()) publish();
+      return;
+    }
+    if (act === "clear-image") {
+      e.preventDefault();
+      var kind = btn.getAttribute("data-kind");
+      if (S.editing) {
+        var key = kind === "cover" ? "cover" : kind === "before" ? "beforeImage" : "afterImage";
+        var old = S.editing.draft[key];
+        if (old && S.files[old]) delete S.files[old];
+        setImage(kind, "");
+      } else {
+        var cur = kind === "hero" ? S.aboutImages.hero : S.aboutImages.portrait;
+        if (cur && S.files[cur]) delete S.files[cur];
+        setAboutImage(kind, "");
+      }
+      return;
+    }
+    if (act === "still-up") {
+      e.preventDefault();
+      moveStill(i, -1);
+      return;
+    }
+    if (act === "still-down") {
+      e.preventDefault();
+      moveStill(i, 1);
+      return;
+    }
+    if (act === "still-del") {
+      e.preventDefault();
+      syncStillsFromDom();
+      var removed = S.editing.draft.stills.splice(i, 1)[0];
+      var src = removed && stillSrc(removed);
+      if (src && S.files[src]) delete S.files[src];
+      refreshStills();
+      return;
+    }
+    if (act === "publish") {
+      e.preventDefault();
+      publish();
+      return;
+    }
+    if (act === "revert") {
+      e.preventDefault();
+      revertAll();
+      return;
+    }
+    if (act === "save-about") {
+      e.preventDefault();
+      var next = readAboutForm();
+      if (!next) return;
+      S.cfg = next;
+      S.dirty.site = true;
+      status("내 정보를 저장했습니다. 「사이트에 반영」을 누르면 공개 사이트에 올라갑니다.");
+      render();
+      return;
+    }
+    if (act === "save-about-publish") {
+      e.preventDefault();
+      var nextCfg = readAboutForm();
+      if (!nextCfg) return;
+      S.cfg = nextCfg;
+      S.dirty.site = true;
+      render();
+      publish();
+      return;
+    }
+    if (act === "add-link") {
+      e.preventDefault();
+      syncLinksFromDom();
+      S.linksDraft.push({ label: "", text: "", href: "" });
+      refreshLinks();
+      return;
+    }
+    if (act === "del-link") {
+      e.preventDefault();
+      syncLinksFromDom();
+      S.linksDraft.splice(i, 1);
+      refreshLinks();
+      return;
+    }
+  }
+
+  function onChange(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.matches && t.matches('input[type="file"][data-file]')) {
+      var kind = t.getAttribute("data-file");
+      handleFiles(t.files, kind);
+      t.value = "";
+      return;
+    }
+    if (t.matches && t.matches('[name="category"]')) {
+      var custom = document.querySelector('[name="categoryCustom"]');
+      if (!custom) return;
+      if (t.value === "__custom") {
+        custom.hidden = false;
+        custom.style.display = "";
+        custom.focus();
+      } else {
+        custom.hidden = true;
+        custom.style.display = "none";
+      }
+      return;
+    }
+    if (t.matches && t.matches('input[name="size"]')) {
+      qsa(".adm-radio").forEach(function (lab) {
+        lab.classList.toggle("is-checked", !!lab.querySelector("input:checked"));
+      });
+    }
+  }
+
+  function onInput(e) {
+    var t = e.target;
+    if (!t || !t.matches) return;
+
+    if (t.matches('[name="video"]')) {
+      var box = el("adm-embed");
+      if (box) {
+        var st = embedStateHTML(t.value);
+        box.className = "adm-embed " + st.cls;
+        box.textContent = st.text;
+      }
+      return;
+    }
+
+    if (t.matches('[name="title"]') && S.editing && !S.editing.idTouched) {
+      var idEl = document.querySelector('[name="id"]');
+      if (idEl) {
+        var slug = slugify(t.value);
+        idEl.value = slug || "work-" + S.editing.suffix;
+      }
+      return;
+    }
+
+    if (t.matches('[name="id"]') && S.editing) {
+      S.editing.idTouched = true;
+    }
+  }
+
+  function onKeyDown(e) {
+    if (!S.open) return;
+    if (e.key === "Escape") {
+      if (S.dialog) {
+        e.preventDefault();
+        answerDialog(false);
+        return;
+      }
+      if (S.editing) {
+        var btn = document.querySelector('[data-act="cancel-edit"]');
+        if (btn) btn.click();
+        return;
+      }
+      if (S.view !== "login") {
+        e.preventDefault();
+        S.view = "work";
+        render();
+        return;
+      }
+      e.preventDefault();
+      closeAdmin();
+    }
+  }
+
+  /* =========================================================
+     17. 열기 / 닫기
+     ========================================================= */
+
+  function isAdminHash() {
+    return /^#admin\b/.test(window.location.hash || "");
+  }
+
+  function openAdmin() {
+    if (!root) return;
+    if (S.open) return;
+    S.open = true;
+    S.scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+
+    root.hidden = false;
+    root.setAttribute("aria-hidden", "false");
+    root.classList.add("is-open");
+    document.body.classList.add("is-locked");
+    if (root.parentNode === document.body) root.scrollTop = 0;
+
+    if (!body) buildShell();
+
+    if (S.cfg === null) S.cfg = clone(window.SITE || {});
+    if (S.view === "login" && !S.conn && !S.demo) {
+      var saved = loadConn();
+      if (saved && saved.token) {
+        S.conn = saved;
+        render();
+        if (!S.autoTried) {
+          S.autoTried = true;
+          connect(saved, connRemembered());
+          return;
+        }
+      }
+    }
+    render();
+  }
+
+  function closeAdmin() {
+    if (!root || !S.open) return;
+    S.open = false;
+    if (S.dialog) answerDialog(false);
+    root.classList.remove("is-open");
+    root.setAttribute("aria-hidden", "true");
+    root.hidden = true;
+    document.body.classList.remove("is-locked");
+
+    try {
+      if (isAdminHash()) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    } catch (e) {
+      if (isAdminHash()) window.location.hash = "";
+    }
+
+    var y = S.scrollY || 0;
+    window.scrollTo(0, y);
+  }
+
+  function syncRoute() {
+    if (isAdminHash()) openAdmin();
+    else if (S.open) closeAdmin();
+  }
+
+  /* =========================================================
+     18. 시작
+     ========================================================= */
+
+  function boot() {
+    root = el("admin");
+    if (!root) return;
+    buildShell();
+    root.addEventListener("click", onClick);
+    root.addEventListener("change", onChange);
+    root.addEventListener("input", onInput);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("hashchange", syncRoute);
+    window.addEventListener("beforeunload", function (e) {
+      if (!S.open) return;
+      if (S.dirty.projects || S.dirty.site || S.editing) {
+        e.preventDefault();
+        e.returnValue = "";
+        return "";
+      }
+    });
+    syncRoute();
+
+    // 검증·디버깅용 작은 창구 (화면 동작에는 영향 없음)
+    window.AdminDebug = {
+      state: S,
+      open: openAdmin,
+      close: closeAdmin,
+      render: render,
+      demo: startDemo,
+      connect: connect,
+      publish: publish,
+      editor: openProjectEditor,
+      about: function () {
+        gotoView("about");
+      },
+      login: function () {
+        S.view = "login";
+        render();
+      }
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice" role="img">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#0d0e11"/>
+    <stop offset="0.52" stop-color="#1c2129"/>
+    <stop offset="1" stop-color="#0a0b0e"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.62" cy="0.42" r="0.55">
+    <stop offset="0" stop-color="#b9cbe0" stop-opacity="0.9"/>
+    <stop offset="0.45" stop-color="#b9cbe0" stop-opacity="0.28"/>
+    <stop offset="1" stop-color="#b9cbe0" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0e0f12"/>
+    <stop offset="1" stop-color="#070809"/>
+  </linearGradient>
+  <radialGradient id="vignette" cx="0.5" cy="0.48" r="0.78">
+    <stop offset="0.5" stop-color="#000000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000000" stop-opacity="0.62"/>
+  </radialGradient>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="96"/>
+  </filter>
+  <filter id="soft2" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="22"/>
+  </filter>
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<rect width="1600" height="900" fill="url(#glow)"/><rect width="1600" height="900" fill="#050607"/>
+<ellipse cx="354" cy="54" rx="832" ry="540" fill="#b9cbe0" opacity="0.26" filter="url(#soft)"/>
+<rect x="0" y="657" width="1600" height="243" fill="#0a0b0d"/>
+<rect x="0" y="657" width="1600" height="2" fill="#e8eef6" opacity="0.22"/>
+<g transform="rotate(-1.6 866 657)">
+<rect x="822" y="246" width="89" height="411" rx="16" fill="#313235"/>
+<rect x="852" y="201" width="28" height="54" rx="5" fill="#0b0c0e"/>
+<rect x="829" y="271" width="4.9" height="328" rx="2.7" fill="#e8eef6" opacity="0.55" filter="url(#soft2)"/>
+<rect x="886" y="288" width="8.9" height="49" fill="#d8d2c6" opacity="0.30" filter="url(#soft2)"/>
+</g>
+<ellipse cx="882" cy="662" rx="133" ry="14" fill="#000000" opacity="0.6" filter="url(#soft2)"/>
+<rect x="822" y="657" width="89" height="144" fill="#313235" opacity="0.18" filter="url(#soft2)"/><rect width="1600" height="900" fill="url(#vignette)"/>
+<rect width="1600" height="900" filter="url(#grain)" opacity="0.075"/>
+<text x="45" y="862" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" letter-spacing="6.4" fill="#ffffff" opacity="0.24">SAMPLE STILL</text>
+</svg>

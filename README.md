@@ -1,0 +1,54 @@
+# Colorist Portfolio — 정적 포트폴리오 템플릿
+
+Seong Minwoo — 영상 색보정 컬러리스트를 위한 **다크 뉴트럴 에디토리얼 포트폴리오**입니다.
+빌드 도구 없이 HTML/CSS/JS 만으로 동작하며, GitHub Pages·Netlify·Vercel 어디에나 그대로 올릴 수 있습니다.
+
+- **타이포그래피**: Instrument Sans(제목·이름) + Inter(영문 본문) + Pretendard(한글), 시스템 폰트 폴백
+- **톤**: `#0f0f11` 배경 / `#ecebe8` 오프화이트, 과한 색·그라데이션 없는 중성 다크
+- **폰트는 온라인에서 로드**되며, 오프라인에서는 시스템 폰트로 자동 대체됩니다.
+
+## 바로 보기
+
+`index.html` 을 브라우저로 열면 됩니다. (서버·인터넷 필요 없음)
+
+## 구성
+
+| 메뉴 | 내용 |
+|---|---|
+| **Work** | 카테고리 필터(Commercial / M/V / Features) + 시네마틱 스틸 그리드(16:9 · 21:9) |
+| **About** | 소개, 툴·경력·클라이언트, 연락처 |
+| **프로젝트 상세** | 유튜브·비메오 임베드 → 작업 정보 → Before/After 드래그 비교(선택) → 스틸 갤러리(라이트박스) → 작업 노트 → 이전/다음 |
+| **관리자(#admin)** | 홈페이지에 내장된 CMS — GitHub 저장소에 연결해 작업물·내 정보를 클릭으로 편집 (사진 업로드, 순서 변경, 삭제) |
+
+## 내 작업물 올리기
+
+**가장 쉬운 방법 — 관리자 화면**
+공개 사이트 푸터 오른쪽의 작은 `Admin` 글자(또는 주소 끝 `#admin`) → GitHub 저장소·토큰 입력 → 작업물 추가/수정 → 「사이트에 반영」.
+토큰이 없으면 「토큰 없이 관리자 UI 미리보기」로 화면을 먼저 써볼 수 있습니다.
+
+**파일로 직접 고치기**
+1. `images/프로젝트id/` 폴더에 이미지 넣기
+2. `js/projects.js` 에 프로젝트 한 덩어리 추가
+3. `js/site-config.js` 에서 이름·소개·연락처 수정
+
+자세한 방법은 **[MANUAL.md](MANUAL.md)** 를 보세요. (비개발자 기준 5분 안내)
+
+## 파일
+
+```
+index.html          사이트 뼈대
+css/style.css       사이트 디자인 (색상 변수는 :root)
+css/admin.css       관리자 화면(#admin) 디자인
+js/site-config.js   프로필 · 소개 · 연락처 (+ 관리자 저장소 설정)
+js/projects.js      작업물 목록
+js/app.js           렌더링 · 영상 URL 변환 · 모달 · 라이트박스
+js/admin.js         내장 관리자 (GitHub Contents API 로 이미지·목록 커밋)
+images/             샘플 스틸 (SVG 플레이스홀더)
+```
+
+## 지원하는 영상 주소
+
+- YouTube: `youtu.be/ID`, `youtube.com/watch?v=ID`, `/shorts/ID`, `/embed/ID`, `/live/ID`, `?t=90`
+- Vimeo: `vimeo.com/ID`, `vimeo.com/ID/해시`(비공개 링크), `player.vimeo.com/video/ID?h=해시`
+
+주소를 그대로 붙여넣으면 재생 가능한 임베드 주소로 자동 변환됩니다.

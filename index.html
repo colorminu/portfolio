@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seong Minwoo — Colorist</title>
+<meta name="description" content="영화, 드라마, 광고, 뮤직비디오의 색을 설계하는 컬러리스트 Seong Minwoo의 작업 포트폴리오.">
+<meta property="og:title" content="Seong Minwoo — Colorist">
+<meta property="og:description" content="Color grading for film, drama, commercials and music videos.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f0f11">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<!-- 웹폰트 (온라인). 오프라인·차단 환경에서는 아래 시스템 폰트로 자동 대체됩니다. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Inter:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<a class="skip-link" href="#work">본문으로 건너뛰기</a>
+
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-name" data-site="name">Seong Minwoo</span>
+      <span class="brand-role" data-site="role">Colorist</span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a class="nav-cta" href="#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="메뉴 열기">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-name">
+    <div class="hero-text">
+      <p class="eyebrow" data-site="hero.eyebrow">Colorist · Seoul</p>
+      <h1 class="hero-name" id="hero-name" data-site="name">Seong Minwoo</h1>
+      <p class="hero-line" data-site="hero.line">영화, 드라마, 광고, 뮤직비디오의 색을 설계합니다.</p>
+      <ul class="hero-tools" id="hero-tools"></ul>
+    </div>
+
+    <figure class="hero-still" id="hero-still">
+      <img src="images/hero/hero-wide.svg" alt="" aria-hidden="true">
+    </figure>
+
+    <div class="hero-foot">
+      <span class="hero-foot-loc" data-site="location">Seoul, Korea</span>
+      <span class="hero-foot-avail" data-site="hero.availability">Available for work</span>
+      <a class="hero-foot-scroll" href="#work">Selected Work<span class="arrow" aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section class="section" id="work" aria-labelledby="work-title">
+    <div class="section-head">
+      <h2 class="section-title" id="work-title"><span class="idx">01</span>Work</h2>
+      <div class="filters" id="filters" role="group" aria-label="카테고리 필터"></div>
+    </div>
+    <div class="work-grid" id="work-grid"></div>
+    <p class="work-empty" id="work-empty" hidden>이 카테고리의 작업은 아직 준비 중입니다.</p>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section about" id="about" aria-labelledby="about-title">
+    <div class="section-head">
+      <h2 class="section-title" id="about-title"><span class="idx">02</span>About</h2>
+    </div>
+    <div class="about-grid">
+      <figure class="about-portrait" id="about-portrait-wrap">
+        <img id="about-portrait" src="images/hero/portrait.svg" alt="">
+      </figure>
+      <div class="about-body">
+        <div class="about-bio" id="about-bio"></div>
+        <dl class="about-lists">
+          <div class="about-list">
+            <dt>Tools</dt>
+            <dd id="about-tools"></dd>
+          </div>
+          <div class="about-list">
+            <dt>Career</dt>
+            <dd id="about-career"></dd>
+          </div>
+          <div class="about-list">
+            <dt>Selected clients</dt>
+            <dd id="about-clients"></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER / CONTACT ============ -->
+<footer class="site-footer" id="contact">
+  <div class="footer-inner">
+    <p class="footer-label">Contact</p>
+    <a class="footer-mail" id="footer-mail" href="mailto:hello@example.com">hello@example.com</a>
+    <ul class="footer-links" id="footer-links"></ul>
+    <div class="footer-base">
+      <span id="footer-name">Seong Minwoo</span>
+      <span data-site="location">Seoul, Korea</span>
+      <span>© <span id="footer-year">2026</span></span>
+      <a href="#top" class="footer-top">Back to top ↑</a>
+      <a href="#admin" class="footer-admin" aria-label="관리자 화면 열기">Admin</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ ADMIN (홈페이지 내장 관리자) ============ -->
+<div class="admin" id="admin" role="dialog" aria-modal="true" aria-label="관리자" aria-hidden="true" hidden></div>
+
+<!-- ============ PROJECT DETAIL ============ -->
+<div class="project-modal" id="project-modal" role="dialog" aria-modal="true" aria-label="프로젝트 상세" aria-hidden="true"></div>
+
+<!-- ============ LIGHTBOX ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="이미지 크게 보기" aria-hidden="true">
+  <button class="lb-close" id="lb-close" type="button" aria-label="닫기">✕</button>
+  <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="이전 이미지">‹</button>
+  <figure class="lb-figure">
+    <img id="lb-img" alt="">
+    <figcaption class="lb-caption" id="lb-caption"></figcaption>
+  </figure>
+  <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="다음 이미지">›</button>
+  <p class="lb-count" id="lb-count"></p>
+</div>
+
+<noscript>
+  <div class="noscript">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</div>
+</noscript>
+
+<script src="js/site-config.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
