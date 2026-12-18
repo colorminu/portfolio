@@ -597,11 +597,18 @@
       );
     }
 
-    /* ---- 하단: 작업 정보 (CLIENT / YEAR / CAMERA) ---- */
+    /* ---- 하단: 작업 정보 (CLIENT / YEAR / COLORIST / SHOT BY) ---- */
+    var coloristName = has(p.colorist)
+      ? p.colorist
+      : has(SITE.name)
+        ? SITE.name
+        : "Seong Minwoo";
+    var shotBy = has(p.shotBy) ? p.shotBy : has(p.camera) ? p.camera : "-";
     var metaRows = [
       ["Client", has(p.client) ? p.client : "-"],
       ["Year", has(p.year) ? p.year : "-"],
-      ["Camera", has(p.camera) ? p.camera : "-"]
+      ["Colorist", coloristName],
+      ["Shot by", shotBy]
     ];
 
     parts.push(

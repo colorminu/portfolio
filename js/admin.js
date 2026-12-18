@@ -231,7 +231,10 @@
     if (txt(p.cover)) out.cover = txt(p.cover);
     if (txt(p.video)) out.video = txt(p.video);
     if (txt(p.director)) out.director = txt(p.director);
-    if (txt(p.camera)) out.camera = txt(p.camera);
+    if (txt(p.colorist)) out.colorist = txt(p.colorist);
+    // 예전에 쓰던 camera 값은 shotBy 자리로 자연스럽게 이어받습니다.
+    if (txt(p.shotBy)) out.shotBy = txt(p.shotBy);
+    else if (txt(p.camera)) out.shotBy = txt(p.camera);
 
     (Array.isArray(p.stills) ? p.stills : []).forEach(function (s) {
       var src = typeof s === "string" ? txt(s) : txt(s && s.src);
@@ -961,6 +964,10 @@
     return out;
   }
 
+  function defaultColorist() {
+    return txt((S.cfg && S.cfg.name) || (window.SITE && window.SITE.name)) || "Seong Minwoo";
+  }
+
   function emptyDraft() {
     return {
       id: "",
@@ -972,7 +979,8 @@
       cover: "",
       video: "",
       director: "",
-      camera: "",
+      colorist: defaultColorist(),
+      shotBy: "",
       stills: [],
       beforeImage: "",
       afterImage: "",
@@ -1115,7 +1123,8 @@
         (known ? ' hidden style="display:none"' : "") + ">" +
         '<p class="adm-hint">Work 필터에 이 이름으로 표시됩니다.</p></div>' +
         fieldHTML({ label: "감독", name: "director", value: d.director, placeholder: "없으면 비워두세요" }) +
-        fieldHTML({ label: "카메라", name: "camera", value: d.camera, placeholder: "예: ARRI Alexa 35 · Sony VENICE 2" }) +
+        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: Seong Minwoo" }) +
+        fieldHTML({ label: "Shot by (촬영)", name: "shotBy", value: d.shotBy, placeholder: "예: ARRI Alexa 35 · Sony VENICE 2" }) +
         '<div class="adm-field"><label class="adm-label" for="adm-id">주소용 이름 (id)</label>' +
         '<input class="adm-input" id="adm-id" name="id" value="' + esc(d.id) + '" placeholder="예: ioniq-6n" spellcheck="false">' +
         '<p class="adm-hint">영문 소문자·숫자·하이픈. 이미지 폴더 이름이 됩니다. 제목을 쓰면 자동으로 채워집니다.</p></div>' +
@@ -1225,7 +1234,8 @@
     d.client = txt(get("client"));
     d.year = txt(get("year"));
     d.director = txt(get("director"));
-    d.camera = txt(get("camera"));
+    d.colorist = txt(get("colorist"));
+    d.shotBy = txt(get("shotBy"));
     d.note = get("note").replace(/^\s+|\s+$/g, "");
     d.video = txt(get("video"));
 
@@ -1273,7 +1283,8 @@
       cover: d.cover,
       video: d.video,
       director: d.director,
-      camera: d.camera,
+      colorist: d.colorist,
+      shotBy: d.shotBy,
       stills: d.stills,
       beforeImage: d.beforeImage,
       afterImage: d.afterImage,
@@ -1714,6 +1725,7 @@
   function openProjectEditor(index) {
     var isNew = index < 0;
     var draft = isNew ? emptyDraft() : normalizeProject(S.projects[index]);
+    if (!isNew && !txt(draft.colorist)) draft.colorist = defaultColorist();
     if (!isNew) {
       draft.stills = (S.projects[index].stills || []).map(function (s) {
         return typeof s === "string" ? { src: s, caption: "" } : { src: txt(s.src), caption: txt(s.caption) };
