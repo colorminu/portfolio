@@ -168,7 +168,10 @@
     focusBack: null,
     lbBack: null,
     baseTitle: "",
-    stepSlider: null
+    stepSlider: null,
+    pauseSlider: null,
+    resumeSlider: null,
+    stopSlider: null
   };
 
   function $(sel, root) {
@@ -559,10 +562,6 @@
         '<div class="still-stage">' +
         '<div class="still-track" id="still-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="' +
         esc(p.title) + ' 스틸">' + slideHTML + "</div>" +
-        (multi
-          ? '<button class="slider-nav slider-prev" type="button" data-slide-step="-1" aria-label="이전 스틸">‹</button>' +
-            '<button class="slider-nav slider-next" type="button" data-slide-step="1" aria-label="다음 스틸">›</button>'
-          : "") +
         "</div>" +
         '<div class="slider-foot">' +
         '<span class="slider-count" aria-live="polite"><b id="slider-cur">1</b> / ' + stills.length + "</span>" +
@@ -690,8 +689,13 @@
 
   /* ---------------- 10-1. 스틸 가로 슬라이드 ---------------- */
 
+  var SLIDER_AUTO_MS = 4500; // 스틸 한 장당 머무는 시간(4.5초)
+
   function bindCarousel(root) {
     state.stepSlider = null;
+    state.pauseSlider = null;
+    state.resumeSlider = null;
+    state.stopSlider = null;
 
     var box = root.querySelector(".still-carousel");
     if (!box) return;
@@ -700,8 +704,6 @@
     var slides = $$(".still-slide", box);
     var count = box.querySelector("#slider-cur");
     var thumbs = $$(".still-num", box);
-    var prev = box.querySelector(".slider-prev");
-    var next = box.querySelector(".slider-next");
 
     if (!track || slides.length < 2) return;
 
@@ -710,6 +712,9 @@
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var current = 0;
     var raf = 0;
+    var autoTimer = 0;
+    var paused = false;
+    var userUntil = 0;
 
     function clamp(i) {
       return Math.max(0, Math.min(i, total - 1));
@@ -726,10 +731,16 @@
       });
     }
 
-    function scrollToIndex(i, smooth) {
+    function scrollToIndex(i, smooth, instant) {
       i = clamp(i);
       var left = slides[i].offsetLeft;
-      if (track.scrollTo) {
+      if (instant) {
+        // 마지막 ↔ 처음 순환은 전체 스틸을 되감지 않고 바로 이동합니다.
+        var prevBehavior = track.style.scrollBehavior;
+        track.style.scrollBehavior = "auto";
+        track.scrollLeft = left;
+        track.style.scrollBehavior = prevBehavior;
+      } else if (track.scrollTo) {
         track.scrollTo({ left: left, behavior: smooth && !reduce ? "smooth" : "auto" });
       } else {
         track.scrollLeft = left;
@@ -739,7 +750,34 @@
 
     function step(delta) {
       var nextI = (current + delta + total) % total;
-      scrollToIndex(nextI, true);
+      var wrap = Math.abs(nextI - current) > 1;
+      scrollToIndex(nextI, true, wrap);
+    }
+
+    /* ---- 4.5초 자동 넘김 ---- */
+    function stopAuto() {
+      if (autoTimer) {
+        window.clearInterval(autoTimer);
+        autoTimer = 0;
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      if (paused || isLightboxOpen() || !document.body.contains(track)) return;
+      autoTimer = window.setInterval(function () {
+        if (paused || isLightboxOpen() || !document.body.contains(track)) return;
+        if (Date.now() < userUntil) return; // 손가락으로 넘기는 중이면 이번 차례는 건너뜁니다.
+        step(1);
+      }, SLIDER_AUTO_MS);
+    }
+
+    function resetAuto() {
+      startAuto();
+    }
+
+    function markUser() {
+      userUntil = Date.now() + 1200;
     }
 
     function syncFromScroll() {
@@ -747,6 +785,8 @@
       var w = track.clientWidth || 1;
       var i = clamp(Math.round(track.scrollLeft / w));
       if (i !== current) paint(i);
+      // 스와이프로 넘기는 동안에는 타이머를 처음부터 다시 셉니다.
+      if (Date.now() < userUntil) resetAuto();
     }
 
     track.addEventListener(
@@ -760,20 +800,27 @@
       { passive: true }
     );
 
-    if (prev) {
-      prev.addEventListener("click", function () {
-        step(-1);
-      });
+    // 스와이프·드래그·가로 휠·스틸 탭(라이트박스 열기)에서 타이머를 리셋합니다.
+    function onUserStart() {
+      markUser();
+      resetAuto();
     }
-    if (next) {
-      next.addEventListener("click", function () {
-        step(1);
-      });
-    }
+
+    track.addEventListener("pointerdown", onUserStart, { passive: true });
+    track.addEventListener("touchstart", onUserStart, { passive: true });
+    track.addEventListener(
+      "wheel",
+      function (e) {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) onUserStart();
+      },
+      { passive: true }
+    );
 
     thumbs.forEach(function (t, ti) {
       t.addEventListener("click", function () {
+        markUser();
         scrollToIndex(ti, true);
+        resetAuto();
       });
     });
 
@@ -786,11 +833,29 @@
 
     state.stepSlider = function (delta) {
       if (!document.body.contains(track)) return false;
+      markUser();
       step(delta);
+      resetAuto();
       return true;
     };
 
+    state.pauseSlider = function () {
+      paused = true;
+      stopAuto();
+    };
+
+    state.resumeSlider = function () {
+      paused = false;
+      startAuto();
+    };
+
+    state.stopSlider = function () {
+      paused = true;
+      stopAuto();
+    };
+
     paint(0);
+    startAuto();
   }
 
   function openProject(index) {
@@ -799,6 +864,7 @@
     if (!root) return;
 
     if (!root.classList.contains("is-open")) state.focusBack = document.activeElement;
+    if (state.stopSlider) state.stopSlider();
     state.index = index;
     root.innerHTML = projectHTML(PROJECTS[index], index);
     root.classList.add("is-open");
@@ -824,6 +890,11 @@
   function closeProject() {
     var root = $("#project-modal");
     if (!root || !root.classList.contains("is-open")) return;
+
+    if (state.stopSlider) state.stopSlider();
+    state.stopSlider = null;
+    state.pauseSlider = null;
+    state.resumeSlider = null;
 
     root.classList.remove("is-open");
     root.setAttribute("aria-hidden", "true");
@@ -875,6 +946,8 @@
     state.gIndex = Math.max(0, Math.min(index || 0, state.gallery.length - 1));
     state.lbBack = document.activeElement;
 
+    if (state.pauseSlider) state.pauseSlider();
+
     lb.classList.add("is-open");
     lb.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-locked");
@@ -923,6 +996,7 @@
     lb.classList.remove("is-open");
     lb.setAttribute("aria-hidden", "true");
     if (!isProjectOpen()) document.body.classList.remove("is-locked");
+    else if (state.resumeSlider) state.resumeSlider();
 
     var back = state.lbBack;
     if (back && back.focus) {

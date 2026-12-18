@@ -1178,80 +1178,48 @@ img.is-broken {
   opacity: 1;
 }
 
-.slider-nav {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 46px;
-  height: 46px;
-  margin-top: -23px;
-  display: grid;
-  place-items: center;
-  padding: 0 0 3px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(10, 10, 12, 0.46);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  font-size: 24px;
-  line-height: 1;
-  transition: background 0.25s var(--ease), border-color 0.25s var(--ease), opacity 0.25s var(--ease);
-}
-
-.slider-nav:hover {
-  background: rgba(10, 10, 12, 0.74);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.slider-prev {
-  left: 12px;
-}
-
-.slider-next {
-  right: 12px;
-}
-
 .slider-foot {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 10px;
 }
 
 .slider-count {
   flex: 0 0 auto;
-  font-size: 12.5px;
-  letter-spacing: 0.01em;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.04em;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
 
 .slider-count b {
   font-weight: 500;
-  color: var(--text);
+  color: var(--muted);
 }
 
 .slider-nums {
   flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
-  gap: 2px clamp(4px, 0.7vw, 10px);
+  gap: 1px 2px;
   min-width: 0;
 }
 
 .still-num {
-  min-width: 28px;
-  height: 30px;
-  padding: 0 6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
   font-family: var(--font);
-  font-size: 14px;
+  font-size: 11px;
   line-height: 1;
   color: var(--dim);
-  border-bottom: 1px solid transparent;
+  border-radius: 999px;
   font-variant-numeric: tabular-nums;
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
 }
 
 .still-num:hover {
@@ -1260,7 +1228,7 @@ img.is-broken {
 
 .still-num.is-active {
   color: var(--text);
-  border-bottom-color: var(--text);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 /* Note */
@@ -1525,30 +1493,16 @@ img.is-broken {
     aspect-ratio: 16 / 9;
   }
 
-  .slider-nav {
-    width: 38px;
-    height: 38px;
-    margin-top: -19px;
-    font-size: 20px;
-  }
-
-  .slider-prev {
-    left: 8px;
-  }
-
-  .slider-next {
-    right: 8px;
-  }
-
   .slider-foot {
-    gap: 12px;
+    gap: 10px;
+    margin-top: 8px;
   }
 
   .still-num {
-    min-width: 24px;
-    height: 28px;
-    padding: 0 4px;
-    font-size: 13px;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 3px;
+    font-size: 11px;
   }
 
   .about-lists {
