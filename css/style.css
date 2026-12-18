@@ -1207,30 +1207,33 @@ img.is-broken {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 1px 2px;
+  gap: 0 1px;
   min-width: 0;
 }
 
 .still-num {
-  min-width: 20px;
+  min-width: 16px;
   height: 20px;
-  padding: 0 4px;
+  padding: 0 3px;
   font-family: var(--font);
   font-size: 11px;
   line-height: 1;
-  color: var(--dim);
-  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.35);
+  background: transparent;
+  border: 0;
   font-variant-numeric: tabular-nums;
-  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  transition: color 0.2s var(--ease), text-shadow 0.2s var(--ease);
 }
 
 .still-num:hover {
-  color: var(--text);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .still-num.is-active {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  font-weight: 600;
+  background: transparent;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.38);
 }
 
 /* Note */
@@ -1523,9 +1526,9 @@ img.is-broken {
   }
 
   .still-num {
-    min-width: 21px;
-    height: 21px;
-    padding: 0 3px;
+    min-width: 16px;
+    height: 20px;
+    padding: 0 2px;
     font-size: 11px;
   }
 
