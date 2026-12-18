@@ -700,7 +700,6 @@
     var slides = $$(".still-slide", box);
     var count = box.querySelector("#slider-cur");
     var thumbs = $$(".still-num", box);
-    var thumbWrap = box.querySelector(".slider-nums");
     var prev = box.querySelector(".slider-prev");
     var next = box.querySelector(".slider-next");
 
@@ -725,14 +724,6 @@
         t.classList.toggle("is-active", on);
         t.setAttribute("aria-current", on ? "true" : "false");
       });
-      var activeThumb = thumbs[i];
-      if (activeThumb && thumbWrap && activeThumb.scrollIntoView) {
-        try {
-          activeThumb.scrollIntoView({ block: "nearest", inline: "nearest" });
-        } catch (e) {
-          /* noop */
-        }
-      }
     }
 
     function scrollToIndex(i, smooth) {
