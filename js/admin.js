@@ -231,8 +231,7 @@
     if (txt(p.cover)) out.cover = txt(p.cover);
     if (txt(p.video)) out.video = txt(p.video);
     if (txt(p.director)) out.director = txt(p.director);
-    if (txt(p.tools)) out.tools = txt(p.tools);
-    if (txt(p.role)) out.role = txt(p.role);
+    if (txt(p.camera)) out.camera = txt(p.camera);
 
     (Array.isArray(p.stills) ? p.stills : []).forEach(function (s) {
       var src = typeof s === "string" ? txt(s) : txt(s && s.src);
@@ -973,8 +972,7 @@
       cover: "",
       video: "",
       director: "",
-      tools: "DaVinci Resolve",
-      role: "Colorist",
+      camera: "",
       stills: [],
       beforeImage: "",
       afterImage: "",
@@ -1117,8 +1115,7 @@
         (known ? ' hidden style="display:none"' : "") + ">" +
         '<p class="adm-hint">Work 필터에 이 이름으로 표시됩니다.</p></div>' +
         fieldHTML({ label: "감독", name: "director", value: d.director, placeholder: "없으면 비워두세요" }) +
-        fieldHTML({ label: "사용 툴", name: "tools", value: d.tools, placeholder: "예: DaVinci Resolve · Baselight" }) +
-        fieldHTML({ label: "역할", name: "role", value: d.role, placeholder: "예: Colorist / DI" }) +
+        fieldHTML({ label: "카메라", name: "camera", value: d.camera, placeholder: "예: ARRI Alexa 35 · Sony VENICE 2" }) +
         '<div class="adm-field"><label class="adm-label" for="adm-id">주소용 이름 (id)</label>' +
         '<input class="adm-input" id="adm-id" name="id" value="' + esc(d.id) + '" placeholder="예: ioniq-6n" spellcheck="false">' +
         '<p class="adm-hint">영문 소문자·숫자·하이픈. 이미지 폴더 이름이 됩니다. 제목을 쓰면 자동으로 채워집니다.</p></div>' +
@@ -1228,8 +1225,7 @@
     d.client = txt(get("client"));
     d.year = txt(get("year"));
     d.director = txt(get("director"));
-    d.tools = txt(get("tools"));
-    d.role = txt(get("role"));
+    d.camera = txt(get("camera"));
     d.note = get("note").replace(/^\s+|\s+$/g, "");
     d.video = txt(get("video"));
 
@@ -1277,8 +1273,7 @@
       cover: d.cover,
       video: d.video,
       director: d.director,
-      tools: d.tools,
-      role: d.role,
+      camera: d.camera,
       stills: d.stills,
       beforeImage: d.beforeImage,
       afterImage: d.afterImage,

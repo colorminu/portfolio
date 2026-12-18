@@ -167,7 +167,8 @@
     gIndex: 0,
     focusBack: null,
     lbBack: null,
-    baseTitle: ""
+    baseTitle: "",
+    stepSlider: null
   };
 
   function $(sel, root) {
@@ -518,38 +519,66 @@
       "</header>"
     );
 
+    /* ---- 미디어 영역: 영상 + 스틸 가로 슬라이드 (스틸이 없으면 대표 이미지) ---- */
+    var media = [];
+
     if (v) {
-      parts.push(
+      media.push(
         '<div class="project-video"><div class="video-frame">' +
         '<iframe src="' + esc(v.embed) + '" title="' + esc(p.title) + " 영상" +
         '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
         "</div></div>"
       );
+    }
+
+    if (stills.length) {
+      var multi = stills.length > 1;
+      var slideHTML = stills.map(function (s, si) {
+        var label = s.caption || p.title + " 스틸 " + (si + 1);
+        return (
+          '<button class="still-slide" type="button" data-still="' + si + '" aria-label="' + esc(label) + ' 크게 보기">' +
+          '<img src="' + esc(s.src) + '" alt="' + esc(label) + '"' + (si === 0 ? "" : ' loading="lazy"') + ' decoding="async">' +
+          "</button>"
+        );
+      }).join("");
+
+      var thumbHTML = multi
+        ? '<div class="slider-thumbs" id="slider-thumbs" aria-label="스틸 목록">' +
+          stills.map(function (s, si) {
+            var label = s.caption || p.title + " 스틸 " + (si + 1);
+            return (
+              '<button class="still-thumb' + (si === 0 ? " is-active" : "") + '" type="button" data-slide-to="' + si +
+              '" aria-label="' + esc(label) + ' 보기"><img src="' + esc(s.src) + '" alt="" loading="lazy" decoding="async"></button>'
+            );
+          }).join("") +
+          "</div>"
+        : "";
+
+      media.push(
+        '<div class="still-carousel" id="project-stills" data-index="0" data-count="' + stills.length + '">' +
+        '<div class="still-stage">' +
+        '<div class="still-track" id="still-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="' +
+        esc(p.title) + ' 스틸">' + slideHTML + "</div>" +
+        (multi
+          ? '<button class="slider-nav slider-prev" type="button" data-slide-step="-1" aria-label="이전 스틸">‹</button>' +
+            '<button class="slider-nav slider-next" type="button" data-slide-step="1" aria-label="다음 스틸">›</button>'
+          : "") +
+        "</div>" +
+        '<div class="slider-foot">' +
+        '<span class="slider-count" aria-live="polite"><b id="slider-cur">1</b> / ' + stills.length + "</span>" +
+        thumbHTML +
+        "</div>" +
+        "</div>"
+      );
     } else if (has(p.cover)) {
-      parts.push(
+      media.push(
         '<figure class="project-lead"><img src="' + esc(p.cover) + '" alt="' +
         esc(p.title) + ' 스틸"></figure>'
       );
     }
 
-    var metaRows = [
-      ["Client", p.client],
-      ["Director", p.director],
-      ["Year", p.year],
-      ["Role", p.role],
-      ["Tools", p.tools]
-    ].filter(function (r) {
-      return has(r[1]);
-    });
-
-    if (metaRows.length) {
-      parts.push(
-        '<dl class="project-meta">' +
-        metaRows.map(function (r) {
-          return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
-        }).join("") +
-        "</dl>"
-      );
+    if (media.length) {
+      parts.push('<div class="project-media">' + media.join("") + "</div>");
     }
 
     if (hasBA) {
@@ -568,23 +597,25 @@
       );
     }
 
-    if (stills.length) {
-      parts.push(
-        '<section class="project-block">' +
-        '<h2 class="block-title">Stills<span class="block-count">' + stills.length + "</span></h2>" +
-        '<div class="stills' + (stills.length === 1 ? " stills--single" : "") + '" id="project-stills">' +
-        stills.map(function (s, si) {
-          var label = s.caption || p.title + " 스틸 " + (si + 1);
-          return (
-            '<button class="still" type="button" data-still="' + si + '" aria-label="' + esc(label) + ' 크게 보기">' +
-            '<img src="' + esc(s.src) + '" alt="' + esc(label) + '" loading="lazy" decoding="async">' +
-            "</button>"
-          );
-        }).join("") +
-        "</div>" +
-        "</section>"
-      );
-    }
+    /* ---- 하단: 작업 정보 (CLIENT / YEAR / CAMERA) ---- */
+    var metaRows = [
+      ["Client", has(p.client) ? p.client : "-"],
+      ["Year", has(p.year) ? p.year : "-"],
+      ["Camera", has(p.camera) ? p.camera : "-"]
+    ];
+
+    parts.push(
+      '<section class="project-block project-info">' +
+      '<dl class="project-meta">' +
+      metaRows.map(function (r) {
+        return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
+      }).join("") +
+      "</dl>" +
+      (has(p.director)
+        ? '<p class="project-credit"><span class="project-credit-k">Director</span><span>' + esc(p.director) + "</span></p>"
+        : "") +
+      "</section>"
+    );
 
     if (has(p.note)) {
       parts.push(
@@ -650,6 +681,119 @@
     }
   }
 
+  /* ---------------- 10-1. 스틸 가로 슬라이드 ---------------- */
+
+  function bindCarousel(root) {
+    state.stepSlider = null;
+
+    var box = root.querySelector(".still-carousel");
+    if (!box) return;
+
+    var track = box.querySelector(".still-track");
+    var slides = $$(".still-slide", box);
+    var count = box.querySelector("#slider-cur");
+    var thumbs = $$(".still-thumb", box);
+    var thumbWrap = box.querySelector(".slider-thumbs");
+    var prev = box.querySelector(".slider-prev");
+    var next = box.querySelector(".slider-next");
+
+    if (!track || slides.length < 2) return;
+
+    var total = slides.length;
+    var reduce =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var current = 0;
+    var raf = 0;
+
+    function clamp(i) {
+      return Math.max(0, Math.min(i, total - 1));
+    }
+
+    function paint(i) {
+      current = i;
+      box.setAttribute("data-index", String(i));
+      if (count) count.textContent = String(i + 1);
+      thumbs.forEach(function (t, ti) {
+        var on = ti === i;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-current", on ? "true" : "false");
+      });
+      var activeThumb = thumbs[i];
+      if (activeThumb && thumbWrap) {
+        var target = activeThumb.offsetLeft - (thumbWrap.clientWidth - activeThumb.offsetWidth) / 2;
+        var left = Math.max(0, target);
+        if (thumbWrap.scrollTo) thumbWrap.scrollTo({ left: left, behavior: "auto" });
+        else thumbWrap.scrollLeft = left;
+      }
+    }
+
+    function scrollToIndex(i, smooth) {
+      i = clamp(i);
+      var left = slides[i].offsetLeft;
+      if (track.scrollTo) {
+        track.scrollTo({ left: left, behavior: smooth && !reduce ? "smooth" : "auto" });
+      } else {
+        track.scrollLeft = left;
+      }
+      paint(i);
+    }
+
+    function step(delta) {
+      var nextI = (current + delta + total) % total;
+      scrollToIndex(nextI, true);
+    }
+
+    function syncFromScroll() {
+      raf = 0;
+      var w = track.clientWidth || 1;
+      var i = clamp(Math.round(track.scrollLeft / w));
+      if (i !== current) paint(i);
+    }
+
+    track.addEventListener(
+      "scroll",
+      function () {
+        if (raf) return;
+        raf = window.requestAnimationFrame
+          ? window.requestAnimationFrame(syncFromScroll)
+          : setTimeout(syncFromScroll, 80);
+      },
+      { passive: true }
+    );
+
+    if (prev) {
+      prev.addEventListener("click", function () {
+        step(-1);
+      });
+    }
+    if (next) {
+      next.addEventListener("click", function () {
+        step(1);
+      });
+    }
+
+    thumbs.forEach(function (t, ti) {
+      t.addEventListener("click", function () {
+        scrollToIndex(ti, true);
+      });
+    });
+
+    window.addEventListener("resize", function () {
+      if (!document.body.contains(track)) return;
+      var left = slides[current] ? slides[current].offsetLeft : 0;
+      if (track.scrollTo) track.scrollTo({ left: left, behavior: "auto" });
+      else track.scrollLeft = left;
+    });
+
+    state.stepSlider = function (delta) {
+      if (!document.body.contains(track)) return false;
+      step(delta);
+      return true;
+    };
+
+    paint(0);
+  }
+
   function openProject(index) {
     if (!(index >= 0 && index < PROJECTS.length)) return;
     var root = $("#project-modal");
@@ -664,6 +808,7 @@
     document.body.classList.add("is-locked");
     bindProject(root);
     bindBeforeAfter(root);
+    bindCarousel(root);
 
     document.title = txt(PROJECTS[index].title) + " — " + (txt(SITE.name) || "Portfolio");
 
@@ -687,6 +832,7 @@
     document.body.classList.remove("is-locked");
     if (state.baseTitle) document.title = state.baseTitle;
     state.index = -1;
+    state.stepSlider = null;
 
     var back = state.focusBack;
     if (back && back.focus) {
@@ -844,9 +990,18 @@
         }
         return;
       }
-      if (isProjectOpen() && e.key === "Escape") {
-        e.preventDefault();
-        closeProject();
+      if (isProjectOpen()) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeProject();
+        } else if (
+          (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
+          typeof state.stepSlider === "function" &&
+          !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")
+        ) {
+          e.preventDefault();
+          state.stepSlider(e.key === "ArrowLeft" ? -1 : 1);
+        }
       }
     });
   }

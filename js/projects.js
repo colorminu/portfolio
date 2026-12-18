@@ -15,8 +15,7 @@ window.PROJECTS = [
     "category": "Commercial",
     "year": 2026,
     "cover": "images/test/cover-mxssqwn0.jpg",
-    "tools": "Baselight",
-    "role": "Colorist",
+    "camera": "",
     "stills": [
       "images/test/still-1-mxssqwn0.jpg",
       "images/test/still-2-mxssqwn0.jpg",
