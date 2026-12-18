@@ -5,7 +5,7 @@
    ★ 항목 이름: name 이름 · role 직함 · location 지역 · email 메일
      links 연락처 목록 · hero 첫 화면 · about 소개
      categories Work 필터 순서 · github 관리자 연결 정보(토큰은 저장되지 않음)
-   ★ 저장 시각: 2026-12-18 18:03
+   ★ 저장 시각: 2026-12-18 18:17
    ========================================================= */
 
 window.SITE = {
@@ -21,8 +21,8 @@ window.SITE = {
     },
     {
       "label": "Instagram",
-      "text": "@your_handle",
-      "href": "https://www.instagram.com/your_handle"
+      "text": "@saintminwoo",
+      "href": "https://www.instagram.com/saintminwoo"
     },
     {
       "label": "Vimeo",
@@ -47,8 +47,8 @@ window.SITE = {
       "광고, 뮤직비디오, 영화, 드라마까지 장르를 가리지 않고 작업하며, 촬영 전 룩 개발부터 최종 납품(DCP·마스터링)까지 함께합니다."
     ],
     "tools": [
-      "DaVinci Resolve",
       "Baselight",
+      "DaVinci Resolve",
       "Lightroom",
       "ETC…"
     ],
