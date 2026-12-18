@@ -23,11 +23,6 @@ window.SITE = {
       "label": "Instagram",
       "text": "@saintminwoo",
       "href": "https://www.instagram.com/saintminwoo"
-    },
-    {
-      "label": "Vimeo",
-      "text": "vimeo.com/yourname",
-      "href": "https://vimeo.com/yourname"
     }
   ],
   "hero": {
