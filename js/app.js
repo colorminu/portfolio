@@ -522,17 +522,8 @@
       "</header>"
     );
 
-    /* ---- 미디어 영역: 영상 + 스틸 가로 슬라이드 (스틸이 없으면 대표 이미지) ---- */
+    /* ---- 미디어 영역: 스틸 가로 슬라이드(없으면 대표 이미지) 다음에 영상 ---- */
     var media = [];
-
-    if (v) {
-      media.push(
-        '<div class="project-video"><div class="video-frame">' +
-        '<iframe src="' + esc(v.embed) + '" title="' + esc(p.title) + " 영상" +
-        '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-        "</div></div>"
-      );
-    }
 
     if (stills.length) {
       var multi = stills.length > 1;
@@ -573,6 +564,15 @@
       media.push(
         '<figure class="project-lead"><img src="' + esc(p.cover) + '" alt="' +
         esc(p.title) + ' 스틸"></figure>'
+      );
+    }
+
+    if (v) {
+      media.push(
+        '<div class="project-video"><div class="video-frame">' +
+        '<iframe src="' + esc(v.embed) + '" title="' + esc(p.title) + " 영상" +
+        '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+        "</div></div>"
       );
     }
 

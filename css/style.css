@@ -895,7 +895,7 @@ img.is-broken {
 
 .project-head {
   max-width: 900px;
-  margin-bottom: clamp(18px, 2.6vw, 34px);
+  margin-bottom: clamp(24px, 3vw, 40px);
 }
 
 .project-kicker {
@@ -928,11 +928,20 @@ img.is-broken {
 }
 
 .project-media {
-  margin: 0 0 clamp(26px, 3.6vw, 48px);
+  margin: 0 0 clamp(30px, 3.8vw, 50px);
+}
+
+/* 스틸 슬라이드(숫자 버튼 포함) 다음에 영상이 오며, 둘 사이에 넉넉한 여백을 둡니다. */
+.project-media .still-carousel {
+  margin: 0 0 clamp(28px, 3.6vw, 44px);
+}
+
+.project-media .still-carousel:last-child {
+  margin-bottom: 0;
 }
 
 .project-media .project-video {
-  margin: 0 0 clamp(18px, 2.4vw, 30px);
+  margin: 0;
 }
 
 .project-media .project-lead {
@@ -1500,11 +1509,19 @@ img.is-broken {
   }
 
   .project-head {
-    margin-bottom: 14px;
+    margin-bottom: 26px;
   }
 
   .project-media {
-    margin-bottom: 22px;
+    margin-bottom: 28px;
+  }
+
+  .project-media .still-carousel {
+    margin-bottom: 30px;
+  }
+
+  .project-media .still-carousel:last-child {
+    margin-bottom: 0;
   }
 
   .work-grid {
