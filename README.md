@@ -3,7 +3,7 @@
 Seong Minwoo — 영상 색보정 컬러리스트를 위한 **다크 뉴트럴 에디토리얼 포트폴리오**입니다.
 빌드 도구 없이 HTML/CSS/JS 만으로 동작하며, GitHub Pages·Netlify·Vercel 어디에나 그대로 올릴 수 있습니다.
 
-- **타이포그래피**: Instrument Sans(제목·이름) + Inter(영문 본문) + Pretendard(한글), 시스템 폰트 폴백
+- **타이포그래피**: 레퍼런스(submarine9.co.kr)처럼 시스템 고딕 계열 — 본문 Verdana·Helvetica·Arial, 제목 맑은 고딕(Apple SD Gothic Neo / Malgun Gothic), Pretendard 폴백. 자간·대문자 변환 없는 담백한 기본값
 - **톤**: `#0f0f11` 배경 / `#ecebe8` 오프화이트, 과한 색·그라데이션 없는 중성 다크
 - **폰트는 온라인에서 로드**되며, 오프라인에서는 시스템 폰트로 자동 대체됩니다.
 
@@ -17,7 +17,7 @@ Seong Minwoo — 영상 색보정 컬러리스트를 위한 **다크 뉴트럴 �
 |---|---|
 | **Work** | 카테고리 필터(Commercial / M/V / Features) + 시네마틱 스틸 그리드(16:9 · 21:9) |
 | **About** | 소개, 툴·경력·클라이언트, 연락처 |
-| **프로젝트 상세** | 카테고리·연도 / 제목 / 클라이언트 → 영상·스틸 가로 슬라이드(화살표·썸네일·스와이프·라이트박스) → Before/After 드래그 비교(선택) → 작업 정보(CLIENT / YEAR / COLORIST / SHOT BY) → 작업 노트 → 이전/다음 |
+| **프로젝트 상세** | 카테고리·연도 / 제목 / 클라이언트 → 영상·스틸 가로 슬라이드(화살표·숫자 버튼·스와이프·라이트박스) → Before/After 드래그 비교(선택) → 작업 정보(CLIENT / YEAR / COLORIST / SHOT BY) → 작업 노트 → 이전/다음 |
 | **관리자(#admin)** | 홈페이지에 내장된 CMS — GitHub 저장소에 연결해 작업물·내 정보를 클릭으로 편집 (사진 업로드, 순서 변경, 삭제) |
 
 ## 내 작업물 올리기

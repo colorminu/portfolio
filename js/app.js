@@ -542,13 +542,13 @@
         );
       }).join("");
 
-      var thumbHTML = multi
-        ? '<div class="slider-thumbs" id="slider-thumbs" aria-label="스틸 목록">' +
+      var numHTML = multi
+        ? '<div class="slider-nums" id="slider-nums" role="group" aria-label="스틸 번호">' +
           stills.map(function (s, si) {
             var label = s.caption || p.title + " 스틸 " + (si + 1);
             return (
-              '<button class="still-thumb' + (si === 0 ? " is-active" : "") + '" type="button" data-slide-to="' + si +
-              '" aria-label="' + esc(label) + ' 보기"><img src="' + esc(s.src) + '" alt="" loading="lazy" decoding="async"></button>'
+              '<button class="still-num' + (si === 0 ? " is-active" : "") + '" type="button" data-slide-to="' + si +
+              '" aria-label="' + esc(label) + ' 보기"' + (si === 0 ? ' aria-current="true"' : "") + ">" + (si + 1) + "</button>"
             );
           }).join("") +
           "</div>"
@@ -566,7 +566,7 @@
         "</div>" +
         '<div class="slider-foot">' +
         '<span class="slider-count" aria-live="polite"><b id="slider-cur">1</b> / ' + stills.length + "</span>" +
-        thumbHTML +
+        numHTML +
         "</div>" +
         "</div>"
       );
@@ -699,8 +699,8 @@
     var track = box.querySelector(".still-track");
     var slides = $$(".still-slide", box);
     var count = box.querySelector("#slider-cur");
-    var thumbs = $$(".still-thumb", box);
-    var thumbWrap = box.querySelector(".slider-thumbs");
+    var thumbs = $$(".still-num", box);
+    var thumbWrap = box.querySelector(".slider-nums");
     var prev = box.querySelector(".slider-prev");
     var next = box.querySelector(".slider-next");
 
@@ -726,11 +726,12 @@
         t.setAttribute("aria-current", on ? "true" : "false");
       });
       var activeThumb = thumbs[i];
-      if (activeThumb && thumbWrap) {
-        var target = activeThumb.offsetLeft - (thumbWrap.clientWidth - activeThumb.offsetWidth) / 2;
-        var left = Math.max(0, target);
-        if (thumbWrap.scrollTo) thumbWrap.scrollTo({ left: left, behavior: "auto" });
-        else thumbWrap.scrollLeft = left;
+      if (activeThumb && thumbWrap && activeThumb.scrollIntoView) {
+        try {
+          activeThumb.scrollIntoView({ block: "nearest", inline: "nearest" });
+        } catch (e) {
+          /* noop */
+        }
       }
     }
 

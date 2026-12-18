@@ -183,7 +183,7 @@ https://player.vimeo.com/video/123456789?h=abcdef1234  (임베드 코드의 주�
 ### 3-5. 여러 장 스틸에 설명 달기 (선택)
 `stills` 는 주소만 적어도 되지만, 아래처럼 설명을 붙일 수도 있습니다. (라이트박스 아래에 표시)
 
-> 📌 **상세 화면 구성** — 카테고리·연도 / 제목 / 클라이언트가 맨 위에 나오고, 그 아래 **미디어 영역**에 영상과 스틸 가로 슬라이드(화살표·썸네일·`1 / 9` 표시, 모바일은 손가락 스와이프)가 차례로 나옵니다. Before/After가 있으면 그 밑에, **작업 정보(`CLIENT` / `YEAR` / `COLORIST` / `SHOT BY`)** 와 작업 노트는 화면 하단에 배치됩니다.
+> 📌 **상세 화면 구성** — 카테고리·연도 / 제목 / 클라이언트가 맨 위에 나오고, 그 아래 **미디어 영역**에 영상과 스틸 가로 슬라이드(좌우 화살표·`1` `2` `3` 숫자 버튼·`1 / 9` 표시, 모바일은 손가락 스와이프)가 차례로 나옵니다. Before/After가 있으면 그 밑에, **작업 정보(`CLIENT` / `YEAR` / `COLORIST` / `SHOT BY`)** 와 작업 노트는 화면 하단에 배치됩니다.
 
 ```js
     stills: [
@@ -315,20 +315,15 @@ https://player.vimeo.com/video/123456789?h=abcdef1234  (임베드 코드의 주�
 
 ### 4-7. 폰트 · 색 바꾸기
 
-**폰트**는 `index.html` 맨 위 `<head>` 안의 세 줄에서 불러옵니다.
+**폰트**는 레퍼런스 사이트(submarine9.co.kr)처럼 **시스템 고딕 계열**을 그대로 씁니다.
+별도로 불러오는 웹폰트는 Pretendard 한 가지(시스템 폰트가 없는 환경의 대체용)뿐입니다.
 
-```html
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Inter:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-```
-
-- **Instrument Sans** — 이름·제목 등 큰 글씨
-- **Inter** — 영문 본문·메뉴
-- **Pretendard** — 한글 본문
-- 인터넷이 없거나 폰트 서버가 막혀 있으면 **시스템 폰트로 자동 대체**됩니다. (애플: SF/Apple SD Gothic Neo, 윈도우: Segoe UI/Malgun Gothic)
-- 폰트를 바꾸려면 → [fonts.google.com](https://fonts.google.com) 에서 원하는 폰트를 골라 위 주소의 `family=` 부분을 바꾸고,
-  `css/style.css` 의 `--font-display`(제목) / `--font`(본문) 첫 번째 이름을 그 폰트 이름으로 바꿉니다.
-- 웹폰트를 아예 쓰지 않으려면 위 `<link>` 줄들을 지우면 됩니다. 시스템 폰트로만 표시됩니다.
+- **본문·메뉴**: `Verdana, Helvetica, Arial, Apple SD Gothic Neo, Malgun Gothic, Dotum`
+- **제목·이름**: `Malgun Gothic, Apple SD Gothic Neo, Verdana, Helvetica, Arial, Dotum`
+- **대체**: Pretendard (위 시스템 폰트가 없는 환경에서만)
+- 타이포그래피는 자간·대문자 변환 없이 담백한 기본값(굵기 400, normal 자간)을 기준으로 맞춰져 있습니다.
+- 폰트를 바꾸려면 `css/style.css` 맨 위 `:root` 의 `--font-display`(제목) / `--font`(본문) 첫 번째 이름을 바꾸면 됩니다.
+- 다른 웹폰트를 쓰고 싶으면 `index.html` `<head>` 에 Google Fonts `<link>` 를 추가하고 `--font` · `--font-display` 를 함께 바꿔 주세요.
 
 **색**은 `css/style.css` 맨 위 `:root` 에 모여 있습니다.
 
@@ -504,4 +499,4 @@ GitHub 계정을 피클에 연결해 두면, 아래처럼 말하는 것만으로
 
 ---
 
-*이 사이트는 외부 라이브러리·빌드 도구 없이 HTML/CSS/JS만으로 만들어져서, 어떤 호스팅(Netlify, Vercel, Cloudflare Pages, 개인 서버)에도 그대로 올릴 수 있습니다. 웹폰트(Instrument Sans / Inter / Pretendard)만 온라인에서 불러오며, 없으면 시스템 폰트로 자동 대체됩니다.*
+*이 사이트는 외부 라이브러리·빌드 도구 없이 HTML/CSS/JS만으로 만들어져서, 어떤 호스팅(Netlify, Vercel, Cloudflare Pages, 개인 서버)에도 그대로 올릴 수 있습니다. 폰트는 레퍼런스처럼 시스템 고딕(Verdana·Helvetica·Arial·맑은 고딕)을 쓰고, Pretendard만 대체용으로 온라인에서 불러옵니다.*
