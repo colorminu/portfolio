@@ -633,42 +633,44 @@ img.is-broken {
   opacity: 0.65;
 }
 
-/* ---------------- WORK : 보기 전환 (1열 / 2열 / 4열) ---------------- */
+/* ---------------- WORK : 보기 전환 (1열 / 2열 / 4열 — 네모 아이콘) ---------------- */
 
 .view-switch {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding-left: 24px;
   border-left: 1px solid var(--line-soft);
 }
 
+/* 글자 대신 얇은 선의 네모 상자 아이콘 — 비활성은 톤 다운, 활성은 선명한 화이트 */
 .view-btn {
   position: relative;
-  font-size: 13px;
-  letter-spacing: 0.01em;
-  color: var(--dim);
-  padding: 3px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 1px;
+  line-height: 0;
+  color: rgba(255, 255, 255, 0.38);
   transition: color 0.25s var(--ease);
 }
 
+.view-btn svg {
+  display: block;
+  width: auto;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
 .view-btn:hover {
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .view-btn.is-active {
-  color: var(--text);
-}
-
-.view-btn.is-active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1px;
-  background: var(--text);
-  opacity: 0.65;
+  color: #ecebe8;
 }
 
 /* ---------------- WORK : 그리드 ---------------- */
