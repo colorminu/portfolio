@@ -715,16 +715,43 @@
 
     var links = $("#footer-links");
     if (links) {
+      /* Contact 링크의 Email · Instagram 은 글자 라벨 대신 모노톤 아이콘으로 보여 줍니다. */
+      var linkIcons = {
+        mail:
+          '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+          '<rect x="1.8" y="4" width="16.4" height="12" rx="2"/>' +
+          '<path d="M2.4 5.5 10 10.8 17.6 5.5"/></svg>',
+        instagram:
+          '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+          '<rect x="2.4" y="2.4" width="15.2" height="15.2" rx="4.4"/>' +
+          '<circle cx="10" cy="10" r="3.6"/>' +
+          '<circle cx="14.7" cy="5.3" r="1.05" fill="currentColor" stroke="none"/></svg>'
+      };
+      function linkIconKind(l) {
+        var label = txt(l.label).toLowerCase();
+        var href = txt(l.href).toLowerCase();
+        if (label === "email" || label === "e-mail" || /^mailto:/.test(href)) return "mail";
+        if (label === "instagram" || label === "insta" || /instagram\.com/.test(href)) return "instagram";
+        return "";
+      }
       links.innerHTML = (Array.isArray(SITE.links) ? SITE.links : [])
         .filter(function (l) {
           return l && has(l.href);
         })
         .map(function (l) {
           var external = /^https?:/i.test(txt(l.href));
+          var kind = linkIconKind(l);
+          var labelHTML = kind
+            ? '<span class="link-icon" aria-hidden="true">' + linkIcons[kind] + "</span>"
+            : '<span class="link-label">' + esc(l.label) + "</span>";
+          var ariaName = kind
+            ? (txt(l.label) || (kind === "mail" ? "Email" : "Instagram")) + ": " + txt(l.text || l.href)
+            : "";
           return (
-            "<li><a href=\"" + esc(l.href) + "\"" +
+            "<li><a" + (kind ? ' class="has-icon" aria-label="' + esc(ariaName) + '"' : "") +
+            ' href="' + esc(l.href) + '"' +
             (external ? ' target="_blank" rel="noopener"' : "") + ">" +
-            '<span class="link-label">' + esc(l.label) + "</span>" +
+            labelHTML +
             '<span class="link-text">' + esc(l.text || l.href) + "</span>" +
             "</a></li>"
           );

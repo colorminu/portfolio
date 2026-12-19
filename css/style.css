@@ -920,6 +920,34 @@ img.is-broken {
   gap: 5px;
 }
 
+/* Email · Instagram 처럼 아이콘으로 바꾼 링크: 아이콘과 주소를 한 줄에 나란히 */
+.footer-links a.has-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--muted);
+  transition: color 0.25s var(--ease);
+}
+
+.link-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-links a:hover .link-icon {
+  color: var(--text);
+}
+
 .link-label {
   font-size: 12px;
   letter-spacing: 0.02em;
@@ -2021,7 +2049,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-25");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-26");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2030,7 +2058,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-25");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-26");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
