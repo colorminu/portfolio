@@ -203,8 +203,10 @@
   function init() {
     SITE = (typeof window.SITE === "object" && window.SITE) || {};
     var raw = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
+    // published === false 인 작업물은 비공개 — 목록·필터·상세 주소(#work/{id}) 어디에도 노출하지 않습니다.
+    // published 값이 없는 기존 작업물은 공개(true)로 취급합니다.
     PROJECTS = raw.filter(function (p) {
-      return p && has(p.title);
+      return p && has(p.title) && p.published !== false;
     });
 
     state.baseTitle = document.title;

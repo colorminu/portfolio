@@ -224,6 +224,8 @@
 
     out.id = txt(p.id);
     out.title = txt(p.title);
+    // 공개 여부 — published === false 일 때만 비공개. 값이 없으면 공개(true)로 취급합니다.
+    out.published = p.published === false ? false : true;
     if (txt(p.client)) out.client = txt(p.client);
     if (txt(p.category)) out.category = txt(p.category);
     if (y) out.year = /^\d+$/.test(y) ? parseInt(y, 10) : y;
@@ -880,6 +882,7 @@
 
   function workRowHTML(p, i, total) {
     var wide = txt(p.size).toLowerCase() === "wide";
+    var pub = p.published !== false;
     var stills = Array.isArray(p.stills) ? p.stills.length : 0;
     var meta = [txt(p.client), txt(p.category), txt(p.year)].filter(function (s) { return s; }).join(" · ");
     var tail = [stills ? "스틸 " + stills + "장" : "스틸 없음", txt(p.video) ? "영상 있음" : ""]
@@ -887,11 +890,12 @@
       .join(" · ");
 
     return (
-      '<li class="adm-row" data-index="' + i + '">' +
+      '<li class="adm-row' + (pub ? "" : " adm-row--private") + '" data-index="' + i + '">' +
       thumbHTML(txt(p.cover)) +
       '<div class="adm-row-main">' +
       '<div class="adm-row-title">' + esc(txt(p.title) || "(제목 없음)") +
       '<span class="adm-badge' + (wide ? " adm-badge--wide" : "") + '">' + (wide ? "와이드 2칸" : "보통") + "</span>" +
+      '<span class="adm-badge ' + (pub ? "adm-badge--public" : "adm-badge--private") + '">' + (pub ? "공개" : "비공개") + "</span>" +
       "</div>" +
       '<div class="adm-row-meta">' + esc(meta || "클라이언트·카테고리 없음") + (tail ? " — " + esc(tail) : "") + "</div>" +
       "</div>" +
@@ -900,6 +904,7 @@
       (i === 0 ? " disabled" : "") + ">↑</button>" +
       '<button type="button" class="adm-icon-btn" data-act="down" data-i="' + i + '" aria-label="아래로"' +
       (i === total - 1 ? " disabled" : "") + ">↓</button>" +
+      '<button type="button" class="adm-icon-btn adm-icon-btn--text adm-icon-btn--publish" data-act="toggle-publish" data-i="' + i + '" title="' + (pub ? "비공개로 전환" : "공개로 전환") + '">' + (pub ? "비공개로" : "공개로") + "</button>" +
       '<button type="button" class="adm-icon-btn adm-icon-btn--text" data-act="edit" data-i="' + i + '">수정</button>' +
       '<button type="button" class="adm-icon-btn adm-icon-btn--text adm-icon-btn--del" data-act="del" data-i="' + i + '">삭제</button>' +
       "</div>" +
@@ -937,12 +942,14 @@
       return workRowHTML(p, i, S.projects.length);
     }).join("");
 
+    var privateCount = S.projects.filter(function (p) { return p && p.published === false; }).length;
+
     body.innerHTML =
       '<div class="adm-page">' +
       '<div class="adm-page-head">' +
       "<div>" +
       '<h1 class="adm-h1">작업물</h1>' +
-      '<p class="adm-lead">' + S.projects.length + "개 · 위에서부터 사이트에 나오는 순서입니다.</p>" +
+      '<p class="adm-lead">' + S.projects.length + "개" + (privateCount ? " · 비공개 " + privateCount + "개" : "") + " · 위에서부터 사이트에 나오는 순서입니다.</p>" +
       repoLineHTML() +
       "</div>" +
       '<button type="button" class="adm-btn adm-btn-primary" data-act="new">+ 새 프로젝트 추가</button>' +
@@ -989,6 +996,7 @@
       videoPosterIndex: "",
       director: "",
       dp: "",
+      published: true,
       colorist: defaultColorist(),
       shotBy: "",
       stills: [],
@@ -1130,6 +1138,25 @@
     );
   }
 
+  function publishSectionHTML(d) {
+    var pub = d.published !== false;
+    return (
+      '<section class="adm-section adm-publish" aria-labelledby="adm-publish-title">' +
+      '<div class="adm-section-head"><h2 class="adm-section-title" id="adm-publish-title">공개 설정</h2>' +
+      '<span class="adm-section-hint">공개 사이트 노출 여부</span></div>' +
+      '<div class="adm-radios adm-publish-options" role="radiogroup" aria-label="공개 설정">' +
+      '<label class="adm-radio adm-radio--public' + (pub ? " is-checked" : "") + '">' +
+      '<input type="radio" name="published" value="true"' + (pub ? " checked" : "") + '> 공개 ' +
+      '<small>Work 목록과 상세 화면에 표시</small></label>' +
+      '<label class="adm-radio adm-radio--private' + (pub ? "" : " is-checked") + '">' +
+      '<input type="radio" name="published" value="false"' + (pub ? "" : " checked") + '> 비공개 ' +
+      '<small>공개 사이트에서 숨김</small></label>' +
+      '</div>' +
+      '<p class="adm-hint" style="margin-top:10px">비공개로 두면 방문자에게는 보이지 않고, 관리자 목록에만 남아 나중에 다시 공개할 수 있습니다.</p>' +
+      '</section>'
+    );
+  }
+
   function renderProjectForm() {
     var d = S.editing.draft;
     var cats = categoryChoices();
@@ -1150,6 +1177,7 @@
       '<p class="adm-lead">저장하면 이 브라우저의 목록이 먼저 바뀌고, 「사이트에 반영」에서 실제 사이트에 올라갑니다.</p></div>' +
       "</div>" +
       '<form id="adm-project-form" autocomplete="off" novalidate>' +
+      publishSectionHTML(d) +
       sectionHTML(
         "기본 정보",
         '<div class="adm-form-grid">' +
@@ -1330,6 +1358,9 @@
     var sizeEl = f.querySelector('input[name="size"]:checked');
     d.size = sizeEl ? txt(sizeEl.value) : "";
 
+    var pubEl = f.querySelector('input[name="published"]:checked');
+    d.published = !(pubEl && pubEl.value === "false");
+
     var idEl = f.querySelector('[name="id"]');
     d.id = txt(idEl && idEl.value).toLowerCase();
 
@@ -1358,6 +1389,7 @@
     var project = normalizeProject({
       id: d.id,
       title: d.title,
+      published: d.published,
       client: d.client,
       category: d.category,
       year: d.year,
@@ -2121,6 +2153,15 @@
       moveProject(i, 1);
       return;
     }
+    if (act === "toggle-publish") {
+      e.preventDefault();
+      var tp = S.projects[i];
+      if (!tp) return;
+      tp.published = tp.published === false;
+      S.dirty.projects = true;
+      render();
+      return;
+    }
     if (act === "cancel-edit") {
       e.preventDefault();
       if (S.editing) {
@@ -2263,7 +2304,7 @@
       }
       return;
     }
-    if (t.matches && t.matches('input[name="size"]')) {
+    if (t.matches && t.matches('input[name="size"], input[name="published"]')) {
       qsa(".adm-radio").forEach(function (lab) {
         lab.classList.toggle("is-checked", !!lab.querySelector("input:checked"));
       });
