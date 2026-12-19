@@ -5,13 +5,21 @@
    ★ 이 파일은 직접 수정하지 않아도 됩니다.
    ========================================================= */
 
-/* ---------------- 푸터의 작은 Admin 링크 ---------------- */
+/* ---------------- 푸터의 작은 Admin 링크 (은은한 ✦ 기호) ---------------- */
 
 .footer-admin {
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.26);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: -5px -6px -5px -14px;
+  font-size: 10px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.28);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
   transition: color 0.25s var(--ease);
 }
 
