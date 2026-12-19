@@ -1085,7 +1085,7 @@ img.is-broken {
 
 .project-head {
   max-width: 900px;
-  margin-bottom: clamp(28px, 3.4vw, 48px);
+  margin-bottom: clamp(36px, 4.6vw, 60px);
 }
 
 .project-kicker {
@@ -1095,7 +1095,7 @@ img.is-broken {
   font-size: 13px;
   letter-spacing: 0.03em;
   color: var(--dim);
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .project-kicker .sep {
@@ -1104,7 +1104,7 @@ img.is-broken {
 
 .project-title {
   font-family: var(--font-display);
-  font-size: clamp(26px, 4.4vw, 52px);
+  font-size: clamp(22px, 3.7vw, 43px);
   line-height: 1.15;
   letter-spacing: -0.01em;
   font-weight: 400;
@@ -1853,7 +1853,7 @@ img.is-broken {
   }
 
   .project-title {
-    font-size: clamp(25px, 7vw, 40px);
+    font-size: clamp(21px, 5.8vw, 34px);
   }
 
   .project-modal {
@@ -1876,7 +1876,7 @@ img.is-broken {
   }
 
   .project-head {
-    margin-bottom: 26px;
+    margin-bottom: 34px;
   }
 
   .project-media {
@@ -2013,7 +2013,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-21");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-22");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2022,7 +2022,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-21");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-22");
   background-repeat: repeat;
   background-size: 128px 128px;
 }

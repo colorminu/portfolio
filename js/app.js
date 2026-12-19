@@ -894,7 +894,8 @@
     }
 
     /* ---- 하단: 크레딧 (레퍼런스 submarine9 스타일의 작고 단정한 3줄 나열) ----
-       1줄 Client / Director / DP · 2줄 Shot by / Year · 3줄 Keyword
+       1줄 Director / DP · 2줄 Shot by / Year · 3줄 Keyword
+       Client 는 상단 제목 아래에 따로 보여 주므로 여기에는 넣지 않습니다.
        값이 빈 항목은 빼고 「 / 」로 잇습니다. 한 줄이 통째로 비면 그 줄 자체를 그리지 않습니다. */
     function creditItem(label, value) {
       if (!has(value)) return "";
@@ -912,7 +913,7 @@
     }
     var shotBy = has(p.shotBy) ? p.shotBy : has(p.camera) ? p.camera : "";
     var creditHTML = [
-      [creditItem("Client", p.client), creditItem("Director", p.director), creditItem("DP", p.dp)],
+      [creditItem("Director", p.director), creditItem("DP", p.dp)],
       [creditItem("Shot by", shotBy), creditItem("Year", p.year)],
       [creditItem("Keyword", p.keyword)]
     ].map(creditLine).join("");
