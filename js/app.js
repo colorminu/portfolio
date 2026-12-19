@@ -219,6 +219,7 @@
     bindKeys();
     bindLightbox();
     bindBrokenImages();
+    bindImageProtection();
 
     applyFilter();
     observeReveal();
@@ -274,7 +275,7 @@
     }
 
     var poster = has(reel.poster)
-      ? '<img src="' + esc(reel.poster) + '" alt="" aria-hidden="true">'
+      ? '<img src="' + esc(reel.poster) + '" alt="" aria-hidden="true" draggable="false">'
       : "";
 
     var v = toEmbed(reel.url);
@@ -358,7 +359,7 @@
       '<article class="card' + (wide ? " card--wide" : "") + '" data-reveal>' +
       '<button class="card-btn" type="button" data-index="' + i + '" aria-label="' + esc(p.title) + ' 프로젝트 열기">' +
       '<span class="card-media"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) +
-      ' 스틸" loading="lazy" decoding="async"></span>' +
+      ' 스틸" loading="lazy" decoding="async" draggable="false"></span>' +
       '<span class="card-info">' +
       (has(p.category) ? '<span class="card-kicker">' + esc(p.category) + "</span>" : "") +
       '<span class="card-title">' + esc(p.title) + "</span>" +
@@ -434,7 +435,13 @@
     if (tools) tools.innerHTML = listHTML(about.tools);
 
     var career = $("#about-career");
-    if (career) career.innerHTML = listHTML(about.career);
+    // Career 는 about.showCareer === false 이면 공개 화면에서 숨깁니다. (데이터 · 관리자 화면은 유지)
+    var showCareer = about.showCareer !== false;
+    var careerList = $("#about-career-list");
+    if (careerList) careerList.hidden = !showCareer;
+    if (career) career.innerHTML = showCareer ? listHTML(about.career) : "";
+    var aboutLists = $(".about-lists");
+    if (aboutLists) aboutLists.classList.toggle("is-career-hidden", !showCareer);
 
     var clients = $("#about-clients");
     if (clients) clients.innerHTML = listHTML(about.clients);
@@ -531,7 +538,7 @@
         var label = s.caption || p.title + " 스틸 " + (si + 1);
         return (
           '<button class="still-slide" type="button" data-still="' + si + '" aria-label="' + esc(label) + ' 크게 보기">' +
-          '<img src="' + esc(s.src) + '" alt="' + esc(label) + '"' + (si === 0 ? "" : ' loading="lazy"') + ' decoding="async">' +
+          '<img src="' + esc(s.src) + '" alt="' + esc(label) + '"' + (si === 0 ? "" : ' loading="lazy"') + ' decoding="async" draggable="false">' +
           "</button>"
         );
       }).join("");
@@ -563,7 +570,7 @@
     } else if (has(p.cover)) {
       media.push(
         '<figure class="project-lead"><img src="' + esc(p.cover) + '" alt="' +
-        esc(p.title) + ' 스틸"></figure>'
+        esc(p.title) + ' 스틸" draggable="false"></figure>'
       );
     }
 
@@ -585,8 +592,8 @@
         '<section class="project-block">' +
         '<h2 class="block-title">Before / After</h2>' +
         '<div class="ba" id="ba" style="--pos:50%">' +
-        '<img class="ba-img ba-after" src="' + esc(p.afterImage) + '" alt="보정 후">' +
-        '<img class="ba-img ba-before" src="' + esc(p.beforeImage) + '" alt="보정 전">' +
+        '<img class="ba-img ba-after" src="' + esc(p.afterImage) + '" alt="보정 후" draggable="false">' +
+        '<img class="ba-img ba-before" src="' + esc(p.beforeImage) + '" alt="보정 전" draggable="false">' +
         '<span class="ba-line" aria-hidden="true"><span class="ba-knob"></span></span>' +
         '<span class="ba-tag ba-tag-before" aria-hidden="true">Before</span>' +
         '<span class="ba-tag ba-tag-after" aria-hidden="true">After</span>' +
@@ -1116,6 +1123,44 @@
       function (e) {
         var t = e.target;
         if (t && t.tagName === "IMG") t.classList.add("is-broken");
+      },
+      true
+    );
+  }
+
+  /* ---------------- 13-1. 이미지 저장·드래그 방지 ---------------- */
+
+  // 공개 화면에서 이미지를 감싸는 영역 (우클릭·드래그 차단 대상)
+  var IMAGE_WRAPPER_SEL =
+    ".hero-still, .card-media, .about-portrait, .project-lead, .still-slide, .ba, .lb-figure, .reel-poster, .reel-placeholder";
+
+  function isProtectedImageTarget(target) {
+    if (!target || target.nodeType !== 1) return false;
+    // #admin 관리자 화면의 업로드·미리보기·입력은 방해하지 않습니다.
+    if (target.closest && target.closest("#admin")) return false;
+    if (target.tagName === "IMG") return true;
+    return !!(target.closest && target.closest(IMAGE_WRAPPER_SEL));
+  }
+
+  function bindImageProtection() {
+    // 정적으로 들어 있는 이미지에도 드래그 금지 속성을 적용합니다.
+    $$("img").forEach(function (img) {
+      if (img.closest && img.closest("#admin")) return;
+      img.setAttribute("draggable", "false");
+    });
+
+    document.addEventListener(
+      "contextmenu",
+      function (e) {
+        if (isProtectedImageTarget(e.target)) e.preventDefault();
+      },
+      true
+    );
+
+    document.addEventListener(
+      "dragstart",
+      function (e) {
+        if (isProtectedImageTarget(e.target)) e.preventDefault();
       },
       true
     );

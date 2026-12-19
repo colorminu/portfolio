@@ -15,8 +15,8 @@
      없는 환경에서만 Pretendard로 대체합니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
-<link rel="stylesheet" href="css/style.css?v=20261219-2">
-<link rel="stylesheet" href="css/admin.css?v=20261219-2">
+<link rel="stylesheet" href="css/style.css?v=20261219-3">
+<link rel="stylesheet" href="css/admin.css?v=20261219-3">
 </head>
 <body>
 
@@ -51,7 +51,7 @@
     </div>
 
     <figure class="hero-still" id="hero-still">
-      <img src="images/hero/hero-wide.svg" alt="" aria-hidden="true">
+      <img src="images/hero/hero-wide.svg" alt="" aria-hidden="true" draggable="false">
     </figure>
 
     <div class="hero-foot">
@@ -78,7 +78,7 @@
     </div>
     <div class="about-grid">
       <figure class="about-portrait" id="about-portrait-wrap">
-        <img id="about-portrait" src="images/hero/portrait.svg" alt="">
+        <img id="about-portrait" src="images/hero/portrait.svg" alt="" draggable="false">
       </figure>
       <div class="about-body">
         <div class="about-bio" id="about-bio"></div>
@@ -87,7 +87,8 @@
             <dt>Tools</dt>
             <dd id="about-tools"></dd>
           </div>
-          <div class="about-list">
+          <!-- Career 공개 여부: js/site-config.js 의 about.showCareer (false 이면 공개 화면에서 숨김) -->
+          <div class="about-list" id="about-career-list" hidden>
             <dt>Career</dt>
             <dd id="about-career"></dd>
           </div>
@@ -129,7 +130,7 @@
   <button class="lb-close" id="lb-close" type="button" aria-label="닫기">✕</button>
   <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="이전 이미지">‹</button>
   <figure class="lb-figure">
-    <img id="lb-img" alt="">
+    <img id="lb-img" alt="" draggable="false">
     <figcaption class="lb-caption" id="lb-caption"></figcaption>
   </figure>
   <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="다음 이미지">›</button>
@@ -140,9 +141,9 @@
   <div class="noscript">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</div>
 </noscript>
 
-<script src="js/site-config.js?v=20261219-2"></script>
-<script src="js/projects.js?v=20261219-2"></script>
-<script src="js/app.js?v=20261219-2"></script>
-<script src="js/admin.js?v=20261219-2"></script>
+<script src="js/site-config.js?v=20261219-3"></script>
+<script src="js/projects.js?v=20261219-3"></script>
+<script src="js/app.js?v=20261219-3"></script>
+<script src="js/admin.js?v=20261219-3"></script>
 </body>
 </html>

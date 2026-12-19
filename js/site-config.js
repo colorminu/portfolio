@@ -51,6 +51,8 @@ window.SITE = {
       "2021 – 현재  SUBMARINE9",
       "2020 – 2021  The Remade"
     ],
+    // false 이면 공개 화면 About 에서 Career 를 숨깁니다. 다시 공개하려면 true 로 바꾸면 됩니다.
+    "showCareer": false,
     "clients": [
       "-"
     ]

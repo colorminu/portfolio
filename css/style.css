@@ -67,6 +67,43 @@ img {
   max-width: 100%;
 }
 
+/* ---------------- 이미지 저장·드래그 방지 ---------------- */
+/* 공개 화면의 이미지는 길게 눌러 저장(iOS) · 우클릭 · 드래그를 막습니다.
+   ※ #admin 관리자 화면의 업로드·미리보기는 아래 예외 규칙으로 기존 동작을 유지합니다. */
+img,
+.hero-still,
+.card-media,
+.about-portrait,
+.project-lead,
+.still-slide,
+.ba,
+.lb-figure,
+.reel-poster,
+.reel-placeholder {
+  -webkit-touch-callout: none;
+}
+
+img {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+  pointer-events: none;
+}
+
+#admin img {
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  -moz-user-select: auto;
+  user-select: auto;
+  -webkit-user-drag: auto;
+  pointer-events: auto;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -722,6 +759,11 @@ img.is-broken {
   margin-top: clamp(30px, 4vw, 54px);
   padding-top: 24px;
   border-top: 1px solid var(--line-soft);
+}
+
+/* Career 숨김(about.showCareer === false) 시 2열 배치 */
+.about-lists.is-career-hidden {
+  grid-template-columns: 1fr 1.5fr;
 }
 
 .about-list dt {
@@ -1432,6 +1474,14 @@ img.is-broken {
   .about-lists .about-list:last-child {
     grid-column: span 2;
   }
+
+  .about-lists.is-career-hidden {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .about-lists.is-career-hidden .about-list:last-child {
+    grid-column: auto;
+  }
 }
 
 @media (max-width: 860px) {
@@ -1552,6 +1602,10 @@ img.is-broken {
   .about-lists {
     grid-template-columns: 1fr;
     gap: 22px;
+  }
+
+  .about-lists.is-career-hidden {
+    grid-template-columns: 1fr;
   }
 
   .about-lists .about-list:last-child {
