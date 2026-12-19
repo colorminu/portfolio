@@ -313,7 +313,7 @@ https://player.vimeo.com/video/123456789?h=abcdef1234  (임베드 코드의 주�
 
 ### 4-6. Work 카테고리
 ```js
-  categories: ["Commercial", "M/V", "Features"]
+  categories: ["Commercial", "M/V", "Film"]
 ```
 - 필터 버튼의 **순서와 이름**입니다. `projects.js` 의 `category` 값과 글자가 같아야 필터가 맞습니다.
 - 여기에 없는 카테고리를 프로젝트에 쓰면 자동으로 뒤에 추가됩니다.

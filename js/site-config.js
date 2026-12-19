@@ -60,7 +60,7 @@ window.SITE = {
   "categories": [
     "Commercial",
     "M/V",
-    "Features"
+    "Film"
   ],
   "github": {
     "owner": "colorminu",
