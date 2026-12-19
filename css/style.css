@@ -1184,8 +1184,8 @@ img.is-broken {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(44px, 4.6vw, 68px);
-  height: clamp(44px, 4.6vw, 68px);
+  width: clamp(48px, 5vw, 76px);
+  height: clamp(48px, 5vw, 76px);
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
@@ -1201,9 +1201,9 @@ img.is-broken {
   width: 0;
   height: 0;
   margin-left: 9%;
-  border-left: clamp(24px, 2.5vw, 36px) solid currentColor;
-  border-top: clamp(14px, 1.45vw, 21px) solid transparent;
-  border-bottom: clamp(14px, 1.45vw, 21px) solid transparent;
+  border-left: clamp(26px, 2.8vw, 44px) solid currentColor;
+  border-top: clamp(15px, 1.6vw, 25px) solid transparent;
+  border-bottom: clamp(15px, 1.6vw, 25px) solid transparent;
 }
 
 .video-poster:hover .video-play,
