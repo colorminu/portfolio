@@ -209,10 +209,10 @@
 
   /* 잔상(트레일) 시간 상수 — 빨라질수록 길게 남아 속도선처럼 보임 */
   function trailTau(t) {
-    if (t < 650) return 0.005;
-    if (t < T_CLIMAX) return 0.005 + 0.105 * smooth(650, T_CLIMAX, t);
-    if (t < 3050) return 0.11;
-    return 0.11 - 0.096 * smooth(3050, 3360, t);
+    if (t < 650) return 0.004;
+    if (t < T_CLIMAX) return 0.004 + 0.050 * smooth(650, T_CLIMAX, t);
+    if (t < 3050) return 0.054;
+    return 0.054 - 0.046 * smooth(3050, 3360, t);
   }
 
   /* rel(터널 깊이 0~LOOP) → 카메라 앞 z. 지수 분포라 게이트 간격이
@@ -476,10 +476,10 @@
     var warp = smooth(T_CLIMAX, 2950, t);
     var I = (0.10 * rush + 0.90 * warp) * (1 - 0.45 * smooth(3300, 3600, t));
     if (I > 0.002) {
-      var r = Math.min(w, h) * (0.08 + 0.40 * I);
+      var r = Math.min(w, h) * (0.08 + 0.36 * I);
       var grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      grad.addColorStop(0, "rgba(225,240,255," + (0.20 * I).toFixed(3) + ")");
-      grad.addColorStop(0.36, "rgba(110,170,230," + (0.10 * I).toFixed(3) + ")");
+      grad.addColorStop(0, "rgba(225,240,255," + (0.15 * I).toFixed(3) + ")");
+      grad.addColorStop(0.36, "rgba(110,170,230," + (0.075 * I).toFixed(3) + ")");
       grad.addColorStop(1, "rgba(0,0,0,0)");
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
@@ -603,7 +603,7 @@
     /* 검증용: 0 → debugHold 까지 실제 프레임을 순서대로 계산해 그 시점에서 멈춤 */
     lastT = 0;
     for (var tt = 1000 / 60; tt < debugHold; tt += 1000 / 60) step(tt);
-    step(debugHold, 0);
+    step(debugHold);
   } else {
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
