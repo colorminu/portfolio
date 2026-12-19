@@ -1983,3 +1983,39 @@ img.is-broken {
     transform: none;
   }
 }
+
+/* === Subtle 35mm Film Grain Background (removable) ===
+   순수 블랙(#000000) 배경 위에 '35mm 미세 필름 그레인'을 아주 옅게 까는 레이어입니다.
+   · body::before 를 body 쌓임 맥락의 맨 아래(z-index:-1)에 두므로,
+     헤더·본문·카드·스틸·영상·상세 모달·라이트박스 등 모든 요소가 그 위에 그대로 올라갑니다.
+     → 작업물 스틸/영상 색감과 노이즈 위에는 그레인이 절대 덮이지 않습니다.
+   · pointer-events: none 이라 클릭·스크롤·스와이프에 영향이 없습니다.
+   · 없애고 싶을 때: 이 주석 블록 전체(아래 3개 규칙)를 지우거나 주석 처리하면
+     곧바로 순수 블랙 배경으로 돌아갑니다. (이미지 파일 images/bg/film-grain-35mm.png)
+   --------------------------------------------------------- */
+body {
+  /* body 를 독립 쌓임 맥락으로 만들어 ::before(z-index:-1)가 body 배경 위, 모든 콘텐츠 아래에 놓이게 함 */
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #000000;
+  background-image: url("../images/bg/film-grain-35mm.png");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* 상세 모달은 불투명 블랙 배경으로 화면을 덮으므로, 같은 그레인을 모달 배경에도 깔아
+   Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
+.project-modal {
+  background-color: #000000;
+  background-image: url("../images/bg/film-grain-35mm.png");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+/* === /Subtle 35mm Film Grain Background === */
