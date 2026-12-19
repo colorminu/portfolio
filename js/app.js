@@ -164,7 +164,7 @@
 
   var state = {
     page: null, // work | about | contact
-    view: "2", // Work 보기: "1" | "2" | "4" (localStorage 에 저장)
+    view: "2", // Work 보기: "1" | "2" | "3" | "4" (localStorage 에 저장)
     filter: "All",
     index: -1,
     gallery: [],
@@ -585,11 +585,11 @@
     route();
   }
 
-  /* ---------------- 8-2. Work 보기 전환 (1열 / 2열 / 4열) ---------------- */
+  /* ---------------- 8-2. Work 보기 전환 (1열 / 2열 / 3열 / 4열) ---------------- */
 
   var VIEW_KEY = "portfolio.workView";
-  var VIEWS = ["1", "2", "4"];
-  var VIEW_NARROW = 720; // 이 폭 이하(모바일)에서는 1열·2열만
+  var VIEWS = ["1", "2", "3", "4"];
+  var VIEW_NARROW = 720; // 이 폭 이하(모바일)에서는 1열·2열·3열만 (4열 저장값은 2열로 보여줌)
 
   function readStoredView() {
     try {

@@ -664,14 +664,14 @@ img.is-broken {
   opacity: 0.65;
 }
 
-/* ---------------- WORK : 보기 전환 (1열 / 2열 / 4열 — 네모 아이콘) ---------------- */
+/* ---------------- WORK : 보기 전환 (1열 / 2열 / 3열 / 4열 — 네모 아이콘) ---------------- */
 
 .view-switch {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-left: auto;
-  padding-left: 20px;
+  padding-left: 16px;
   border-left: 1px solid var(--line-soft);
 }
 
@@ -681,7 +681,7 @@ img.is-broken {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 0;
+  padding: 4px 0;
   line-height: 0;
   color: rgba(255, 255, 255, 0.38);
   transition: color 0.25s var(--ease);
@@ -690,10 +690,10 @@ img.is-broken {
 .view-btn svg {
   display: block;
   width: auto;
-  height: 16px;
+  height: 13px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.7;
   stroke-linejoin: round;
 }
 
@@ -721,6 +721,11 @@ img.is-broken {
 
 .work-grid[data-cols="2"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.work-grid[data-cols="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 24px) clamp(8px, 1vw, 14px);
 }
 
 .work-grid[data-cols="4"] {
@@ -1711,15 +1716,15 @@ img.is-broken {
 
 /* ---------------- 반응형 ---------------- */
 
-/* 좁은 화면에서는 1열·2열만 — 4열 버튼은 숨김 (JS 도 4열 저장값을 2열로 보여줌) */
+/* 좁은 화면에서는 1열·2열·3열 — 4열 버튼만 숨김 (JS 도 4열 저장값을 2열로 보여줌) */
 @media (max-width: 720px) {
   .view-btn[data-view="4"] {
     display: none;
   }
 
   .view-switch {
-    gap: 5px;
-    padding-left: 14px;
+    gap: 3px;
+    padding-left: 12px;
   }
 
   .work-controls {
@@ -1857,6 +1862,11 @@ img.is-broken {
 
   .work-grid {
     gap: clamp(12px, 3vw, 18px) clamp(8px, 2.2vw, 14px);
+  }
+
+  .work-grid[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 2.6vw, 16px) 6px;
   }
 
   .work-grid[data-cols="4"] {
