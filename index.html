@@ -8,15 +8,15 @@
 <meta property="og:title" content="Seong Minwoo — Colorist">
 <meta property="og:description" content="Color grading for film, drama, commercials and music videos.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0f0f11">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
 <!-- 참고 사이트(submarine9.co.kr)처럼 시스템 고딕(Verdana·Helvetica·Arial·맑은 고딕)을 기본으로 쓰고,
      없는 환경에서만 Pretendard로 대체합니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
-<link rel="stylesheet" href="css/style.css?v=20261219-3">
-<link rel="stylesheet" href="css/admin.css?v=20261219-3">
+<link rel="stylesheet" href="css/style.css?v=20261219-4">
+<link rel="stylesheet" href="css/admin.css?v=20261219-4">
 </head>
 <body>
 
@@ -24,14 +24,14 @@
 
 <header class="site-header" id="site-header">
   <div class="header-inner">
-    <a class="brand" href="#top">
+    <a class="brand" href="#work" aria-label="Seong Minwoo — Work">
       <span class="brand-name" data-site="name">Seong Minwoo</span>
       <span class="brand-role" data-site="role">Colorist</span>
     </a>
     <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
-      <a href="#work">Work</a>
-      <a href="#about">About</a>
-      <a class="nav-cta" href="#contact">Contact</a>
+      <a href="#work" data-nav="work">Work</a>
+      <a href="#about" data-nav="about">About</a>
+      <a href="#contact" data-nav="contact">Contact</a>
     </nav>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="메뉴 열기">
       <span></span><span></span>
@@ -41,81 +41,103 @@
 
 <main id="top">
 
-  <!-- ============ HERO ============ -->
-  <section class="hero" aria-labelledby="hero-name">
-    <div class="hero-text">
-      <p class="eyebrow" data-site="hero.eyebrow">Colorist · Seoul</p>
-      <h1 class="hero-name" id="hero-name" data-site="name">Seong Minwoo</h1>
-      <p class="hero-line" data-site="hero.line">영화, 드라마, 광고, 뮤직비디오의 색을 설계합니다.</p>
-      <ul class="hero-tools" id="hero-tools"></ul>
-    </div>
-
-    <figure class="hero-still" id="hero-still">
-      <img src="images/hero/hero-wide.svg" alt="" aria-hidden="true" draggable="false">
-    </figure>
-
-    <div class="hero-foot">
-      <span class="hero-foot-loc" data-site="location">Seoul, Korea</span>
-      <span class="hero-foot-avail" data-site="hero.availability">Available for work</span>
-      <a class="hero-foot-scroll" href="#work">Selected Work<span class="arrow" aria-hidden="true">↓</span></a>
+  <!-- ============ PAGE : WORK (기본 화면) ============ -->
+  <section class="page page-work" id="page-work" data-page="work" aria-labelledby="work-title">
+    <div class="page-inner">
+      <div class="work-bar">
+        <h2 class="page-title" id="work-title">Work</h2>
+        <div class="work-controls">
+          <div class="filters" id="filters" role="group" aria-label="카테고리 필터"></div>
+          <div class="view-switch" id="view-switch" role="group" aria-label="목록 보기 방식">
+            <button class="view-btn" type="button" data-view="1" aria-pressed="false" aria-label="한 줄에 1개 보기" title="1열 보기">1열</button>
+            <button class="view-btn is-active" type="button" data-view="2" aria-pressed="true" aria-label="한 줄에 2개 보기" title="2열 보기">2열</button>
+            <button class="view-btn" type="button" data-view="4" aria-pressed="false" aria-label="한 줄에 4개 보기" title="4열 보기">4열</button>
+          </div>
+        </div>
+      </div>
+      <div class="work-grid" id="work-grid" data-cols="2"></div>
+      <p class="work-empty" id="work-empty" hidden>이 카테고리의 작업은 아직 준비 중입니다.</p>
     </div>
   </section>
 
-  <!-- ============ WORK ============ -->
-  <section class="section" id="work" aria-labelledby="work-title">
-    <div class="section-head">
-      <h2 class="section-title" id="work-title"><span class="idx">01</span>Work</h2>
-      <div class="filters" id="filters" role="group" aria-label="카테고리 필터"></div>
+  <!-- ============ PAGE : ABOUT ============ -->
+  <section class="page page-about" id="page-about" data-page="about" aria-labelledby="about-title" hidden>
+    <div class="page-inner">
+      <div class="about-hero">
+        <div class="hero-text">
+          <p class="eyebrow" data-site="hero.eyebrow">Colorist · Seoul</p>
+          <h1 class="hero-name" id="about-title" data-site="name">Seong Minwoo</h1>
+          <p class="hero-line" data-site="hero.line">영화, 드라마, 광고, 뮤직비디오의 색을 설계합니다.</p>
+          <ul class="hero-tools" id="hero-tools"></ul>
+        </div>
+
+        <figure class="hero-still" id="hero-still">
+          <img src="images/hero/hero-wide.svg" alt="" aria-hidden="true" draggable="false">
+        </figure>
+
+        <div class="hero-foot">
+          <span class="hero-foot-loc" data-site="location">Seoul, Korea</span>
+          <span class="hero-foot-avail" data-site="hero.availability">Available for work</span>
+          <a class="hero-foot-scroll" href="#work">Selected Work<span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="about-section">
+        <div class="about-grid">
+          <figure class="about-portrait" id="about-portrait-wrap">
+            <img id="about-portrait" src="images/hero/portrait.svg" alt="" draggable="false">
+          </figure>
+          <div class="about-body">
+            <div class="about-bio" id="about-bio"></div>
+            <dl class="about-lists">
+              <div class="about-list">
+                <dt>Tools</dt>
+                <dd id="about-tools"></dd>
+              </div>
+              <!-- Career 공개 여부: js/site-config.js 의 about.showCareer (false 이면 공개 화면에서 숨김) -->
+              <div class="about-list" id="about-career-list" hidden>
+                <dt>Career</dt>
+                <dd id="about-career"></dd>
+              </div>
+              <div class="about-list">
+                <dt>Selected clients</dt>
+                <dd id="about-clients"></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="work-grid" id="work-grid"></div>
-    <p class="work-empty" id="work-empty" hidden>이 카테고리의 작업은 아직 준비 중입니다.</p>
   </section>
 
-  <!-- ============ ABOUT ============ -->
-  <section class="section about" id="about" aria-labelledby="about-title">
-    <div class="section-head">
-      <h2 class="section-title" id="about-title"><span class="idx">02</span>About</h2>
-    </div>
-    <div class="about-grid">
-      <figure class="about-portrait" id="about-portrait-wrap">
-        <img id="about-portrait" src="images/hero/portrait.svg" alt="" draggable="false">
-      </figure>
-      <div class="about-body">
-        <div class="about-bio" id="about-bio"></div>
-        <dl class="about-lists">
-          <div class="about-list">
-            <dt>Tools</dt>
-            <dd id="about-tools"></dd>
-          </div>
-          <!-- Career 공개 여부: js/site-config.js 의 about.showCareer (false 이면 공개 화면에서 숨김) -->
-          <div class="about-list" id="about-career-list" hidden>
-            <dt>Career</dt>
-            <dd id="about-career"></dd>
-          </div>
-          <div class="about-list">
-            <dt>Selected clients</dt>
-            <dd id="about-clients"></dd>
-          </div>
-        </dl>
+  <!-- ============ PAGE : CONTACT ============ -->
+  <section class="page page-contact" id="page-contact" data-page="contact" aria-labelledby="contact-title" hidden>
+    <div class="page-inner">
+      <div class="work-bar contact-bar">
+        <h2 class="page-title" id="contact-title">Contact</h2>
+      </div>
+      <div class="contact-body">
+        <a class="footer-mail" id="footer-mail" href="mailto:hello@example.com">hello@example.com</a>
+        <ul class="footer-links" id="footer-links"></ul>
+        <p class="contact-note">
+          <span class="hero-foot-avail" data-site="hero.availability">Available for work</span>
+          <span class="contact-sep" aria-hidden="true">·</span>
+          <span data-site="location">Seoul, Korea</span>
+        </p>
       </div>
     </div>
   </section>
 
 </main>
 
-<!-- ============ FOOTER / CONTACT ============ -->
-<footer class="site-footer" id="contact">
-  <div class="footer-inner">
-    <p class="footer-label">Contact</p>
-    <a class="footer-mail" id="footer-mail" href="mailto:hello@example.com">hello@example.com</a>
-    <ul class="footer-links" id="footer-links"></ul>
-    <div class="footer-base">
-      <span id="footer-name">Seong Minwoo</span>
-      <span data-site="location">Seoul, Korea</span>
-      <span>© <span id="footer-year">2026</span></span>
-      <a href="#top" class="footer-top">Back to top ↑</a>
-      <a href="#admin" class="footer-admin" aria-label="관리자 화면 열기">Admin</a>
-    </div>
+<!-- ============ 공통 풋터 바 ============ -->
+<footer class="site-footer" id="site-footer">
+  <div class="footer-base">
+    <span id="footer-name">Seong Minwoo</span>
+    <span data-site="location">Seoul, Korea</span>
+    <span>© <span id="footer-year">2026</span></span>
+    <button type="button" class="footer-top" id="footer-top">Back to top ↑</button>
+    <a href="#admin" class="footer-admin" aria-label="관리자 화면 열기">Admin</a>
   </div>
 </footer>
 
@@ -141,9 +163,9 @@
   <div class="noscript">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</div>
 </noscript>
 
-<script src="js/site-config.js?v=20261219-3"></script>
-<script src="js/projects.js?v=20261219-3"></script>
-<script src="js/app.js?v=20261219-3"></script>
-<script src="js/admin.js?v=20261219-3"></script>
+<script src="js/site-config.js?v=20261219-4"></script>
+<script src="js/projects.js?v=20261219-4"></script>
+<script src="js/app.js?v=20261219-4"></script>
+<script src="js/admin.js?v=20261219-4"></script>
 </body>
 </html>

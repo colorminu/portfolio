@@ -454,7 +454,8 @@
     dialog: null,
     lastLogin: null,
     scrollY: 0,
-    autoTried: false
+    autoTried: false,
+    lastPageHash: "#work" // 관리자를 닫을 때 돌아갈 페이지 해시(#work / #about / #contact)
   };
 
   var root = null;
@@ -2277,19 +2278,32 @@
 
     try {
       if (isAdminHash()) {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
+        var back = S.lastPageHash && !/^#admin\b/i.test(S.lastPageHash) ? S.lastPageHash : "#work";
+        history.replaceState(null, "", window.location.pathname + window.location.search + back);
       }
     } catch (e) {
-      if (isAdminHash()) window.location.hash = "";
+      if (isAdminHash()) window.location.hash = "#work";
     }
 
     var y = S.scrollY || 0;
     window.scrollTo(0, y);
   }
 
-  function syncRoute() {
-    if (isAdminHash()) openAdmin();
-    else if (S.open) closeAdmin();
+  function syncRoute(e) {
+    if (isAdminHash()) {
+      // #admin 으로 오기 전 페이지 해시를 기억해 두어, 닫을 때 그 페이지로 돌아갑니다.
+      if (e && e.oldURL) {
+        try {
+          var oldHash = new URL(e.oldURL).hash;
+          if (oldHash && !/^#admin\b/i.test(oldHash)) S.lastPageHash = oldHash;
+        } catch (err) {
+          /* noop */
+        }
+      }
+      openAdmin();
+    } else if (S.open) {
+      closeAdmin();
+    }
   }
 
   /* =========================================================

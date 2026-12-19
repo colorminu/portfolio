@@ -161,6 +161,8 @@
   var PROJECTS = [];
 
   var state = {
+    page: null, // work | about | contact
+    view: "2", // Work 보기: "1" | "2" | "4" (localStorage 에 저장)
     filter: "All",
     index: -1,
     gallery: [],
@@ -205,6 +207,7 @@
     });
 
     state.baseTitle = document.title;
+    state.view = readStoredView();
 
     bindSiteText();
     renderHero();
@@ -216,13 +219,20 @@
 
     bindHeader();
     bindNav();
+    bindViewSwitch();
+    bindFooter();
     bindKeys();
     bindLightbox();
     bindBrokenImages();
     bindImageProtection();
 
     applyFilter();
+    applyView();
     observeReveal();
+
+    window.addEventListener("hashchange", route);
+    window.addEventListener("popstate", route);
+    route();
   }
 
   /* ---------------- 4. 공통 텍스트 바인딩 ---------------- */
@@ -353,6 +363,7 @@
 
   /* ---------------- 8. Work : 그리드 ---------------- */
 
+  /* 목록 카드에는 글자 없이 스틸 이미지만 보입니다. (제목은 aria-label·alt 로 남김) */
   function cardHTML(p, i) {
     var wide = txt(p.size).toLowerCase() === "wide";
     return (
@@ -360,13 +371,6 @@
       '<button class="card-btn" type="button" data-index="' + i + '" aria-label="' + esc(p.title) + ' 프로젝트 열기">' +
       '<span class="card-media"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) +
       ' 스틸" loading="lazy" decoding="async" draggable="false"></span>' +
-      '<span class="card-info">' +
-      (has(p.category) ? '<span class="card-kicker">' + esc(p.category) + "</span>" : "") +
-      '<span class="card-title">' + esc(p.title) + "</span>" +
-      '<span class="card-sub">' + esc(p.client) +
-      (has(p.year) ? '<span class="sep">·</span>' + esc(p.year) : "") +
-      "</span>" +
-      "</span>" +
       "</button>" +
       "</article>"
     );
@@ -381,7 +385,7 @@
     grid.addEventListener("click", function (e) {
       var btn = e.target && e.target.closest ? e.target.closest(".card-btn") : null;
       if (!btn) return;
-      openProject(parseInt(btn.getAttribute("data-index"), 10));
+      goDetail(parseInt(btn.getAttribute("data-index"), 10));
     });
   }
 
@@ -398,13 +402,248 @@
     var empty = $("#work-empty");
     if (empty) empty.hidden = shown !== 0;
 
-    // 화면에 이미 들어와 있는 카드는 애니메이션 없이 바로 보이게 합니다.
+    revealInView();
+  }
+
+  /* 화면에 이미 들어와 있는 카드는 애니메이션 없이 바로 보이게 합니다. */
+  function revealInView() {
     var vh = window.innerHeight || document.documentElement.clientHeight || 0;
     $$("#work-grid .card").forEach(function (card) {
       if (card.hidden || card.classList.contains("is-visible")) return;
       var rect = card.getBoundingClientRect();
-      if (rect.top < vh) card.classList.add("is-visible");
+      if (rect.width === 0 && rect.height === 0) return; // 숨겨진 페이지
+      if (rect.top < vh && rect.bottom > 0) card.classList.add("is-visible");
     });
+  }
+
+  /* ---------------- 8-1. 페이지 라우팅 ---------------- */
+  /*  해시 주소로 화면을 고릅니다.
+      · #work            → Work 목록 (빈 해시·모르는 해시도 Work = 기본 화면)
+      · #work/{id}       → Work 위에 해당 작업물 상세
+      · #about           → About
+      · #contact         → Contact
+      · #admin           → 관리자(admin.js 가 처리). 페이지는 그대로 둠
+  */
+
+  var PAGES = ["work", "about", "contact"];
+
+  function parseRoute() {
+    var h = String(window.location.hash || "").replace(/^#\/?/, "");
+    if (!h) return { page: "work", id: "", admin: false };
+    if (/^admin(?:\/|$)/i.test(h)) return { page: null, id: "", admin: true };
+
+    var m = h.match(/^work(?:\/(.+?))?\/?$/i);
+    if (m) {
+      var id = "";
+      if (m[1]) {
+        try {
+          id = decodeURIComponent(m[1]);
+        } catch (e) {
+          id = m[1];
+        }
+      }
+      return { page: "work", id: id, admin: false };
+    }
+    if (/^about\/?$/i.test(h)) return { page: "about", id: "", admin: false };
+    if (/^contact\/?$/i.test(h)) return { page: "contact", id: "", admin: false };
+    return { page: "work", id: "", admin: false };
+  }
+
+  function projectSlug(p, i) {
+    var id = txt(p && p.id);
+    return id || String(i);
+  }
+
+  function findProjectIndex(id) {
+    var s = txt(id);
+    if (!s) return -1;
+    for (var i = 0; i < PROJECTS.length; i++) {
+      if (projectSlug(PROJECTS[i], i) === s) return i;
+    }
+    if (/^\d+$/.test(s)) {
+      var n = parseInt(s, 10);
+      if (n >= 0 && n < PROJECTS.length) return n;
+    }
+    return -1;
+  }
+
+  function detailHash(index) {
+    return "#work/" + encodeURIComponent(projectSlug(PROJECTS[index], index));
+  }
+
+  function setHashSilently(hash) {
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + hash);
+    } catch (e) {
+      if (window.location.hash !== hash) window.location.hash = hash;
+    }
+  }
+
+  function pageTitle(page) {
+    var name = txt(SITE.name) || "Portfolio";
+    if (page === "about") return "About — " + name;
+    if (page === "contact") return "Contact — " + name;
+    return state.baseTitle || name;
+  }
+
+  function syncNav(page) {
+    $$(".site-nav a[data-nav]").forEach(function (a) {
+      var on = a.getAttribute("data-nav") === page;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+
+    // 모바일 메뉴가 열린 상태로 페이지가 바뀌면 닫아 줍니다.
+    var nav = $("#site-nav");
+    var toggle = $("#nav-toggle");
+    if (nav && nav.classList.contains("is-open")) {
+      nav.classList.remove("is-open");
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "메뉴 열기");
+      }
+    }
+  }
+
+  function showPage(page) {
+    if (PAGES.indexOf(page) < 0) page = "work";
+    var changed = state.page !== page;
+    state.page = page;
+
+    $$(".page[data-page]").forEach(function (sec) {
+      var on = sec.getAttribute("data-page") === page;
+      if (on) sec.removeAttribute("hidden");
+      else sec.setAttribute("hidden", "");
+    });
+    document.body.setAttribute("data-page", page);
+    syncNav(page);
+
+    if (changed) scrollToTopInstant();
+    revealInView();
+  }
+
+  /* 페이지를 바꿀 때는 부드러운 스크롤 없이 바로 맨 위로 (이전 페이지 스크롤 위치가 비치지 않도록) */
+  function scrollToTopInstant() {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = prev;
+  }
+
+  function route() {
+    var r = parseRoute();
+
+    /* #admin: 페이지는 그대로 두고, 첫 진입이면 Work 를 깔아 둡니다. */
+    if (r.admin) {
+      if (!state.page) showPage("work");
+      return;
+    }
+
+    showPage(r.page);
+
+    var idx = r.page === "work" && r.id ? findProjectIndex(r.id) : -1;
+
+    if (idx >= 0) {
+      if (state.index !== idx || !isProjectOpen()) openProject(idx);
+      return;
+    }
+
+    if (isProjectOpen()) closeProject();
+    if (r.page === "work" && r.id) setHashSilently("#work"); // 없는 작업물 주소 → 목록만
+    document.title = pageTitle(state.page);
+  }
+
+  /* 카드 클릭 → 상세 주소로 이동(히스토리에 남아 뒤로가기로 목록 복귀) */
+  function goDetail(index) {
+    if (!(index >= 0 && index < PROJECTS.length)) return;
+    var hash = detailHash(index);
+    if (window.location.hash === hash) {
+      route();
+      return;
+    }
+    window.location.hash = hash;
+  }
+
+  /* 상세 안에서 이전/다음 → 주소만 바꿔 끼워 히스토리를 쌓지 않음 */
+  function replaceDetail(index) {
+    if (!(index >= 0 && index < PROJECTS.length)) return;
+    setHashSilently(detailHash(index));
+    route();
+  }
+
+  /* 상세 닫기 → 목록(#work). 히스토리에 상세가 다시 남지 않게 replace */
+  function closeDetail() {
+    setHashSilently("#work");
+    route();
+  }
+
+  /* ---------------- 8-2. Work 보기 전환 (1열 / 2열 / 4열) ---------------- */
+
+  var VIEW_KEY = "portfolio.workView";
+  var VIEWS = ["1", "2", "4"];
+  var VIEW_NARROW = 720; // 이 폭 이하(모바일)에서는 1열·2열만
+
+  function readStoredView() {
+    try {
+      var v = window.localStorage.getItem(VIEW_KEY);
+      if (VIEWS.indexOf(v) >= 0) return v;
+    } catch (e) {
+      /* 저장소를 못 쓰는 환경 */
+    }
+    return "2";
+  }
+
+  function storeView(v) {
+    try {
+      window.localStorage.setItem(VIEW_KEY, v);
+    } catch (e) {
+      /* noop */
+    }
+  }
+
+  function isNarrowView() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 0;
+    return w > 0 && w <= VIEW_NARROW;
+  }
+
+  function effectiveView() {
+    return state.view === "4" && isNarrowView() ? "2" : state.view;
+  }
+
+  function applyView() {
+    var eff = effectiveView();
+    var grid = $("#work-grid");
+    if (grid) grid.setAttribute("data-cols", eff);
+    $$("#view-switch .view-btn").forEach(function (btn) {
+      var on = btn.getAttribute("data-view") === eff;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    revealInView();
+  }
+
+  function bindViewSwitch() {
+    var box = $("#view-switch");
+    if (!box) return;
+
+    box.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".view-btn") : null;
+      if (!btn) return;
+      var v = btn.getAttribute("data-view");
+      if (VIEWS.indexOf(v) < 0) return;
+      state.view = v;
+      storeView(v);
+      applyView();
+    });
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(max-width: " + VIEW_NARROW + "px)");
+      var onChange = function () { applyView(); };
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
   }
 
   /* ---------------- 9. About / Footer ---------------- */
@@ -665,12 +904,12 @@
       if (!t || !t.closest) return;
 
       if (t.closest(".modal-close")) {
-        closeProject();
+        closeDetail();
         return;
       }
       var go = t.closest("[data-go]");
       if (go) {
-        openProject(parseInt(go.getAttribute("data-go"), 10));
+        replaceDetail(parseInt(go.getAttribute("data-go"), 10));
         return;
       }
       var still = t.closest("[data-still]");
@@ -907,7 +1146,7 @@
     root.setAttribute("aria-hidden", "true");
     root.innerHTML = ""; // 영상 재생을 멈춥니다.
     document.body.classList.remove("is-locked");
-    if (state.baseTitle) document.title = state.baseTitle;
+    document.title = pageTitle(state.page);
     state.index = -1;
     state.stepSlider = null;
 
@@ -1033,6 +1272,14 @@
     onScroll();
   }
 
+  function bindFooter() {
+    var top = $("#footer-top");
+    if (!top) return;
+    top.addEventListener("click", function () {
+      window.scrollTo(0, 0);
+    });
+  }
+
   function bindNav() {
     var toggle = $("#nav-toggle");
     var nav = $("#site-nav");
@@ -1073,7 +1320,7 @@
       if (isProjectOpen()) {
         if (e.key === "Escape") {
           e.preventDefault();
-          closeProject();
+          closeDetail();
         } else if (
           (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
           typeof state.stepSlider === "function" &&
