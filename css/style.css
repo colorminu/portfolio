@@ -1314,31 +1314,35 @@ img.is-broken {
   object-fit: contain;
 }
 
-.project-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 20px clamp(16px, 2.4vw, 34px);
-  margin: 0 0 clamp(30px, 4.2vw, 56px);
-  padding: 20px 0;
+.project-credits {
+  --credit-label: #8a8781;
+  --credit-value: #c8c6c0;
+  --credit-slash: #5d5b56;
+  margin: 0;
+  padding: 13px 0 0;
   border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  color: var(--credit-value);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
-.project-info .project-meta {
-  margin-bottom: 0;
+.project-credits .credit-line {
+  margin: 0;
 }
 
-.project-meta dt {
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--dim);
-  margin-bottom: 6px;
+.project-credits .credit-label {
+  color: var(--credit-label);
 }
 
-.project-meta dd {
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--muted);
+.project-credits .credit-value {
+  color: var(--credit-value);
+}
+
+.project-credits .credit-slash {
+  color: var(--credit-slash);
 }
 
 .project-block {
@@ -1855,6 +1859,10 @@ img.is-broken {
   .project-modal {
     --detail-pad: 12px;
   }
+
+  .project-credits {
+    font-size: 12px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -2005,7 +2013,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-20");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-21");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2014,7 +2022,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-20");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-21");
   background-repeat: repeat;
   background-size: 128px 128px;
 }

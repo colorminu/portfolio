@@ -893,32 +893,39 @@
       );
     }
 
-    /* ---- 하단: 작업 정보 (CLIENT / YEAR / COLORIST / SHOT BY + DIRECTOR / DP 선택) ---- */
-    var coloristName = has(p.colorist)
-      ? p.colorist
-      : has(SITE.name)
-        ? SITE.name
-        : "Seong Minwoo";
-    var shotBy = has(p.shotBy) ? p.shotBy : has(p.camera) ? p.camera : "-";
-    var metaRows = [
-      ["Client", has(p.client) ? p.client : "-"],
-      ["Year", has(p.year) ? p.year : "-"],
-      ["Colorist", coloristName],
-      ["Shot by", shotBy]
-    ];
-    // Director · DP 는 선택 입력 — 비워 둔 작업물에서는 칸 자체를 보여 주지 않습니다.
-    if (has(p.director)) metaRows.push(["Director", txt(p.director)]);
-    if (has(p.dp)) metaRows.push(["DP", txt(p.dp)]);
+    /* ---- 하단: 크레딧 (레퍼런스 submarine9 스타일의 작고 단정한 3줄 나열) ----
+       1줄 Client / Director / DP · 2줄 Shot by / Year · 3줄 Keyword
+       값이 빈 항목은 빼고 「 / 」로 잇습니다. 한 줄이 통째로 비면 그 줄 자체를 그리지 않습니다. */
+    function creditItem(label, value) {
+      if (!has(value)) return "";
+      return (
+        '<span class="credit-item">' +
+        '<span class="credit-label">' + esc(label) + " :</span> " +
+        '<span class="credit-value">' + esc(value) + "</span>" +
+        "</span>"
+      );
+    }
+    function creditLine(items) {
+      var filled = items.filter(function (s) { return s; });
+      if (!filled.length) return "";
+      return '<p class="credit-line">' + filled.join(' <span class="credit-slash">/</span> ') + "</p>";
+    }
+    var shotBy = has(p.shotBy) ? p.shotBy : has(p.camera) ? p.camera : "";
+    var creditHTML = [
+      [creditItem("Client", p.client), creditItem("Director", p.director), creditItem("DP", p.dp)],
+      [creditItem("Shot by", shotBy), creditItem("Year", p.year)],
+      [creditItem("Keyword", p.keyword)]
+    ].map(creditLine).join("");
 
-    parts.push(
-      '<section class="project-block project-info">' +
-      '<dl class="project-meta">' +
-      metaRows.map(function (r) {
-        return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
-      }).join("") +
-      "</dl>" +
-      "</section>"
-    );
+    if (creditHTML) {
+      parts.push(
+        '<section class="project-block project-info">' +
+        '<div class="project-credits">' +
+        creditHTML +
+        "</div>" +
+        "</section>"
+      );
+    }
 
     if (has(p.note)) {
       parts.push(
