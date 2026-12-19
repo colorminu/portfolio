@@ -9,35 +9,19 @@
 <meta property="og:description" content="Color grading for film, drama, commercials and music videos.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#000000">
-<script>
-/* 인트로 재생 여부를 첫 페인트 전에 결정 — 기본 Work 로 처음 열었을 때만 재생.
-   #admin · #work/상세 · #about · #contact 등 직접 링크로 들어오면 건너뜁니다.
-   (사이트 안 탭 이동·뒤로가기에서는 이 스크립트가 다시 돌지 않아 재생되지 않음) */
-(function () {
-  var h = String(window.location.hash || "").replace(/^#\/?/, "").replace(/\/+$/, "").toLowerCase();
-  if (h === "" || h === "work" || h === "top") document.documentElement.classList.add("intro-on");
-})();
-</script>
-<link rel="icon" href="favicon.svg?v=20261219-29" type="image/svg+xml">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261219-29">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=20261219-29">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261219-29">
+<link rel="icon" href="favicon.svg?v=20261219-30" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261219-30">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=20261219-30">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261219-30">
 
 <!-- 참고 사이트(submarine9.co.kr)처럼 시스템 고딕(Verdana·Helvetica·Arial·맑은 고딕)을 기본으로 쓰고,
      없는 환경에서만 Pretendard로 대체합니다. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
-<link rel="stylesheet" href="css/style.css?v=20261219-29">
-<link rel="stylesheet" href="css/admin.css?v=20261219-29">
+<link rel="stylesheet" href="css/style.css?v=20261219-30">
+<link rel="stylesheet" href="css/admin.css?v=20261219-30">
 </head>
 <body>
-
-<!-- ============ INTRO : 첫 진입 프리즘 색분리 · 미로 터널 (js/intro.js) ============ -->
-<div class="intro" id="intro" aria-hidden="true">
-  <canvas class="intro-canvas" id="intro-canvas"></canvas>
-  <div class="intro-vignette"></div>
-  <span class="intro-skip">Skip</span>
-</div>
 
 <a class="skip-link" href="#work">본문으로 건너뛰기</a>
 
@@ -212,10 +196,9 @@
   <div class="noscript">이 페이지는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</div>
 </noscript>
 
-<script src="js/site-config.js?v=20261219-29"></script>
-<script src="js/projects.js?v=20261219-29"></script>
-<script src="js/intro.js?v=20261219-29"></script>
-<script src="js/app.js?v=20261219-29"></script>
-<script src="js/admin.js?v=20261219-29"></script>
+<script src="js/site-config.js?v=20261219-30"></script>
+<script src="js/projects.js?v=20261219-30"></script>
+<script src="js/app.js?v=20261219-30"></script>
+<script src="js/admin.js?v=20261219-30"></script>
 </body>
 </html>
