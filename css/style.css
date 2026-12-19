@@ -228,7 +228,7 @@ img.is-broken {
 /* 이름 옆 픽셀 심볼 — 1번 로고(Cloud Dancer Editorial)의 세가지 색 계단 블록 */
 .brand-mark {
   display: block;
-  height: 22px;
+  height: 15px;
   width: auto;
   flex: none;
   pointer-events: none;
