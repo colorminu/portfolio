@@ -766,14 +766,15 @@ img.is-broken {
 .card-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* 원본 프레임이 한 픽셀도 잘리지 않도록 비율 그대로 맞춥니다(contain).
+     페이지·카드 배경이 순수 블랙(#000000)이라 남는 여백은 보이지 않습니다. */
+  object-fit: contain;
   opacity: 0.92;
-  transition: transform 1.2s var(--ease), opacity 0.45s var(--ease);
+  transition: opacity 0.45s var(--ease);
 }
 
 .card:hover .card-media img,
 .card-btn:focus-visible .card-media img {
-  transform: scale(1.025);
   opacity: 1;
 }
 
@@ -814,7 +815,7 @@ img.is-broken {
 .about-portrait img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   opacity: 0.92;
 }
 
@@ -1047,11 +1048,12 @@ img.is-broken {
   justify-content: space-between;
   gap: 16px;
   height: 62px;
-  padding: 0 var(--pad);
-  background: rgba(0, 0, 0, 0.86);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line-soft);
+  /* 상세 본문과 같은 좌우 기준선(--detail-pad)에 맞춥니다. */
+  padding-left: max(var(--detail-pad), calc((100vw - var(--detail-maxw)) / 2 + var(--detail-pad)));
+  padding-right: max(var(--detail-pad), calc((100vw - var(--detail-maxw)) / 2 + var(--detail-pad)));
+  /* 스크롤한 제목이 반투명하게 비쳐 보이지 않도록 불투명 블랙 + 얇은 하단 헤어라인 */
+  background: #000000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .modal-close {
@@ -1077,12 +1079,13 @@ img.is-broken {
 .project {
   max-width: var(--detail-maxw);
   margin: 0 auto;
-  padding: clamp(22px, 3.4vw, 48px) var(--detail-pad) clamp(70px, 9vw, 130px);
+  /* 아이패드 가로(1024–1366px)에서도 제목 주변에 여유가 있도록 상단 여백을 넉넉히 */
+  padding: clamp(26px, 4.4vw, 58px) var(--detail-pad) clamp(70px, 9vw, 130px);
 }
 
 .project-head {
   max-width: 900px;
-  margin-bottom: clamp(24px, 3vw, 40px);
+  margin-bottom: clamp(28px, 3.4vw, 48px);
 }
 
 .project-kicker {
@@ -1092,7 +1095,7 @@ img.is-broken {
   font-size: 13px;
   letter-spacing: 0.03em;
   color: var(--dim);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .project-kicker .sep {
@@ -1108,7 +1111,7 @@ img.is-broken {
 }
 
 .project-client {
-  margin-top: 14px;
+  margin-top: 16px;
   font-size: 14px;
   letter-spacing: 0.01em;
   color: var(--muted);
@@ -1132,7 +1135,8 @@ img.is-broken {
 }
 
 .project-media .project-lead {
-  margin: 0;
+  /* max-height 에 걸려 폭이 줄어들 때도 가운데 정렬 */
+  margin: 0 auto;
 }
 
 .project-video,
@@ -1165,7 +1169,14 @@ img.is-broken {
 .video-poster-frame {
   position: relative;
   display: block;
+  /* max-height 에 걸려 폭이 줄어들 때도 가운데 정렬 */
+  margin-left: auto;
+  margin-right: auto;
   aspect-ratio: 16 / 9;
+  /* 아이패드 가로 한 화면(상단 바 + 스틸 번호줄 포함)에 들어오도록 높이를 제한합니다.
+     높이가 제한돼도 아래 object-fit: contain 이 원본 비율 그대로 보여 주므로 잘리지 않습니다. */
+  max-height: calc(100vh - 112px);
+  max-height: calc(100dvh - 112px);
   overflow: hidden;
   background: #000000;
 }
@@ -1173,14 +1184,14 @@ img.is-broken {
 .video-poster-frame img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* 포스터 스틸도 원본 프레임을 한 픽셀도 자르지 않습니다. */
+  object-fit: contain;
   opacity: 0.92;
-  transition: transform 1.2s var(--ease), opacity 0.45s var(--ease);
+  transition: opacity 0.45s var(--ease);
 }
 
 .video-poster:hover .video-poster-frame img,
 .video-poster:focus-visible .video-poster-frame img {
-  transform: scale(1.02);
   opacity: 1;
 }
 
@@ -1291,6 +1302,8 @@ img.is-broken {
 .project-lead {
   display: block;
   aspect-ratio: 16 / 9;
+  max-height: calc(100vh - 112px);
+  max-height: calc(100dvh - 112px);
   overflow: hidden;
   background: #000000;
 }
@@ -1298,7 +1311,7 @@ img.is-broken {
 .project-lead img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .project-meta {
@@ -1362,7 +1375,7 @@ img.is-broken {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .ba-before {
@@ -1451,6 +1464,8 @@ img.is-broken {
 .still-track {
   position: relative;
   display: flex;
+  /* 스틸 비율이 섞여도 각 슬라이드가 세로 가운데에 놓이도록 */
+  align-items: center;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
@@ -1473,7 +1488,8 @@ img.is-broken {
   flex: 0 0 100%;
   width: 100%;
   display: block;
-  aspect-ratio: 16 / 9;
+  /* 슬라이드 높이는 aspect-ratio 대신 안쪽 이미지가 자기 원본 비율로 정하게 합니다.
+     (사파리에서 flex 슬라이드의 aspect-ratio 높이가 어긋나 상하가 잘리던 문제를 없앱니다) */
   overflow: hidden;
   scroll-snap-align: center;
   scroll-snap-stop: always;
@@ -1483,8 +1499,15 @@ img.is-broken {
 .still-slide img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  /* 아직 불러오기 전에는 16:9 자리를 잡아 두고, 불러오면 원본 비율(auto)을 따릅니다. */
+  aspect-ratio: auto 16 / 9;
+  /* 아이패드 가로 화면에서 상단 Close 바(62px) + 스틸 번호줄(~34px)과 함께
+     한 화면에 들어오도록 높이를 제한합니다. 높이 상한에 걸려도 contain 이라
+     원본 프레임은 1픽셀도 잘리지 않고 좌우 블랙 여백으로만 줄어듭니다. */
+  max-height: calc(100vh - 112px);
+  max-height: calc(100dvh - 112px);
+  object-fit: contain;
   opacity: 0.97;
   transition: opacity 0.3s var(--ease);
 }

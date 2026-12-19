@@ -1348,6 +1348,187 @@
 
   /* ---------------- 11-1. 영상 포스터 → 팝업 재생 ---------------- */
 
+  /* YouTube IFrame Player API — 팝업 플레이어에서 자막을 강제로 끄고 최고 화질을 요청합니다.
+     API 스크립트는 필요할 때 한 번만 동적으로 불러옵니다. */
+  var YT_QUALITY_ORDER = ["highres", "hd2160", "hd1440", "hd1080", "hd720", "large", "medium", "small", "tiny"];
+  var ytPlayer = null;
+  var ytPrefsTimers = [];
+  var ytApiState = "idle"; // idle | loading | ready | failed
+  var ytApiQueue = [];
+
+  function clearYtPrefsTimers() {
+    ytPrefsTimers.forEach(function (id) {
+      window.clearTimeout(id);
+    });
+    ytPrefsTimers = [];
+  }
+
+  function flushYouTubeApi() {
+    ytApiState = "ready";
+    var q = ytApiQueue.slice();
+    ytApiQueue = [];
+    q.forEach(function (fn) {
+      try {
+        fn(window.YT);
+      } catch (e) {
+        /* noop */
+      }
+    });
+  }
+
+  function loadYouTubeApi(cb) {
+    if (window.YT && window.YT.Player) {
+      ytApiState = "ready";
+      cb(window.YT);
+      return;
+    }
+    ytApiQueue.push(cb);
+    if (ytApiState === "loading") return;
+    ytApiState = "loading";
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof prev === "function") {
+        try {
+          prev();
+        } catch (e) {
+          /* noop */
+        }
+      }
+      flushYouTubeApi();
+    };
+    if (document.querySelector('script[data-yt-iframe-api="1"]')) return;
+    var s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.async = true;
+    s.setAttribute("data-yt-iframe-api", "1");
+    s.onerror = function () {
+      ytApiState = "failed";
+      ytApiQueue = [];
+    };
+    document.head.appendChild(s);
+  }
+
+  /* 자막 강제 끄기 + 최고 화질 요청 (일부 브라우저가 거부해도 재생에는 지장 없음) */
+  function applyYouTubePrefs(player) {
+    if (!player) return;
+    // 1) 자막 — 브라우저·계정에 저장된 자막 설정과 무관하게 캡션 모듈을 내립니다.
+    try {
+      if (typeof player.unloadModule === "function") player.unloadModule("captions");
+    } catch (e) {
+      /* noop */
+    }
+    try {
+      if (typeof player.unloadModule === "function") player.unloadModule("cc");
+    } catch (e) {
+      /* noop */
+    }
+    try {
+      if (typeof player.setOption === "function") player.setOption("captions", "track", {});
+    } catch (e) {
+      /* noop */
+    }
+    // 2) 화질 — 지금 받을 수 있는 화질 중 가장 높은 것을 요청합니다.
+    var best = "";
+    try {
+      if (typeof player.getAvailableQualityLevels === "function") {
+        var avail = player.getAvailableQualityLevels() || [];
+        for (var i = 0; i < YT_QUALITY_ORDER.length; i++) {
+          if (avail.indexOf(YT_QUALITY_ORDER[i]) >= 0) {
+            best = YT_QUALITY_ORDER[i];
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      /* noop */
+    }
+    if (!best) best = "highres";
+    try {
+      if (typeof player.setPlaybackQuality === "function") player.setPlaybackQuality(best);
+    } catch (e) {
+      /* noop */
+    }
+  }
+
+  function destroyYouTubePlayer() {
+    clearYtPrefsTimers();
+    if (ytPlayer) {
+      try {
+        if (typeof ytPlayer.destroy === "function") ytPlayer.destroy();
+      } catch (e) {
+        /* noop */
+      }
+      ytPlayer = null;
+    }
+  }
+
+  function setupYouTubePlayer(iframe) {
+    loadYouTubeApi(function (YT) {
+      if (!iframe || !document.body.contains(iframe)) return;
+      var reschedule = function () {
+        applyYouTubePrefs(ytPlayer);
+        clearYtPrefsTimers();
+        ytPrefsTimers.push(
+          window.setTimeout(function () {
+            applyYouTubePrefs(ytPlayer);
+          }, 500)
+        );
+        ytPrefsTimers.push(
+          window.setTimeout(function () {
+            applyYouTubePrefs(ytPlayer);
+          }, 1500)
+        );
+        ytPrefsTimers.push(
+          window.setTimeout(function () {
+            applyYouTubePrefs(ytPlayer);
+          }, 3200)
+        );
+      };
+      try {
+        ytPlayer = new YT.Player(iframe, {
+          host: "https://www.youtube-nocookie.com",
+          events: {
+            onReady: function () {
+              reschedule();
+            },
+            onStateChange: function (ev) {
+              var st = ev && typeof ev.data === "number" ? ev.data : -99;
+              // 버퍼링(3)·재생(1)·큐(5)·시작 전(-1)에도 자막 끄기·화질을 다시 적용
+              if (st === 1 || st === 3 || st === 5 || st === -1) applyYouTubePrefs(ytPlayer);
+            }
+          }
+        });
+      } catch (e) {
+        ytPlayer = null;
+      }
+    });
+  }
+
+  /* 유튜브 임베드 주소에 IFrame API 제어용 파라미터(enablejsapi·origin)를 붙입니다. */
+  function withYouTubeApiParams(url) {
+    var u = txt(url);
+    if (!u) return u;
+    if (!/[?&]enablejsapi=/.test(u)) u += (u.indexOf("?") >= 0 ? "&" : "?") + "enablejsapi=1";
+    var origin = "";
+    try {
+      if (window.location && /^https?:$/i.test(window.location.protocol)) origin = window.location.origin;
+    } catch (e) {
+      /* noop */
+    }
+    if (origin && !/[?&]origin=/.test(u)) u += "&origin=" + encodeURIComponent(origin);
+    return u;
+  }
+
+  // 검증용으로 열어 둡니다. (사이트 화면에는 영향 없음)
+  if (typeof window !== "undefined") {
+    window.PortfolioVideo = {
+      getPlayer: function () {
+        return ytPlayer;
+      },
+      applyPrefs: applyYouTubePrefs
+    };
+  }
+
   function bindVideoModal() {
     var box = $("#video-modal");
     if (!box) return;
@@ -1368,14 +1549,28 @@
     if (!v) return;
 
     state.videoBack = document.activeElement;
+
+    // 이전 팝업 플레이어가 남아 있으면 정리한 뒤 새로 만듭니다.
+    destroyYouTubePlayer();
+
+    var isYouTube = v.provider === "youtube";
+    var src = withAutoplay(v.embed);
+    if (isYouTube) src = withYouTubeApiParams(src); // enablejsapi=1 & origin=…
+
     frame.innerHTML =
-      '<iframe src="' + esc(withAutoplay(v.embed)) + '" title="' + esc(p.title) + ' 영상"' +
+      '<iframe id="video-iframe" src="' + esc(src) + '" title="' + esc(p.title) + ' 영상"' +
       ' allow="' + ALLOW_EMBED + '; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     void box.offsetWidth; // 닫힘 상태 스타일을 먼저 반영해야 열림 페이드·스케일 전환이 보입니다.
     box.classList.add("is-open");
     box.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-locked");
     if (state.pauseSlider) state.pauseSlider();
+
+    // 유튜브는 IFrame Player API 로 제어해 자막을 강제로 끄고 최고 화질을 요청합니다.
+    if (isYouTube) {
+      var iframe = frame.querySelector("#video-iframe");
+      if (iframe) setupYouTubePlayer(iframe);
+    }
 
     var close = $("#video-modal-close");
     if (close && close.focus) {
@@ -1391,6 +1586,7 @@
     var box = $("#video-modal");
     if (!box || !box.classList.contains("is-open")) return;
     var frame = $("#video-modal-frame");
+    destroyYouTubePlayer(); // player.destroy() 로 재생 정지·이벤트 정리
     if (frame) frame.innerHTML = ""; // iframe 을 없애면 유튜브 재생이 즉시 멈춥니다.
     box.classList.remove("is-open");
     box.setAttribute("aria-hidden", "true");
