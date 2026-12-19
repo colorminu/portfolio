@@ -226,7 +226,7 @@
     out.title = txt(p.title);
     // 공개 여부 — published === false 일 때만 비공개. 값이 없으면 공개(true)로 취급합니다.
     out.published = p.published === false ? false : true;
-    if (txt(p.client)) out.client = txt(p.client);
+    if (txt(p.client)) out.client = txt(p.client); // 예전 데이터 호환용 — 화면·폼에는 더 이상 쓰지 않습니다.
     if (txt(p.category)) out.category = txt(p.category);
     if (y) out.year = /^\d+$/.test(y) ? parseInt(y, 10) : y;
     if (txt(p.size).toLowerCase() === "wide") out.size = "wide";
@@ -887,7 +887,7 @@
     var wide = txt(p.size).toLowerCase() === "wide";
     var pub = p.published !== false;
     var stills = Array.isArray(p.stills) ? p.stills.length : 0;
-    var meta = [txt(p.client), txt(p.category), txt(p.year)].filter(function (s) { return s; }).join(" · ");
+    var meta = [txt(p.category), txt(p.year)].filter(function (s) { return s; }).join(" · ");
     var tail = [stills ? "스틸 " + stills + "장" : "스틸 없음", txt(p.video) ? "영상 있음" : ""]
       .filter(function (s) { return s; })
       .join(" · ");
@@ -900,7 +900,7 @@
       '<span class="adm-badge' + (wide ? " adm-badge--wide" : "") + '">' + (wide ? "와이드 2칸" : "보통") + "</span>" +
       '<span class="adm-badge ' + (pub ? "adm-badge--public" : "adm-badge--private") + '">' + (pub ? "공개" : "비공개") + "</span>" +
       "</div>" +
-      '<div class="adm-row-meta">' + esc(meta || "클라이언트·카테고리 없음") + (tail ? " — " + esc(tail) : "") + "</div>" +
+      '<div class="adm-row-meta">' + esc(meta || "카테고리 없음") + (tail ? " — " + esc(tail) : "") + "</div>" +
       "</div>" +
       '<div class="adm-row-actions">' +
       '<button type="button" class="adm-icon-btn" data-act="up" data-i="' + i + '" aria-label="위로"' +
@@ -1257,7 +1257,6 @@
         "기본 정보",
         '<div class="adm-form-grid">' +
         fieldHTML({ label: "제목", name: "title", value: d.title, placeholder: "예: IONIQ 6 N — Performance", required: true, wide: true }) +
-        fieldHTML({ label: "클라이언트", name: "client", value: d.client, placeholder: "브랜드 · 아티스트 · 제작사" }) +
         fieldHTML({ label: "연도", name: "year", value: d.year, placeholder: "2026", type: "text", inputmode: "numeric" }) +
         '<div class="adm-field"><label class="adm-label" for="adm-category">카테고리</label>' +
         '<select class="adm-select" id="adm-category" name="category">' + catOptions + "</select>" +
@@ -1266,7 +1265,7 @@
         '<p class="adm-hint">Work 필터에 이 이름으로 표시됩니다.</p></div>' +
         fieldHTML({ label: "Director (감독)", name: "director", value: d.director, placeholder: "선택 — 없으면 비워두세요" }) +
         fieldHTML({ label: "DP (촬영감독)", name: "dp", value: d.dp, placeholder: "선택 — 없으면 비워두세요" }) +
-        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: Seong Minwoo", hint: "상세 하단 크레딧에는 표시되지 않습니다 (데이터 보관용)" }) +
+        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: Seong Minwoo", hint: "상세 하단 크레딧 1줄(Director · DP 뒤)에 표시됩니다. 비우면 생략됩니다" }) +
         fieldHTML({ label: "Shot by (촬영)", name: "shotBy", value: d.shotBy, placeholder: "예: ARRI Alexa 35 · Sony VENICE 2" }) +
         fieldHTML({ label: "Keyword", name: "keyword", value: d.keyword, placeholder: "#청량한 #필름톤 #뷰티", hint: "상세 하단 크레딧 마지막 줄에 해시태그 그대로 표시됩니다" }) +
         '<div class="adm-field"><label class="adm-label" for="adm-id">주소용 이름 (id)</label>' +
@@ -1451,7 +1450,6 @@
 
     var d = S.editing.draft;
     d.title = txt(get("title"));
-    d.client = txt(get("client"));
     d.year = txt(get("year"));
     d.director = txt(get("director"));
     d.dp = txt(get("dp"));

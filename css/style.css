@@ -220,7 +220,9 @@ img.is-broken {
 
 .brand {
   display: flex;
-  align-items: center;
+  /* 글자 크기가 다른 Colorist(12px)와 Seong Minwoo(14px)가 같은 기준선에 놓이도록 baseline 정렬.
+     (가운데 정렬이면 큰 글씨인 Seong Minwoo 의 기준선이 더 아래로 내려가 줄이 어긋나 보입니다.) */
+  align-items: baseline;
   gap: 10px;
   min-width: 0;
 }
@@ -228,6 +230,8 @@ img.is-broken {
 /* 이름 옆 픽셀 심볼 — 1번 로고(Cloud Dancer Editorial)의 세가지 색 계단 블록 */
 .brand-mark {
   display: block;
+  /* 텍스트 기준선 정렬에서 빠져 텍스트 줄의 세로 가운데에 놓입니다. */
+  align-self: center;
   height: 15px;
   width: auto;
   flex: none;
@@ -251,6 +255,14 @@ img.is-broken {
   letter-spacing: 0.01em;
   color: var(--dim);
   white-space: nowrap;
+}
+
+/* 기준선을 맞춘 뒤 세 요소가 한 줄에 착 달라붙도록 줄 높이를 정리합니다. */
+.brand-mark,
+.brand-role,
+.brand-name {
+  line-height: 1;
+  vertical-align: baseline;
 }
 
 .site-nav {
@@ -1108,13 +1120,9 @@ img.is-broken {
   line-height: 1.15;
   letter-spacing: -0.01em;
   font-weight: 400;
-}
-
-.project-client {
-  margin-top: 16px;
-  font-size: 14px;
-  letter-spacing: 0.01em;
-  color: var(--muted);
+  /* 로고의 시그니처 가운데 색(슬레이트 블루) — 검은 배경 위에서 로고와 톤을 이어 줍니다.
+     원복하려면 이 한 줄만 지우면 됩니다. */
+  color: #7894a0;
 }
 
 .project-media {
@@ -2013,7 +2021,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-24");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-25");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2022,7 +2030,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-24");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-25");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
