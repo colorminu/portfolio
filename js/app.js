@@ -920,8 +920,8 @@
     }
 
     /* ---- 하단: 크레딧 (레퍼런스 submarine9 스타일의 작고 단정한 3줄 나열) ----
-       1줄 Director / DP / Colorist · 2줄 Shot by / 연도 · 3줄 Keyword
-       연도는 라벨 없이 「 / 2026」처럼 값만 붙입니다. (client 값은 화면에 표시하지 않습니다.)
+       1줄 Director / DP / Colorist · 2줄 Shot by / © 연도 · 3줄 Keyword
+       연도는 라벨 없이 「 / © 2026」처럼 저작권 기호를 붙여 값만 붙입니다. (client 값은 화면에 표시하지 않습니다.)
        값이 빈 항목은 빼고 「 / 」로 잇습니다. 한 줄이 통째로 비면 그 줄 자체를 그리지 않습니다. */
     function creditItem(label, value) {
       if (!has(value)) return "";
@@ -939,7 +939,7 @@
     }
     var shotBy = has(p.shotBy) ? p.shotBy : has(p.camera) ? p.camera : "";
     var yearItem = has(p.year)
-      ? '<span class="credit-item"><span class="credit-value">' + esc(p.year) + "</span></span>"
+      ? '<span class="credit-item"><span class="credit-year">© ' + esc(p.year) + "</span></span>"
       : "";
     var creditHTML = [
       [creditItem("Director", p.director), creditItem("DP", p.dp), creditItem("Colorist", p.colorist)],
@@ -1027,7 +1027,7 @@
 
   /* ---------------- 10-1. 스틸 가로 슬라이드 ---------------- */
 
-  var SLIDER_AUTO_MS = 4500; // 스틸 한 장당 머무는 시간(4.5초)
+  var SLIDER_AUTO_MS = 4000; // 스틸 한 장당 머무는 시간(4초)
 
   function bindCarousel(root) {
     state.stepSlider = null;
@@ -1092,7 +1092,7 @@
       scrollToIndex(nextI, true, wrap);
     }
 
-    /* ---- 4.5초 자동 넘김 ---- */
+    /* ---- 4초 자동 넘김 ---- */
     function stopAuto() {
       if (autoTimer) {
         window.clearInterval(autoTimer);

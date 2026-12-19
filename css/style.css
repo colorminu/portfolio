@@ -1382,6 +1382,12 @@ img.is-broken {
   color: var(--credit-slash);
 }
 
+/* 2줄의 「© 2026」은 본문보다 살짝 작게 */
+.project-credits .credit-year {
+  font-size: 0.85em;
+  color: var(--credit-value);
+}
+
 .project-block {
   margin-bottom: clamp(34px, 4.6vw, 60px);
 }
@@ -2121,7 +2127,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-28");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-29");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2130,8 +2136,91 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-28");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-29");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
 /* === /Subtle 35mm Film Grain Background === */
+
+/* === INTRO — 첫 진입 프리즘 색분리 · 미로 터널 (js/intro.js) ===
+   · 기본은 display:none. index.html <head> 인라인 스크립트가 html.intro-on 을
+     붙인 경우에만 화면을 덮습니다. (#admin · #work/상세 · #about 등 직접 링크 제외)
+   · z-index 500: 헤더(60)·프로젝트 상세·라이트박스·관리자 위를 잠시 덮습니다.
+   · 재생이 끝나거나 클릭으로 스킵되면 JS 가 이 노드를 통째로 remove 합니다.
+   · 없애고 싶을 때: 이 주석 블록부터 아래 규칙 끝까지 지우면(그리고 index.html 의
+     인라인 스크립트·intro 노드·intro.js 태그를 지우면) 인트로가 사라집니다.
+   --------------------------------------------------------- */
+.intro {
+  display: none;
+}
+
+html.intro-on .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: block;
+  background: #000000;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: opacity 0.36s ease;
+}
+
+html.intro-on body,
+body.intro-lock {
+  overflow: hidden;
+}
+
+.intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.intro-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 50%, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0.42) 72%, rgba(0, 0, 0, 0.88) 100%);
+}
+
+.intro-skip {
+  position: absolute;
+  right: clamp(18px, 3.2vw, 44px);
+  bottom: clamp(16px, 3vw, 38px);
+  font-family: var(--font);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(238, 237, 232, 0.42);
+  pointer-events: none;
+  animation: introSkipIn 0.9s ease 0.6s both;
+}
+
+@keyframes introSkipIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html.intro-on .intro.is-skipping {
+  opacity: 0 !important;
+  transition: opacity 0.22s ease !important;
+}
+
+html.intro-on .intro.is-fading {
+  opacity: 0 !important;
+  transition: opacity 0.38s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-skip {
+    animation: none;
+  }
+}
+/* === /INTRO === */
