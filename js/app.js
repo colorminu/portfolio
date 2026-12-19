@@ -1291,6 +1291,8 @@
 
   /* ---------------- 11. 라이트박스 ---------------- */
 
+  var lbSwipeAt = 0; // 방금 스와이프로 넘겼는지(뒤따르는 click 으로 닫히지 않게)
+
   function bindLightbox() {
     var lb = $("#lightbox");
     if (!lb) return;
@@ -1304,8 +1306,57 @@
     var next = $("#lb-next");
     if (next) next.addEventListener("click", function () { stepLightbox(1); });
 
+    // 모바일 터치 스와이프: 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전
+    var tx = 0;
+    var ty = 0;
+    var tracking = false;
+    lb.addEventListener(
+      "touchstart",
+      function (e) {
+        if (!e.touches || e.touches.length !== 1) {
+          tracking = false;
+          return;
+        }
+        tracking = true;
+        tx = e.touches[0].clientX;
+        ty = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    lb.addEventListener(
+      "touchend",
+      function (e) {
+        if (!tracking) return;
+        tracking = false;
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        var dx = t.clientX - tx;
+        var dy = t.clientY - ty;
+        if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        lbSwipeAt = Date.now();
+        stepLightbox(dx < 0 ? 1 : -1);
+      },
+      { passive: true }
+    );
+
+    // 이미지 바깥(어두운 배경)을 누르면 닫힙니다. 이미지 자체를 누를 때는 닫지 않습니다.
     lb.addEventListener("click", function (e) {
-      if (e.target === lb) closeLightbox();
+      if (Date.now() - lbSwipeAt < 500) return;
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest("button")) return;
+      var img = $("#lb-img");
+      if (img) {
+        var r = img.getBoundingClientRect();
+        if (
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom
+        )
+          return;
+      }
+      if (t === lb || t.closest(".lb-stage") || t.closest(".lb-figure")) closeLightbox();
     });
   }
 
@@ -1318,10 +1369,11 @@
 
     if (state.pauseSlider) state.pauseSlider();
 
+    paintLightbox();
+    void lb.offsetWidth; // 닫힘 상태 스타일을 먼저 반영해야 열림 페이드·스케일 전환이 보입니다.
     lb.classList.add("is-open");
     lb.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-locked");
-    paintLightbox();
 
     var close = $("#lb-close");
     if (close && close.focus) {

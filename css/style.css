@@ -1149,8 +1149,9 @@ img.is-broken {
   letter-spacing: -0.01em;
   font-weight: 400;
   /* 로고의 시그니처 가운데 색(슬레이트 블루) — 검은 배경 위에서 로고와 톤을 이어 줍니다.
+     검은 배경에 묻히지 않도록 같은 색감에서 명도만 한 단계 올린 값(#9db8c4)을 씁니다.
      원복하려면 이 한 줄만 지우면 됩니다. */
-  color: #7894a0;
+  color: #9db8c4;
 }
 
 .project-media {
@@ -1664,56 +1665,104 @@ img.is-broken {
 }
 
 /* ---------------- 라이트박스 ---------------- */
+/* 유튜브 팝업(.video-modal)과 같은 반투명 다크(50%) + 백드롭 블러, 열림·닫힘 페이드/스케일 전환 */
 
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: none;
-  background: rgba(0, 0, 0, 0.97);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.36s var(--ease), visibility 0s linear 0.36s;
 }
 
 .lightbox.is-open {
-  display: block;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.4s var(--ease), visibility 0s linear 0s;
+}
+
+/* 무대: 상단 닫기(×) 자리 + 이미지(화면 가로 꽉) + 캡션 + 하단 컨트롤 바 */
+.lb-stage {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  padding: 56px 0 calc(4px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(14px) scale(0.965);
+  opacity: 0;
+  transition: transform 0.5s var(--ease), opacity 0.36s var(--ease);
+}
+
+.lightbox.is-open .lb-stage {
+  transform: none;
+  opacity: 1;
 }
 
 .lb-figure {
-  position: absolute;
-  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/* 좌우 패딩/max-width 제한 없이 화면 가로를 그대로 채우고,
+   세로가 남으면 남는 만큼만 원본 비율 그대로 블랙 여백으로 두고 축소합니다. */
 .lb-figure img {
-  max-width: calc(100vw - clamp(48px, 12vw, 200px));
-  max-height: calc(100vh - clamp(110px, 16vh, 190px));
   width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
 }
 
 .lb-caption {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(16px, 3vh, 30px);
-  transform: translateX(-50%);
+  margin: 10px 0 0;
+  padding: 0 20px;
+  max-width: min(70vw, 760px);
   font-size: 13px;
+  line-height: 1.5;
   letter-spacing: 0.01em;
   color: var(--muted);
   text-align: center;
-  max-width: 70vw;
+}
+
+.lb-caption:empty {
+  display: none;
+}
+
+/* 하단 컨트롤 바: 얇은 SVG 화살표 + 현재 번호 */
+.lb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 24px);
+  min-height: 56px;
+  padding: 4px 16px 0;
 }
 
 .lb-count {
-  position: absolute;
-  top: 22px;
-  left: 0;
-  right: 0;
+  min-width: 60px;
+  margin: 0;
   text-align: center;
   font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--dim);
+  line-height: 1;
+  letter-spacing: 0.09em;
+  color: rgba(236, 235, 232, 0.62);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   pointer-events: none;
 }
 
@@ -1721,45 +1770,68 @@ img.is-broken {
   position: absolute;
   top: 12px;
   right: clamp(10px, 2vw, 26px);
-  z-index: 2;
+  z-index: 3;
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
+  border-radius: 999px;
   font-size: 15px;
-  color: var(--muted);
-  transition: color 0.25s var(--ease);
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .lb-close:hover {
-  color: var(--text);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .lb-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  width: 52px;
-  height: 64px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  font-size: 26px;
-  line-height: 1;
-  color: var(--muted);
-  transition: color 0.25s var(--ease);
+  border-radius: 999px;
+  color: rgba(236, 235, 232, 0.58);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: color 0.25s var(--ease), background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease), transform 0.18s var(--ease);
+  -webkit-tap-highlight-color: transparent;
 }
 
-.lb-nav:hover {
-  color: var(--text);
+.lb-nav svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
-.lb-prev {
-  left: clamp(4px, 1.2vw, 20px);
+@media (hover: hover) {
+  .lb-nav:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
 }
 
-.lb-next {
-  right: clamp(4px, 1.2vw, 20px);
+.lb-nav:active {
+  transform: scale(0.92);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.lb-close:focus-visible,
+.lb-nav:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 2px;
 }
 
 /* ---------------- noscript ---------------- */
@@ -2049,7 +2121,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-27");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-28");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2058,7 +2130,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-27");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-28");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
