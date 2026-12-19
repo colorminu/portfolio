@@ -94,7 +94,9 @@
       }
       if (!/^[A-Za-z0-9_-]{11}$/.test(yid)) return null;
 
-      var yq = "rel=0&modestbranding=1&playsinline=1";
+      // 자막 자동 켜짐 방지(cc_load_policy=0), 특수효과·카드 숨김(iv_load_policy=3),
+      // 관련 영상 숨김(rel=0), 고화질 우선(vq=hd1080)
+      var yq = "rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&iv_load_policy=3&vq=hd1080";
       if (start > 0) yq += "&start=" + start;
 
       return {
@@ -1163,11 +1165,31 @@
     if (!root) return;
 
     closeVideoModal();
-    if (!root.classList.contains("is-open")) state.focusBack = document.activeElement;
+    if (state.projectCloseTimer) {
+      clearTimeout(state.projectCloseTimer);
+      state.projectCloseTimer = null;
+    }
+    if (state.projectSwitchTimer) {
+      clearTimeout(state.projectSwitchTimer);
+      state.projectSwitchTimer = null;
+    }
+    var wasOpen = root.classList.contains("is-open");
+    if (!wasOpen) state.focusBack = document.activeElement;
     if (state.stopSlider) state.stopSlider();
     state.index = index;
+    root.classList.remove("is-switching");
     root.innerHTML = projectHTML(PROJECTS[index], index);
-    root.classList.add("is-open");
+    if (!wasOpen) {
+      void root.offsetWidth; // 닫힘 상태 스타일을 먼저 반영해야 열림 페이드가 보입니다.
+      root.classList.add("is-open");
+    } else {
+      // 상세 안에서 이전/다음 작업물로 넘어갈 때 새 내용이 살짝 떠오르며 들어옵니다.
+      root.classList.add("is-switching");
+      state.projectSwitchTimer = setTimeout(function () {
+        state.projectSwitchTimer = null;
+        root.classList.remove("is-switching");
+      }, 560);
+    }
     root.setAttribute("aria-hidden", "false");
     root.scrollTop = 0;
     document.body.classList.add("is-locked");
@@ -1197,13 +1219,23 @@
     state.pauseSlider = null;
     state.resumeSlider = null;
 
-    root.classList.remove("is-open");
+    if (state.projectSwitchTimer) {
+      clearTimeout(state.projectSwitchTimer);
+      state.projectSwitchTimer = null;
+    }
+    root.classList.remove("is-open", "is-switching");
     root.setAttribute("aria-hidden", "true");
-    root.innerHTML = ""; // 영상 재생을 멈춥니다.
     document.body.classList.remove("is-locked");
     document.title = pageTitle(state.page);
     state.index = -1;
     state.stepSlider = null;
+
+    // 닫힘 페이드가 끝난 뒤 내용을 비워 영상·메모리를 정리합니다. (그 사이 다시 열면 취소)
+    if (state.projectCloseTimer) clearTimeout(state.projectCloseTimer);
+    state.projectCloseTimer = setTimeout(function () {
+      state.projectCloseTimer = null;
+      if (!root.classList.contains("is-open")) root.innerHTML = "";
+    }, 420);
 
     var back = state.focusBack;
     if (back && back.focus) {
@@ -1339,6 +1371,7 @@
     frame.innerHTML =
       '<iframe src="' + esc(withAutoplay(v.embed)) + '" title="' + esc(p.title) + ' 영상"' +
       ' allow="' + ALLOW_EMBED + '; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    void box.offsetWidth; // 닫힘 상태 스타일을 먼저 반영해야 열림 페이드·스케일 전환이 보입니다.
     box.classList.add("is-open");
     box.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-locked");

@@ -327,6 +327,22 @@ img.is-broken {
   display: block;
 }
 
+/* 페이지 전환 — Work · About · Contact 로 바뀔 때 부드럽게 페이드 인 */
+.page:not([hidden]) {
+  animation: pageIn 0.55s var(--ease) both;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .page-inner {
   max-width: var(--maxw);
   margin: 0 auto;
@@ -968,15 +984,53 @@ img.is-broken {
   position: fixed;
   inset: 0;
   z-index: 80;
-  display: none;
+  display: block;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.34s var(--ease), visibility 0s linear 0.34s;
 }
 
 .project-modal.is-open {
-  display: block;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.36s var(--ease), visibility 0s linear 0s;
+}
+
+/* 상세 내용은 살짝 떠오르며 페이드 인 — 닫을 때는 반대로 부드럽게 사라집니다 */
+.project-modal .project,
+.project-modal .project-bar {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.4s var(--ease), transform 0.55s var(--ease);
+}
+
+.project-modal.is-open .project,
+.project-modal.is-open .project-bar {
+  opacity: 1;
+  transform: none;
+}
+
+/* 상세 안에서 이전/다음 작업물로 넘어갈 때 */
+.project-modal.is-switching .project,
+.project-modal.is-switching .project-bar {
+  animation: detailIn 0.45s var(--ease) both;
+}
+
+@keyframes detailIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .project-bar {
@@ -1125,60 +1179,74 @@ img.is-broken {
   opacity: 1;
 }
 
+/* 재생 아이콘 — 크레용팩토리처럼 원·배경 없이 흰색 삼각형 하나만 (은은한 그림자)·hover 시 살짝 밝아지고 커짐 */
 .video-play {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(58px, 5.6vw, 80px);
-  height: clamp(58px, 5.6vw, 80px);
+  width: clamp(44px, 4.6vw, 68px);
+  height: clamp(44px, 4.6vw, 68px);
   transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background: rgba(0, 0, 0, 0.4);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
-  transition: background 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.3s var(--ease);
+  color: #ffffff;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
 }
 
 .video-play::after {
   content: "";
   width: 0;
   height: 0;
-  margin-left: 4px;
-  border-left: 15px solid rgba(255, 255, 255, 0.95);
-  border-top: 9px solid transparent;
-  border-bottom: 9px solid transparent;
+  margin-left: 9%;
+  border-left: clamp(24px, 2.5vw, 36px) solid currentColor;
+  border-top: clamp(14px, 1.45vw, 21px) solid transparent;
+  border-bottom: clamp(14px, 1.45vw, 21px) solid transparent;
 }
 
 .video-poster:hover .video-play,
 .video-poster:focus-visible .video-play {
-  background: rgba(0, 0, 0, 0.58);
-  border-color: #ffffff;
-  transform: translate(-50%, -50%) scale(1.05);
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.08);
 }
 
-/* 팝업 영상 플레이어 (포스터 클릭 → 주변 어둡게 + 재생) */
+/* 팝업 영상 플레이어 (포스터 클릭 → 반투명 어둡게 + 블러 + 재생) */
 .video-modal {
   position: fixed;
   inset: 0;
   z-index: 110;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(14px, 4vw, 56px);
-  background: rgba(0, 0, 0, 0.86);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.36s var(--ease), visibility 0s linear 0.36s;
 }
 
 .video-modal.is-open {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.4s var(--ease), visibility 0s linear 0s;
 }
 
 .video-modal-box {
-  width: min(1280px, 100%);
+  width: min(1180px, 92vw);
+  transform: translateY(14px) scale(0.965);
+  opacity: 0;
+  transition: transform 0.5s var(--ease), opacity 0.36s var(--ease);
+}
+
+.video-modal.is-open .video-modal-box {
+  transform: none;
+  opacity: 1;
 }
 
 .video-modal-frame {
