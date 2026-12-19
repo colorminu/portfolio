@@ -220,12 +220,25 @@ img.is-broken {
 
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
+/* 이름 옆 픽셀 심볼 — 1번 로고(Cloud Dancer Editorial)의 세가지 색 계단 블록 */
+.brand-mark {
+  display: block;
+  height: 22px;
+  width: auto;
+  flex: none;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .brand-name {
+  margin-left: 2px;
   font-family: var(--font);
   font-size: 14px;
   font-weight: 700;
@@ -343,6 +356,8 @@ img.is-broken {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 10px 26px;
 }
 
@@ -638,8 +653,9 @@ img.is-broken {
 .view-switch {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-left: 24px;
+  gap: 6px;
+  margin-left: auto;
+  padding-left: 20px;
   border-left: 1px solid var(--line-soft);
 }
 
@@ -649,7 +665,7 @@ img.is-broken {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 1px;
+  padding: 5px 0;
   line-height: 0;
   color: rgba(255, 255, 255, 0.38);
   transition: color 0.25s var(--ease);
@@ -1634,8 +1650,8 @@ img.is-broken {
   }
 
   .view-switch {
-    gap: 12px;
-    padding-left: 16px;
+    gap: 5px;
+    padding-left: 14px;
   }
 
   .work-controls {

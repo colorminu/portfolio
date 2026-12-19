@@ -364,11 +364,13 @@
 
     (projects || []).forEach(function (p) {
       var id = txt(p.id) || "etc";
-      add(p.cover, "images/" + id + "/cover-" + stamp + "." + extForFile(files && files[p.cover]), "projects");
+      // 스틸을 먼저 등록합니다. 대표 이미지(cover)가 갤러리 스틸을 그대로 가리키면
+      // 같은 파일을 한 번만 올리고 스틸 경로를 cover 와 그 스틸이 함께 씁니다.
       (Array.isArray(p.stills) ? p.stills : []).forEach(function (s, i) {
         var src = typeof s === "string" ? s : txt(s && s.src);
         add(src, "images/" + id + "/still-" + (i + 1) + "-" + stamp + "." + extForFile(files && files[src]), "projects");
       });
+      add(p.cover, "images/" + id + "/cover-" + stamp + "." + extForFile(files && files[p.cover]), "projects");
       add(
         p.beforeImage,
         "images/" + id + "/before-" + stamp + "." + extForFile(files && files[p.beforeImage]),
@@ -1084,13 +1086,43 @@
     );
   }
 
-  function stillsListHTML(stills) {
+  /* 이 스틸 경로를 쓰고 있는 스틸이 남아 있는지 (업로드 목록 정리용) */
+  function stillsUseSrc(stills, src) {
+    if (!src) return false;
+    return (Array.isArray(stills) ? stills : []).some(function (s) {
+      return stillSrc(s) === src;
+    });
+  }
+
+  /* 대표 이미지가 어디서 왔는지: 갤러리 스틸 / 자동(첫 스틸) / 별도 이미지 / 없음 */
+  function coverInfo(d) {
+    var stills = Array.isArray(d && d.stills) ? d.stills : [];
+    var cover = txt(d && d.cover);
+    if (cover) {
+      for (var i = 0; i < stills.length; i++) {
+        if (stillSrc(stills[i]) === cover) return { kind: "still", index: i, src: cover };
+      }
+      return { kind: "custom", index: -1, src: cover };
+    }
+    if (stills.length) return { kind: "auto", index: 0, src: stillSrc(stills[0]) };
+    return { kind: "none", index: -1, src: "" };
+  }
+
+  function stillsListHTML(stills, cover) {
     if (!stills.length) return "";
+    var c = txt(cover);
+    var info = coverInfo({ stills: stills, cover: c });
+    var hasStillCover = info.kind === "still" || info.kind === "auto";
     return stills
       .map(function (s, i) {
+        var src = stillSrc(s);
+        var isCover = hasStillCover && src === info.src;
         return (
-          '<li class="adm-still" data-still-index="' + i + '">' +
-          '<div class="adm-still-thumb"><img src="' + esc(stillSrc(s)) + '" alt=""></div>' +
+          '<li class="adm-still' + (isCover ? " is-cover" : "") + '" data-still-index="' + i + '">' +
+          '<label class="adm-still-cover">' +
+          '<input type="radio" name="coverStill" value="' + i + '" data-cover-radio="' + i + '"' +
+          (isCover ? " checked" : "") + '> <span>썸네일</span></label>' +
+          '<div class="adm-still-thumb"><img src="' + esc(src) + '" alt=""></div>' +
           '<input class="adm-input adm-input--sm" data-still-caption="' + i + '" placeholder="설명 (선택)" value="' +
           esc(stillCaption(s)) + '">' +
           '<div class="adm-still-actions">' +
@@ -1106,14 +1138,55 @@
       .join("");
   }
 
-  function stillsBlockHTML(stills) {
+  function stillsBlockHTML(d) {
+    var stills = Array.isArray(d && d.stills) ? d.stills : [];
     return (
-      '<ul class="adm-stills" id="adm-stills">' + stillsListHTML(stills) + "</ul>" +
+      '<ul class="adm-stills" id="adm-stills">' + stillsListHTML(stills, d && d.cover) + "</ul>" +
       '<div class="adm-btn-row">' +
       '<label class="adm-btn adm-btn-file">스틸 추가' +
       '<input type="file" accept="image/*" multiple data-file="stills" hidden></label>' +
       "</div>" +
-      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 위에서부터 상세 화면 순서입니다.</p>'
+      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 상세 화면은 위에서부터 순서대로이고, 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 번째 스틸)</p>'
+    );
+  }
+
+  /* 대표 이미지 블록 — 갤러리에서 고른 썸네일 미리보기 + (선택) 별도 이미지 업로드 */
+  function coverBlockHTML(d) {
+    var info = coverInfo(d);
+    var status = "";
+    if (info.kind === "still")
+      status = "스틸 갤러리 " + (info.index + 1) + "번째 스틸을 대표 썸네일로 쓰고 있습니다.";
+    else if (info.kind === "auto")
+      status = "아직 고르지 않아 첫 번째 스틸이 대표 썸네일로 쓰입니다. 스틸 카드의 「썸네일」 라디오로 바꿀 수 있습니다.";
+    else if (info.kind === "custom")
+      status = "갤러리 스틸과 별개인 대표 이미지를 쓰고 있습니다. · " + fileNote(info.src);
+    else
+      status = "아직 대표 이미지가 없습니다. 스틸 갤러리에 이미지를 올리면 첫 번째 스틸이 자동으로 대표가 되고, 카드의 「썸네일」 라디오로 고를 수 있습니다.";
+
+    var open = info.kind === "custom" ? " open" : "";
+    return (
+      '<div class="adm-cover" id="adm-cover-block">' +
+      '<div class="adm-image">' +
+      (info.src
+        ? '<div class="adm-image-prev"><img src="' + esc(info.src) + '" alt=""></div>'
+        : '<div class="adm-image-prev adm-image-prev--empty">이미지 없음</div>') +
+      '<div class="adm-image-side">' +
+      '<p class="adm-cover-status">' + esc(status) + "</p>" +
+      '<p class="adm-hint">그리드 카드의 썸네일로 쓰입니다. 비율이 다르면 가운데 기준으로 잘립니다.</p>' +
+      '<details class="adm-cover-more"' + open + ">" +
+      "<summary>다른 이미지로 따로 올리기 (선택)</summary>" +
+      '<div class="adm-cover-upload">' +
+      '<label class="adm-btn adm-btn-file">' + (info.kind === "custom" ? "다른 파일로 바꾸기" : "대표 이미지 파일 선택") +
+      '<input type="file" accept="image/*" data-file="cover" hidden></label>' +
+      (info.kind === "custom"
+        ? '<button type="button" class="adm-btn adm-btn-ghost" data-act="clear-image" data-kind="cover">지우기</button>'
+        : "") +
+      "</div>" +
+      '<p class="adm-hint">갤러리 스틸과 다른 사진을 대표로 쓰고 싶을 때만 올리세요. 16:9 · 1920×1080 권장 · 1MB 이하.</p>' +
+      "</details>" +
+      "</div>" +
+      "</div>" +
+      "</div>"
     );
   }
 
@@ -1219,10 +1292,8 @@
         "</div>",
         "주소를 붙여넣으면 자동 인식"
       ) +
-      sectionHTML("대표 이미지 (그리드 썸네일)", imageBlockHTML("cover", d.cover, {
-        hint: "16:9 · 1920×1080 권장 · 1MB 이하. 비율이 다르면 가운데 기준으로 잘립니다."
-      })) +
-      sectionHTML("스틸 갤러리", stillsBlockHTML(d.stills), "상세 화면에 순서대로") +
+      sectionHTML("대표 이미지 (그리드 썸네일)", coverBlockHTML(d), "스틸 카드의 「썸네일」로 선택") +
+      sectionHTML("스틸 갤러리", stillsBlockHTML(d), "상세 화면에 순서대로") +
       sectionHTML(
         "Before / After (선택)",
         '<div class="adm-form-grid">' +
@@ -1292,9 +1363,11 @@
 
   function refreshStills() {
     var list = el("adm-stills");
-    if (!list) return;
-    list.innerHTML = stillsListHTML(S.editing.draft.stills);
+    if (!list || !S.editing) return;
+    var d = S.editing.draft;
+    list.innerHTML = stillsListHTML(d.stills, d.cover);
     refreshVideoPosterOptions();
+    refreshCover();
   }
 
   function refreshVideoPosterOptions() {
@@ -1303,16 +1376,64 @@
     sel.innerHTML = videoPosterOptionsHTML(S.editing.draft);
   }
 
+  /* 스틸 카드의 「썸네일」 라디오·강조 표시를 현재 cover 에 맞춥니다. */
+  function updateStillCoverMarks() {
+    var list = el("adm-stills");
+    if (!list || !S.editing) return;
+    var d = S.editing.draft;
+    var info = coverInfo(d);
+    var hasStillCover = info.kind === "still" || info.kind === "auto";
+    qsa(".adm-still", list).forEach(function (li) {
+      var idx = parseInt(li.getAttribute("data-still-index"), 10);
+      var s = d.stills[idx];
+      var on = !!s && hasStillCover && stillSrc(s) === info.src;
+      li.classList.toggle("is-cover", on);
+      var r = li.querySelector('input[name="coverStill"]');
+      if (r) r.checked = on;
+    });
+  }
+
+  function refreshCover() {
+    if (!S.editing) return;
+    var box = el("adm-cover-block");
+    if (box) box.outerHTML = coverBlockHTML(S.editing.draft);
+    updateStillCoverMarks();
+  }
+
+  /* 스틸 카드의 「썸네일」 라디오를 고르면 그 스틸이 곧 대표 이미지(cover)가 됩니다. */
+  function setCoverFromStill(i) {
+    if (!S.editing) return;
+    syncStillsFromDom();
+    var d = S.editing.draft;
+    var s = d.stills[i];
+    var src = stillSrc(s);
+    if (!src) return;
+    var old = txt(d.cover);
+    if (old === src) {
+      refreshCover();
+      return;
+    }
+    // 스틸로 바꾸면, 전에 따로 올렸던 대표 이미지 파일은 업로드 목록에서 뺍니다.
+    if (old && S.files[old] && !stillsUseSrc(d.stills, old)) delete S.files[old];
+    d.cover = src;
+    refreshCover();
+  }
+
   function setImage(kind, src) {
     if (!S.editing) return;
     var d = S.editing.draft;
-    if (kind === "cover") d.cover = src;
-    else if (kind === "before") d.beforeImage = src;
+    if (kind === "cover") {
+      // 스틸에서 대표를 고르다가 별도 이미지로 바꾸는 경우: 라디오 선택을 풀어야 하므로 목록도 갱신
+      syncStillsFromDom();
+      d.cover = src;
+      refreshCover();
+      return;
+    }
+    if (kind === "before") d.beforeImage = src;
     else if (kind === "after") d.afterImage = src;
     var box = document.querySelector('[data-image="' + kind + '"]');
     if (box) {
-      var opts = kind === "cover" ? { hint: "16:9 · 1920×1080 권장 · 1MB 이하. 비율이 다르면 가운데 기준으로 잘립니다." } : {};
-      box.outerHTML = imageBlockHTML(kind, src, opts);
+      box.outerHTML = imageBlockHTML(kind, src, {});
     }
   }
 
@@ -1364,12 +1485,15 @@
     var idEl = f.querySelector('[name="id"]');
     d.id = txt(idEl && idEl.value).toLowerCase();
 
+    // 대표 이미지를 따로 고르지 않았으면 첫 번째 스틸이 대표 이미지로 들어갑니다.
+    if (!txt(d.cover) && d.stills.length) d.cover = stillSrc(d.stills[0]);
+
     var errors = [];
     if (!d.title) errors.push("제목을 입력해 주세요.");
     if (!d.id) errors.push("주소용 이름(id)을 입력해 주세요. 영문 소문자·숫자·하이픈만 쓸 수 있습니다.");
     else if (!validId(d.id)) errors.push("주소용 이름은 영문 소문자·숫자·하이픈만 쓸 수 있습니다. (예: ioniq-6n)");
     else if (idTaken(d.id, S.editing.index)) errors.push("‘" + d.id + "’ 은(는) 다른 프로젝트가 이미 쓰고 있습니다. 다른 이름을 써 주세요.");
-    if (!txt(d.cover)) errors.push("대표 이미지를 넣어 주세요. 그리드 카드에 쓰입니다.");
+    if (!txt(d.cover)) errors.push("대표 이미지를 지정해 주세요. 스틸 갤러리에 이미지를 올린 뒤 카드의 「썸네일」을 골라 주세요.");
     if (!txt(d.category)) errors.push("카테고리를 골라 주세요.");
     if (d.year && !/^\d{4}$/.test(d.year)) errors.push("연도는 숫자 4자리로 적어 주세요. (예: 2026)");
     if (!!txt(d.beforeImage) !== !!txt(d.afterImage))
@@ -2045,7 +2169,8 @@
     S.files[blob] = f;
     var key = kind === "cover" ? "cover" : kind === "before" ? "beforeImage" : "afterImage";
     var old = S.editing.draft[key];
-    if (old && S.files[old]) delete S.files[old];
+    // 대표 이미지가 갤러리 스틸을 가리키고 있었다면 그 스틸의 파일은 지우지 않습니다.
+    if (old && S.files[old] && !(kind === "cover" && stillsUseSrc(S.editing.draft.stills, old))) delete S.files[old];
     setImage(kind, blob);
   }
 
@@ -2204,7 +2329,7 @@
       if (S.editing) {
         var key = kind === "cover" ? "cover" : kind === "before" ? "beforeImage" : "afterImage";
         var old = S.editing.draft[key];
-        if (old && S.files[old]) delete S.files[old];
+        if (old && S.files[old] && !(kind === "cover" && stillsUseSrc(S.editing.draft.stills, old))) delete S.files[old];
         setImage(kind, "");
       } else {
         var cur = kind === "hero" ? S.aboutImages.hero : S.aboutImages.portrait;
@@ -2226,13 +2351,18 @@
     if (act === "still-del") {
       e.preventDefault();
       syncStillsFromDom();
-      var removed = S.editing.draft.stills.splice(i, 1)[0];
+      var sd = S.editing.draft;
+      var removed = sd.stills.splice(i, 1)[0];
       var src = removed && stillSrc(removed);
-      if (src && S.files[src]) delete S.files[src];
+      if (src && S.files[src] && !stillsUseSrc(sd.stills, src)) delete S.files[src];
+      // 지운 스틸이 대표 이미지였다면 첫 번째 스틸로 대표를 옮깁니다. (스틸이 다 없어지면 비움)
+      if (src && txt(sd.cover) === src) {
+        sd.cover = sd.stills.length ? stillSrc(sd.stills[0]) : "";
+      }
       // 영상 포스터로 고른 스틸이 지워지면 기본값으로, 뒤 스틸이면 번호를 당깁니다.
-      var pi = posterIndexValue(S.editing.draft.videoPosterIndex);
-      if (pi === i) S.editing.draft.videoPosterIndex = "";
-      else if (pi > i) S.editing.draft.videoPosterIndex = pi - 1;
+      var pi = posterIndexValue(sd.videoPosterIndex);
+      if (pi === i) sd.videoPosterIndex = "";
+      else if (pi > i) sd.videoPosterIndex = pi - 1;
       refreshStills();
       return;
     }
@@ -2289,6 +2419,12 @@
       var kind = t.getAttribute("data-file");
       handleFiles(t.files, kind);
       t.value = "";
+      return;
+    }
+    if (t.matches && t.matches('input[name="coverStill"]')) {
+      var ci = parseInt(t.getAttribute("data-cover-radio"), 10);
+      if (isNaN(ci)) ci = parseInt(t.value, 10);
+      if (!isNaN(ci)) setCoverFromStill(ci);
       return;
     }
     if (t.matches && t.matches('[name="category"]')) {

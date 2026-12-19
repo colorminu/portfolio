@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-<rect width="64" height="64" rx="12" fill="#000000"/>
-<path d="M16 46 V18 l9 0 7 14 7-14 9 0 v28 h-7 V29 l-6 12h-6l-6-12v17Z" fill="#ecebe8"/>
+<rect width="64" height="64" rx="14" fill="#000000"/>
+<g transform="translate(9 10.8) scale(0.10952)">
+<rect x="156" y="0" width="140.4" height="77.8" fill="#eeede8"/>
+<rect x="78" y="77.4" width="140.4" height="77.8" fill="#eeede8"/>
+<rect x="0" y="154.8" width="140.4" height="77.8" fill="#eeede8"/>
+<rect x="218" y="77.4" width="140.4" height="77.8" fill="#7894a0"/>
+<rect x="140" y="154.8" width="140.4" height="77.8" fill="#7894a0"/>
+<rect x="62" y="232.2" width="140.4" height="77.8" fill="#7894a0"/>
+<rect x="280" y="154.8" width="140.4" height="77.8" fill="#353e47"/>
+<rect x="202" y="232.2" width="140.4" height="77.8" fill="#353e47"/>
+<rect x="124" y="309.6" width="140.4" height="77.8" fill="#353e47"/>
+</g>
 </svg>

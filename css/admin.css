@@ -926,6 +926,85 @@
   font-size: 11px;
 }
 
+/* 스틸 카드의 「썸네일」 라디오 — 고르면 그 스틸이 대표 이미지(cover)가 됩니다. */
+.adm-still-cover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: color 0.2s var(--ease);
+}
+
+.adm-still-cover input {
+  accent-color: #ecebe8;
+  margin: 0;
+  width: 13px;
+  height: 13px;
+}
+
+.adm-still-cover:hover {
+  color: var(--text);
+}
+
+.adm-still.is-cover {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.adm-still.is-cover .adm-still-cover {
+  color: var(--text);
+}
+
+/* 대표 이미지 블록 — 미리보기 아래 접힌 별도 업로드(선택) */
+.adm-cover-status {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.adm-cover-more {
+  width: 100%;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.adm-cover-more > summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.adm-cover-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.adm-cover-more > summary::before {
+  content: "+";
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.adm-cover-more[open] > summary::before {
+  content: "–";
+}
+
+.adm-cover-upload {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 /* ---------------- 링크 편집 ---------------- */
 
 .adm-link-row {
