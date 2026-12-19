@@ -236,6 +236,7 @@
     else if (typeof vpi === "string" && /^\d+$/.test(vpi.trim())) out.videoPosterIndex = parseInt(vpi.trim(), 10);
     if (txt(p.videoPoster)) out.videoPoster = txt(p.videoPoster);
     if (txt(p.director)) out.director = txt(p.director);
+    if (txt(p.dp)) out.dp = txt(p.dp);
     if (txt(p.colorist)) out.colorist = txt(p.colorist);
     // 예전에 쓰던 camera 값은 shotBy 자리로 자연스럽게 이어받습니다.
     if (txt(p.shotBy)) out.shotBy = txt(p.shotBy);
@@ -987,6 +988,7 @@
       videoPoster: "",
       videoPosterIndex: "",
       director: "",
+      dp: "",
       colorist: defaultColorist(),
       shotBy: "",
       stills: [],
@@ -1159,7 +1161,8 @@
         '<input class="adm-input" name="categoryCustom" placeholder="새 카테고리 이름" value=""' +
         (known ? ' hidden style="display:none"' : "") + ">" +
         '<p class="adm-hint">Work 필터에 이 이름으로 표시됩니다.</p></div>' +
-        fieldHTML({ label: "감독", name: "director", value: d.director, placeholder: "없으면 비워두세요" }) +
+        fieldHTML({ label: "Director (감독)", name: "director", value: d.director, placeholder: "선택 — 없으면 비워두세요" }) +
+        fieldHTML({ label: "DP (촬영감독)", name: "dp", value: d.dp, placeholder: "선택 — 없으면 비워두세요" }) +
         fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: Seong Minwoo" }) +
         fieldHTML({ label: "Shot by (촬영)", name: "shotBy", value: d.shotBy, placeholder: "예: ARRI Alexa 35 · Sony VENICE 2" }) +
         '<div class="adm-field"><label class="adm-label" for="adm-id">주소용 이름 (id)</label>' +
@@ -1299,6 +1302,7 @@
     d.client = txt(get("client"));
     d.year = txt(get("year"));
     d.director = txt(get("director"));
+    d.dp = txt(get("dp"));
     d.colorist = txt(get("colorist"));
     d.shotBy = txt(get("shotBy"));
     d.note = get("note").replace(/^\s+|\s+$/g, "");
@@ -1363,6 +1367,7 @@
       videoPoster: d.videoPoster,
       videoPosterIndex: d.videoPosterIndex,
       director: d.director,
+      dp: d.dp,
       colorist: d.colorist,
       shotBy: d.shotBy,
       stills: d.stills,

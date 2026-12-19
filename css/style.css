@@ -1224,22 +1224,6 @@ img.is-broken {
   margin-bottom: 0;
 }
 
-.project-credit {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-top: 14px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-.project-credit-k {
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--dim);
-}
-
 .project-meta dt {
   font-size: 12px;
   letter-spacing: 0.02em;

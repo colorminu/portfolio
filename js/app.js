@@ -889,7 +889,7 @@
       );
     }
 
-    /* ---- 하단: 작업 정보 (CLIENT / YEAR / COLORIST / SHOT BY) ---- */
+    /* ---- 하단: 작업 정보 (CLIENT / YEAR / COLORIST / SHOT BY + DIRECTOR / DP 선택) ---- */
     var coloristName = has(p.colorist)
       ? p.colorist
       : has(SITE.name)
@@ -902,6 +902,9 @@
       ["Colorist", coloristName],
       ["Shot by", shotBy]
     ];
+    // Director · DP 는 선택 입력 — 비워 둔 작업물에서는 칸 자체를 보여 주지 않습니다.
+    if (has(p.director)) metaRows.push(["Director", txt(p.director)]);
+    if (has(p.dp)) metaRows.push(["DP", txt(p.dp)]);
 
     parts.push(
       '<section class="project-block project-info">' +
@@ -910,9 +913,6 @@
         return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>";
       }).join("") +
       "</dl>" +
-      (has(p.director)
-        ? '<p class="project-credit"><span class="project-credit-k">Director</span><span>' + esc(p.director) + "</span></p>"
-        : "") +
       "</section>"
     );
 
