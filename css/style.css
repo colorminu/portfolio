@@ -2007,7 +2007,7 @@ body::before {
   background-color: #000000;
   background-image: url("../images/bg/film-grain-35mm.png");
   background-repeat: repeat;
-  background-size: 256px 256px;
+  background-size: 128px 128px;
 }
 
 /* 상세 모달은 불투명 블랙 배경으로 화면을 덮으므로, 같은 그레인을 모달 배경에도 깔아
@@ -2016,6 +2016,6 @@ body::before {
   background-color: #000000;
   background-image: url("../images/bg/film-grain-35mm.png");
   background-repeat: repeat;
-  background-size: 256px 256px;
+  background-size: 128px 128px;
 }
 /* === /Subtle 35mm Film Grain Background === */
