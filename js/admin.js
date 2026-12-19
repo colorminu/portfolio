@@ -230,6 +230,11 @@
     if (txt(p.size).toLowerCase() === "wide") out.size = "wide";
     if (txt(p.cover)) out.cover = txt(p.cover);
     if (txt(p.video)) out.video = txt(p.video);
+    // 영상 포스터(썸네일)로 보여 줄 스틸 선택 — 스틸 번호(0부터) 또는 "cover"(대표 이미지)
+    var vpi = p.videoPosterIndex;
+    if (typeof vpi === "number" && vpi >= 0 && Math.floor(vpi) === vpi) out.videoPosterIndex = vpi;
+    else if (typeof vpi === "string" && /^\d+$/.test(vpi.trim())) out.videoPosterIndex = parseInt(vpi.trim(), 10);
+    if (txt(p.videoPoster)) out.videoPoster = txt(p.videoPoster);
     if (txt(p.director)) out.director = txt(p.director);
     if (txt(p.colorist)) out.colorist = txt(p.colorist);
     // 예전에 쓰던 camera 값은 shotBy 자리로 자연스럽게 이어받습니다.
@@ -979,6 +984,8 @@
       size: "",
       cover: "",
       video: "",
+      videoPoster: "",
+      videoPosterIndex: "",
       director: "",
       colorist: defaultColorist(),
       shotBy: "",
@@ -1006,6 +1013,35 @@
     var v = core.toEmbed(u);
     if (v) return { cls: "is-ok", text: (v.provider === "youtube" ? "YouTube" : "Vimeo") + " 인식됨 ✓" };
     return { cls: "is-bad", text: "인식 불가 — 유튜브·비메오 주소를 확인해 주세요." };
+  }
+
+  /* 영상 포스터로 고른 스틸 — 스틸 번호(0부터), "cover", 또는 비어 있음(기본) */
+  function posterIndexValue(v) {
+    if (typeof v === "number" && v >= 0 && Math.floor(v) === v) return v;
+    if (typeof v === "string" && /^\d+$/.test(v.trim())) return parseInt(v.trim(), 10);
+    return -1;
+  }
+
+  function videoPosterValue(d) {
+    var pi = posterIndexValue(d && d.videoPosterIndex);
+    if (pi >= 0) return String(pi);
+    if (txt(d && d.videoPoster) === "cover") return "cover";
+    return "";
+  }
+
+  function videoPosterOptionsHTML(d) {
+    var stills = Array.isArray(d && d.stills) ? d.stills : [];
+    var val = videoPosterValue(d);
+    var html =
+      '<option value=""' + (val === "" ? " selected" : "") + ">" +
+      (stills.length ? "기본 — 첫 번째 스틸" : "기본 — 대표 이미지(커버)") + "</option>";
+    stills.forEach(function (s, i) {
+      var cap = stillCaption(s);
+      html += '<option value="' + i + '"' + (val === String(i) ? " selected" : "") + '>' +
+        esc("스틸 " + (i + 1) + (cap ? " — " + cap : "")) + "</option>";
+    });
+    html += '<option value="cover"' + (val === "cover" ? " selected" : "") + '>대표 이미지 (커버)</option>';
+    return html;
   }
 
   function fileNote(src) {
@@ -1144,7 +1180,12 @@
         '<input class="adm-input" id="adm-video" name="video" value="' + esc(d.video) +
         '" placeholder="https://youtu.be/… 또는 https://vimeo.com/…" spellcheck="false">' +
         '<p class="adm-embed" id="adm-embed">' +
-        '</p></div>',
+        '</p></div>' +
+        '<div class="adm-field" style="margin-top:16px">' +
+        '<label class="adm-label" for="adm-video-poster">영상 포스터로 쓸 스틸</label>' +
+        '<select class="adm-select" id="adm-video-poster" name="videoPoster">' + videoPosterOptionsHTML(d) + "</select>" +
+        '<p class="adm-hint">영상이 있는 작업물은 상세 화면에서 이 스틸 위에 재생 버튼이 뜨고, 누르면 팝업으로 재생됩니다. 고르지 않으면 첫 번째 스틸(없으면 대표 이미지)을 씁니다.</p>' +
+        "</div>",
         "주소를 붙여넣으면 자동 인식"
       ) +
       sectionHTML("대표 이미지 (그리드 썸네일)", imageBlockHTML("cover", d.cover, {
@@ -1200,12 +1241,35 @@
         s.caption = cap;
       }
     });
+
+    // 영상 포스터 선택도 현재 화면 값으로 맞춰 둡니다. (스틸 추가·이동 전에 선택이 풀리지 않게)
+    var posterSel = el("adm-video-poster");
+    if (posterSel) {
+      var pv = txt(posterSel.value);
+      if (pv === "cover") {
+        S.editing.draft.videoPoster = "cover";
+        S.editing.draft.videoPosterIndex = "";
+      } else if (/^\d+$/.test(pv)) {
+        S.editing.draft.videoPosterIndex = parseInt(pv, 10);
+        S.editing.draft.videoPoster = "";
+      } else {
+        S.editing.draft.videoPosterIndex = "";
+        S.editing.draft.videoPoster = "";
+      }
+    }
   }
 
   function refreshStills() {
     var list = el("adm-stills");
     if (!list) return;
     list.innerHTML = stillsListHTML(S.editing.draft.stills);
+    refreshVideoPosterOptions();
+  }
+
+  function refreshVideoPosterOptions() {
+    var sel = el("adm-video-poster");
+    if (!sel || !S.editing) return;
+    sel.innerHTML = videoPosterOptionsHTML(S.editing.draft);
   }
 
   function setImage(kind, src) {
@@ -1239,6 +1303,19 @@
     d.shotBy = txt(get("shotBy"));
     d.note = get("note").replace(/^\s+|\s+$/g, "");
     d.video = txt(get("video"));
+
+    var posterSel = f.querySelector('[name="videoPoster"]');
+    var pv = posterSel ? txt(posterSel.value) : "";
+    if (pv === "cover") {
+      d.videoPoster = "cover";
+      d.videoPosterIndex = "";
+    } else if (/^\d+$/.test(pv)) {
+      d.videoPosterIndex = parseInt(pv, 10);
+      d.videoPoster = "";
+    } else {
+      d.videoPosterIndex = "";
+      d.videoPoster = "";
+    }
 
     var sel = f.querySelector('[name="category"]');
     var custom = f.querySelector('[name="categoryCustom"]');
@@ -1283,6 +1360,8 @@
       size: d.size,
       cover: d.cover,
       video: d.video,
+      videoPoster: d.videoPoster,
+      videoPosterIndex: d.videoPosterIndex,
       director: d.director,
       colorist: d.colorist,
       shotBy: d.shotBy,
@@ -1790,6 +1869,10 @@
     var tmp = arr[i];
     arr[i] = arr[j];
     arr[j] = tmp;
+    // 영상 포스터로 고른 스틸이 있으면 그 스틸을 따라갑니다.
+    var pi = posterIndexValue(S.editing.draft.videoPosterIndex);
+    if (pi === i) S.editing.draft.videoPosterIndex = j;
+    else if (pi === j) S.editing.draft.videoPosterIndex = i;
     refreshStills();
   }
 
@@ -1910,6 +1993,7 @@
     }
 
     if (kind === "stills") {
+      syncStillsFromDom();
       Array.prototype.slice.call(files).forEach(function (file) {
         var u = URL.createObjectURL(file);
         S.files[u] = file;
@@ -2099,6 +2183,10 @@
       var removed = S.editing.draft.stills.splice(i, 1)[0];
       var src = removed && stillSrc(removed);
       if (src && S.files[src]) delete S.files[src];
+      // 영상 포스터로 고른 스틸이 지워지면 기본값으로, 뒤 스틸이면 번호를 당깁니다.
+      var pi = posterIndexValue(S.editing.draft.videoPosterIndex);
+      if (pi === i) S.editing.draft.videoPosterIndex = "";
+      else if (pi > i) S.editing.draft.videoPosterIndex = pi - 1;
       refreshStills();
       return;
     }

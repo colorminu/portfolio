@@ -170,6 +170,7 @@
     focusBack: null,
     lbBack: null,
     baseTitle: "",
+    videoBack: null,
     stepSlider: null,
     pauseSlider: null,
     resumeSlider: null,
@@ -223,6 +224,7 @@
     bindFooter();
     bindKeys();
     bindLightbox();
+    bindVideoModal();
     bindBrokenImages();
     bindImageProtection();
 
@@ -743,6 +745,35 @@
       });
   }
 
+  /* 영상 포스터로 보여 줄 스틸 고르기.
+     · videoPosterIndex : 스틸 번호(0부터) 또는 "cover"
+     · videoPoster      : "cover" 또는 이미지 경로 직접 지정
+     · 둘 다 없으면 첫 번째 스틸, 스틸도 없으면 대표 이미지(cover) */
+  function videoPosterFor(p, stills) {
+    stills = stills || projectStills(p);
+    var raw = p.videoPosterIndex;
+    var n = NaN;
+    if (typeof raw === "number") n = raw;
+    else if (typeof raw === "string" && /^\d+$/.test(txt(raw))) n = parseInt(txt(raw), 10);
+    if (n >= 0 && n < stills.length) return stills[n];
+
+    var direct = txt(p.videoPoster);
+    if (raw === "cover" || direct === "cover") {
+      return has(p.cover) ? { src: txt(p.cover), caption: "" } : null;
+    }
+    if (has(direct)) return { src: direct, caption: "" };
+    if (stills.length) return stills[0];
+    if (has(p.cover)) return { src: txt(p.cover), caption: "" };
+    return null;
+  }
+
+  function withAutoplay(url) {
+    var u = txt(url);
+    if (!u) return u;
+    if (/[?&]autoplay=/.test(u)) return u;
+    return u + (u.indexOf("?") >= 0 ? "&" : "?") + "autoplay=1";
+  }
+
   function projectHTML(p, index, list) {
     var all = Array.isArray(list) ? list : PROJECTS;
     var v = toEmbed(p.video);
@@ -814,12 +845,28 @@
     }
 
     if (v) {
-      media.push(
-        '<div class="project-video"><div class="video-frame">' +
-        '<iframe src="' + esc(v.embed) + '" title="' + esc(p.title) + " 영상" +
-        '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-        "</div></div>"
-      );
+      var poster = videoPosterFor(p, stills);
+      if (poster) {
+        var posterAlt = poster.caption || p.title + " 스틸";
+        media.push(
+          '<div class="project-video">' +
+          '<button class="video-poster" type="button" id="video-poster" aria-label="' +
+          esc(p.title) + ' 영상 재생">' +
+          '<span class="video-poster-frame">' +
+          '<img src="' + esc(poster.src) + '" alt="' + esc(posterAlt) + '" draggable="false" decoding="async">' +
+          '<span class="video-play" aria-hidden="true"></span>' +
+          "</span>" +
+          "</button>" +
+          "</div>"
+        );
+      } else {
+        media.push(
+          '<div class="project-video"><div class="video-frame">' +
+          '<iframe src="' + esc(v.embed) + '" title="' + esc(p.title) + " 영상" +
+          '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+          "</div></div>"
+        );
+      }
     }
 
     if (media.length) {
@@ -916,6 +963,10 @@
       if (still) {
         state.gallery = projectStills(PROJECTS[state.index] || {});
         openLightbox(parseInt(still.getAttribute("data-still"), 10));
+        return;
+      }
+      if (t.closest(".video-poster")) {
+        openVideoModal();
       }
     });
   }
@@ -1109,6 +1160,7 @@
     var root = $("#project-modal");
     if (!root) return;
 
+    closeVideoModal();
     if (!root.classList.contains("is-open")) state.focusBack = document.activeElement;
     if (state.stopSlider) state.stopSlider();
     state.index = index;
@@ -1137,6 +1189,7 @@
     var root = $("#project-modal");
     if (!root || !root.classList.contains("is-open")) return;
 
+    closeVideoModal();
     if (state.stopSlider) state.stopSlider();
     state.stopSlider = null;
     state.pauseSlider = null;
@@ -1259,6 +1312,73 @@
     return !!(lb && lb.classList.contains("is-open"));
   }
 
+  /* ---------------- 11-1. 영상 포스터 → 팝업 재생 ---------------- */
+
+  function bindVideoModal() {
+    var box = $("#video-modal");
+    if (!box) return;
+    var close = $("#video-modal-close");
+    if (close) close.addEventListener("click", closeVideoModal);
+    box.addEventListener("click", function (e) {
+      if (e.target === box) closeVideoModal(); // 배경(어두운 영역) 클릭
+    });
+  }
+
+  function openVideoModal() {
+    var box = $("#video-modal");
+    var frame = $("#video-modal-frame");
+    if (!box || !frame) return;
+    var p = PROJECTS[state.index];
+    if (!p) return;
+    var v = toEmbed(p.video);
+    if (!v) return;
+
+    state.videoBack = document.activeElement;
+    frame.innerHTML =
+      '<iframe src="' + esc(withAutoplay(v.embed)) + '" title="' + esc(p.title) + ' 영상"' +
+      ' allow="' + ALLOW_EMBED + '; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    box.classList.add("is-open");
+    box.setAttribute("aria-hidden", "false");
+    document.body.classList.add("is-locked");
+    if (state.pauseSlider) state.pauseSlider();
+
+    var close = $("#video-modal-close");
+    if (close && close.focus) {
+      try {
+        close.focus({ preventScroll: true });
+      } catch (e) {
+        close.focus();
+      }
+    }
+  }
+
+  function closeVideoModal() {
+    var box = $("#video-modal");
+    if (!box || !box.classList.contains("is-open")) return;
+    var frame = $("#video-modal-frame");
+    if (frame) frame.innerHTML = ""; // iframe 을 없애면 유튜브 재생이 즉시 멈춥니다.
+    box.classList.remove("is-open");
+    box.setAttribute("aria-hidden", "true");
+
+    if (!isProjectOpen()) document.body.classList.remove("is-locked");
+    else if (state.resumeSlider) state.resumeSlider();
+
+    var back = state.videoBack;
+    state.videoBack = null;
+    if (back && back.focus) {
+      try {
+        back.focus({ preventScroll: true });
+      } catch (e) {
+        /* noop */
+      }
+    }
+  }
+
+  function isVideoModalOpen() {
+    var box = $("#video-modal");
+    return !!(box && box.classList.contains("is-open"));
+  }
+
   /* ---------------- 12. 헤더 / 모바일 메뉴 / 키보드 ---------------- */
 
   function bindHeader() {
@@ -1306,6 +1426,13 @@
 
   function bindKeys() {
     document.addEventListener("keydown", function (e) {
+      if (isVideoModalOpen()) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeVideoModal();
+        }
+        return;
+      }
       if (isLightboxOpen()) {
         if (e.key === "Escape") {
           e.preventDefault();
@@ -1379,7 +1506,7 @@
 
   // 공개 화면에서 이미지를 감싸는 영역 (우클릭·드래그 차단 대상)
   var IMAGE_WRAPPER_SEL =
-    ".hero-still, .card-media, .about-portrait, .project-lead, .still-slide, .ba, .lb-figure, .reel-poster, .reel-placeholder";
+    ".hero-still, .card-media, .about-portrait, .project-lead, .still-slide, .ba, .lb-figure, .reel-poster, .reel-placeholder, .video-poster, .video-poster-frame";
 
   function isProtectedImageTarget(target) {
     if (!target || target.nodeType !== 1) return false;
