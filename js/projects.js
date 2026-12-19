@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-19 15:17
+   ★ 저장 시각: 2026-12-19 17:40
    ========================================================= */
 
 window.PROJECTS = [
@@ -12,7 +12,6 @@ window.PROJECTS = [
     "id": "better",
     "title": "BETTER | 배러레스트 x 장원영",
     "published": true,
-    "client": "동화약품",
     "category": "Commercial",
     "year": 2026,
     "cover": "images/test/cover-mxssqwn0.jpg",
