@@ -231,6 +231,7 @@
     if (y) out.year = /^\d+$/.test(y) ? parseInt(y, 10) : y;
     if (txt(p.size).toLowerCase() === "wide") out.size = "wide";
     if (txt(p.cover)) out.cover = txt(p.cover);
+    if (txt(p.production)) out.production = txt(p.production);
     if (txt(p.director)) out.director = txt(p.director);
     if (txt(p.dp)) out.dp = txt(p.dp);
     if (txt(p.colorist)) out.colorist = txt(p.colorist);
@@ -247,13 +248,13 @@
     });
     out.stills = stills;
 
-    // 영상 최대 3개 — videos: [ { url, poster } ] (비어 있는 슬롯은 저장하지 않습니다)
+    // 영상 최대 5개 — videos: [ { url, poster } ] (비어 있는 슬롯은 저장하지 않습니다)
     // poster 는 ""(기본: 첫 스틸/커버) · "cover" · 이미지 경로(스틸 또는 직접 지정) 중 하나입니다.
     // 예전 단일 video(+ videoPosterIndex / videoPoster) 형식도 그대로 videos 로 옮겨 줍니다.
     var vids = [];
     if (Array.isArray(p.videos)) {
       p.videos.forEach(function (v) {
-        if (!v || vids.length >= 3) return;
+        if (!v || vids.length >= 5) return;
         var u = typeof v === "string" ? txt(v) : txt(v.url || v.video || v.videoUrl);
         if (!u) return;
         var ps = typeof v === "string" ? "" : txt(v.poster || v.videoPoster || v.videoPosterUrl);
@@ -1026,6 +1027,7 @@
       size: "",
       cover: "",
       videos: draftVideos(null),
+      production: "",
       director: "",
       dp: "",
       published: true,
@@ -1039,10 +1041,10 @@
     };
   }
 
-  /* 편집 폼의 영상 슬롯 3칸 — 항상 3개를 두고, 비어 있는 칸은 저장할 때 빠집니다. */
+  /* 편집 폼의 영상 슬롯 5칸 — 항상 5개를 두고, 비어 있는 칸은 저장할 때 빠집니다. */
   function draftVideos(list) {
     var out = [];
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 5; i++) {
       var v = Array.isArray(list) && list[i] ? list[i] : null;
       out.push({
         url: v ? (typeof v === "string" ? txt(v) : txt(v.url || v.video || v.videoUrl)) : "",
@@ -1118,10 +1120,10 @@
   }
 
   function videoSlotsHTML(d) {
-    var slots = [0, 1, 2].map(function (i) { return videoSlotHTML(d, i); }).join("");
+    var slots = [0, 1, 2, 3, 4].map(function (i) { return videoSlotHTML(d, i); }).join("");
     return (
       '<div class="adm-video-slots" id="adm-video-slots">' + slots + "</div>" +
-      '<p class="adm-hint" style="margin-top:10px">최대 3개까지 넣을 수 있고, 비워 둔 칸은 공개 상세 화면에 나오지 않습니다. 영상이 1개면 지금처럼 큰 포스터 하나, 2~3개면 나란히 격자로 보입니다. 포스터를 고르지 않으면 첫 번째 스틸(스틸이 없으면 대표 이미지)을 쓰고, 포스터를 누르면 어두운 팝업에서 재생됩니다.</p>'
+      '<p class="adm-hint" style="margin-top:10px">최대 5개까지 넣을 수 있고, 비워 둔 칸은 공개 상세 화면에 나오지 않습니다. 영상이 1개면 지금처럼 큰 포스터 하나, 2~5개면 스틸처럼 가로로 넘기는 슬라이드(1장씩 딱딱 스와이프 · 자동 넘김 없음 · 아래 1 2 3 4 5 숫자 버튼)로 보입니다. 포스터를 고르지 않으면 첫 번째 스틸(스틸이 없으면 대표 이미지)을 쓰고, 포스터를 누르면 어두운 팝업에서 재생됩니다.</p>'
     );
   }
 
@@ -1341,9 +1343,10 @@
         '<input class="adm-input" name="categoryCustom" placeholder="새 카테고리 이름" value=""' +
         (known ? ' hidden style="display:none"' : "") + ">" +
         '<p class="adm-hint">Work 필터에 이 이름으로 표시됩니다.</p></div>' +
+        fieldHTML({ label: "Production (제작)", name: "production", value: d.production, placeholder: "선택 — 없으면 비워두세요", hint: "상세 하단 크레딧 1줄 맨 앞(Director 앞)에 표시됩니다. 비우면 생략됩니다" }) +
         fieldHTML({ label: "Director (감독)", name: "director", value: d.director, placeholder: "선택 — 없으면 비워두세요" }) +
         fieldHTML({ label: "DP (촬영감독)", name: "dp", value: d.dp, placeholder: "선택 — 없으면 비워두세요" }) +
-        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: 성민우", hint: "상세 하단 크레딧 1줄(Director · DP 뒤)에 표시됩니다. 비우면 생략됩니다" }) +
+        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: 성민우", hint: "상세 하단 크레딧 1줄(DP 뒤)에 표시됩니다. 비우면 생략됩니다" }) +
         fieldHTML({ label: "Shot by (촬영)", name: "shotBy", value: d.shotBy, placeholder: "예: ARRI Alexa 35 · Sony VENICE 2" }) +
         fieldHTML({ label: "Keyword", name: "keyword", value: d.keyword, placeholder: "#청량한 #필름톤 #뷰티", hint: "상세 하단 크레딧 마지막 줄에 해시태그 그대로 표시됩니다" }) +
         '<div class="adm-field"><label class="adm-label" for="adm-id">주소용 이름 (id)</label>' +
@@ -1357,13 +1360,14 @@
         "필수: 제목 · 대표 이미지"
       ) +
       sectionHTML("카드 크기", sizeRadiosHTML(d.size), "그리드에서 차지하는 칸") +
+      /* 스틸 갤러리를 먼저 올리고, 그 스틸 중 포스터를 고르는 대표 이미지·영상 섹션을 아래에 둡니다. */
+      sectionHTML("스틸 갤러리", stillsBlockHTML(d), "⠿ 핸들 끌어서 순서 변경 · 상세 화면에 순서대로") +
+      sectionHTML("대표 이미지 (그리드 썸네일)", coverBlockHTML(d), "스틸 카드의 「썸네일」로 선택") +
       sectionHTML(
-        "영상 (YouTube · Vimeo · 최대 3개)",
+        "영상 (YouTube · Vimeo · 최대 5개)",
         videoSlotsHTML(d),
         "주소를 붙여넣으면 자동 인식"
       ) +
-      sectionHTML("대표 이미지 (그리드 썸네일)", coverBlockHTML(d), "스틸 카드의 「썸네일」로 선택") +
-      sectionHTML("스틸 갤러리", stillsBlockHTML(d), "⠿ 핸들 끌어서 순서 변경 · 상세 화면에 순서대로") +
       sectionHTML(
         "Before / After (선택)",
         '<div class="adm-form-grid">' +
@@ -1507,6 +1511,7 @@
     var d = S.editing.draft;
     d.title = txt(get("title"));
     d.year = txt(get("year"));
+    d.production = txt(get("production"));
     d.director = txt(get("director"));
     d.dp = txt(get("dp"));
     d.colorist = txt(get("colorist"));
@@ -1514,9 +1519,9 @@
     d.keyword = txt(get("keyword"));
     d.note = get("note").replace(/^\s+|\s+$/g, "");
 
-    // 영상 3칸 — 비어 있는 칸도 그대로 담아 두고, commitDraft 에서 빈 칸을 뺍니다.
+    // 영상 5칸 — 비어 있는 칸도 그대로 담아 두고, commitDraft 에서 빈 칸을 뺍니다.
     var nextVideos = [];
-    for (var vi = 0; vi < 3; vi++) {
+    for (var vi = 0; vi < 5; vi++) {
       var urlEl = f.querySelector('[data-video-url="' + vi + '"]');
       var posterSel = f.querySelector('[data-video-poster="' + vi + '"]');
       nextVideos.push({
@@ -1576,6 +1581,7 @@
       size: d.size,
       cover: d.cover,
       videos: d.videos,
+      production: d.production,
       director: d.director,
       dp: d.dp,
       colorist: d.colorist,

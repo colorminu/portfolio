@@ -175,6 +175,7 @@
     baseTitle: "",
     videoBack: null,
     stepSlider: null,
+    stepVideoSlider: null,
     pauseSlider: null,
     resumeSlider: null,
     stopSlider: null
@@ -808,7 +809,7 @@
     return direct;
   }
 
-  /* 작업물의 영상 목록 (최대 3개).
+  /* 작업물의 영상 목록 (최대 5개).
      · 새 형식: p.videos = [ { url, poster }, ... ] — 빈 칸은 없는 것으로 취급
      · 예전 형식: p.video (+ videoPosterIndex / videoPoster) 한 개도 그대로 동작 */
   function projectVideos(p) {
@@ -816,7 +817,7 @@
     var out = [];
     if (Array.isArray(p.videos)) {
       p.videos.forEach(function (item) {
-        if (out.length >= 3) return;
+        if (out.length >= 5) return;
         var u = typeof item === "string" ? txt(item) : txt(item && (item.url || item.video || item.videoUrl));
         if (!u) return;
         var v = toEmbed(u);
@@ -916,30 +917,57 @@
       var videoCards = videos.map(function (vd, vi) {
         var poster = posterFromValue(p, vd.poster, stills);
         var label = p.title + (multiVideo ? " 영상 " + (vi + 1) : " 영상");
+        var card;
         if (poster) {
           var posterAlt = poster.caption || p.title + " 스틸";
-          return (
+          card =
             '<button class="video-poster" type="button"' + (vi === 0 ? ' id="video-poster"' : "") +
             ' data-video="' + vi + '" aria-label="' + esc(label) + ' 재생">' +
             '<span class="video-poster-frame">' +
             '<img src="' + esc(poster.src) + '" alt="' + esc(posterAlt) + '" draggable="false" decoding="async">' +
             '<span class="video-play" aria-hidden="true"></span>' +
             "</span>" +
-            "</button>"
-          );
+            "</button>";
+        } else {
+          card =
+            '<div class="video-frame">' +
+            '<iframe src="' + esc(vd.embed) + '" title="' + esc(label) +
+            '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+            "</div>";
         }
-        return (
-          '<div class="video-frame">' +
-          '<iframe src="' + esc(vd.embed) + '" title="' + esc(label) +
-          '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+        // 영상이 2개 이상이면 스틸 슬라이드와 같은 가로 스냅 슬라이드 한 장으로 감쌉니다.
+        return multiVideo ? '<div class="video-slide">' + card + "</div>" : card;
+      }).join("");
+
+      if (multiVideo) {
+        // 숫자 버튼은 스틸 슬라이드와 완전히 같은 클래스(.slider-nums / .still-num)를 써서
+        // 폰트·크기·간격·활성 강조(흰색 + 글로우)가 똑같이 보이게 합니다. (자동 넘김 없음)
+        var videoNumHTML =
+          '<div class="slider-nums" id="video-nums" role="group" aria-label="영상 번호">' +
+          videos.map(function (vd, vi) {
+            return (
+              '<button class="still-num' + (vi === 0 ? " is-active" : "") + '" type="button" data-video-slide-to="' + vi +
+              '" aria-label="' + esc(p.title) + " 영상 " + (vi + 1) + ' 보기"' + (vi === 0 ? ' aria-current="true"' : "") + ">" + (vi + 1) + "</button>"
+            );
+          }).join("") +
+          "</div>";
+        media.push(
+          '<div class="video-carousel" id="project-videos" data-index="0" data-count="' + videos.length + '">' +
+          '<div class="video-stage">' +
+          '<div class="video-track" id="video-track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="' +
+          esc(p.title) + ' 영상">' + videoCards + "</div>" +
+          "</div>" +
+          '<div class="slider-foot">' +
+          '<span class="slider-count" aria-live="polite"><b id="video-cur">1</b> / ' + videos.length + "</span>" +
+          videoNumHTML +
+          "</div>" +
           "</div>"
         );
-      }).join("");
-      media.push(
-        '<div class="project-video' + (multiVideo ? ' project-video-grid' : '') + '" data-count="' + videos.length + '">' +
-        videoCards +
-        "</div>"
-      );
+      } else {
+        media.push(
+          '<div class="project-video" data-count="1">' + videoCards + "</div>"
+        );
+      }
     }
 
     if (media.length) {
@@ -963,7 +991,7 @@
     }
 
     /* ---- 하단: 크레딧 (레퍼런스 submarine9 스타일의 작고 단정한 3줄 나열) ----
-       1줄 Director / DP / Colorist · 2줄 Shot by / © 연도 · 3줄 Keyword
+       1줄 Production / Director / DP / Colorist · 2줄 Shot by / © 연도 · 3줄 Keyword
        연도는 라벨 없이 「 / © 2026」처럼 저작권 기호를 붙여 값만 붙입니다. (client 값은 화면에 표시하지 않습니다.)
        값이 빈 항목은 빼고 「 / 」로 잇습니다. 한 줄이 통째로 비면 그 줄 자체를 그리지 않습니다. */
     function creditItem(label, value) {
@@ -985,7 +1013,7 @@
       ? '<span class="credit-item"><span class="credit-year">© ' + esc(p.year) + "</span></span>"
       : "";
     var creditHTML = [
-      [creditItem("Director", p.director), creditItem("DP", p.dp), creditItem("Colorist", p.colorist)],
+      [creditItem("Production", p.production), creditItem("Director", p.director), creditItem("DP", p.dp), creditItem("Colorist", p.colorist)],
       [creditItem("Shot by", shotBy), yearItem],
       [creditItem("Keyword", p.keyword)]
     ].map(creditLine).join("");
@@ -1026,6 +1054,8 @@
     return parts.join("");
   }
 
+  var videoDragAt = 0; // 데스크톱 마우스로 영상을 끌어 넘긴 직후의 클릭(재생)을 무시하기 위한 시각
+
   function bindProject(root) {
     if (!root || root.dataset.bound === "1") return;
     root.dataset.bound = "1";
@@ -1051,6 +1081,7 @@
       }
       var vp = t.closest(".video-poster");
       if (vp) {
+        if (Date.now() - videoDragAt < 500) return; // 방금 영상 슬라이드를 끌어 넘겼으면 재생하지 않음
         openVideoModal(parseInt(vp.getAttribute("data-video") || "0", 10));
         return;
       }
@@ -1241,6 +1272,143 @@
     startAuto();
   }
 
+  /* ---------------- 10-2. 영상 가로 슬라이드 (2개 이상, 자동 넘김 없음) ---------------- */
+
+  function bindVideoCarousel(root) {
+    state.stepVideoSlider = null;
+    var box = root.querySelector(".video-carousel");
+    if (!box) return;
+
+    var track = box.querySelector(".video-track");
+    var slides = $$(".video-slide", box);
+    var count = box.querySelector("#video-cur");
+    var thumbs = $$(".still-num", box);
+    if (!track || slides.length < 2) return;
+
+    var total = slides.length;
+    var reduce =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var current = 0;
+    var raf = 0;
+    var drag = null;
+
+    function clamp(i) {
+      return Math.max(0, Math.min(i, total - 1));
+    }
+
+    function paint(i) {
+      current = i;
+      box.setAttribute("data-index", String(i));
+      if (count) count.textContent = String(i + 1);
+      thumbs.forEach(function (t, ti) {
+        var on = ti === i;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-current", on ? "true" : "false");
+      });
+    }
+
+    function scrollToIndex(i, smooth) {
+      i = clamp(i);
+      var left = slides[i].offsetLeft;
+      if (track.scrollTo) {
+        track.scrollTo({ left: left, behavior: smooth && !reduce ? "smooth" : "auto" });
+      } else {
+        track.scrollLeft = left;
+      }
+      paint(i);
+    }
+
+    function syncFromScroll() {
+      raf = 0;
+      var w = track.clientWidth || 1;
+      var i = clamp(Math.round(track.scrollLeft / w));
+      if (i !== current) paint(i);
+    }
+
+    track.addEventListener(
+      "scroll",
+      function () {
+        if (raf) return;
+        raf = window.requestAnimationFrame
+          ? window.requestAnimationFrame(syncFromScroll)
+          : setTimeout(syncFromScroll, 80);
+      },
+      { passive: true }
+    );
+
+    thumbs.forEach(function (t, ti) {
+      t.addEventListener("click", function () {
+        scrollToIndex(ti, true);
+      });
+    });
+
+    window.addEventListener("resize", function () {
+      if (!document.body.contains(track)) return;
+      var left = slides[current] ? slides[current].offsetLeft : 0;
+      if (track.scrollTo) track.scrollTo({ left: left, behavior: "auto" });
+      else track.scrollLeft = left;
+    });
+
+    /* 데스크톱 마우스 드래그 — 터치는 브라우저 기본 스와이프 + scroll-snap 에 맡깁니다.
+       끌어서 놓으면 다음/이전 한 장으로 딱 맞춰 스냅하고, 그 직후의 클릭으로는 재생하지 않습니다. */
+    function onDragMove(e) {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      var dx = e.clientX - drag.startX;
+      if (!drag.moved && Math.abs(dx) > 6) {
+        drag.moved = true;
+        track.classList.add("is-dragging");
+        track.style.scrollSnapType = "none";
+        track.style.scrollBehavior = "auto";
+      }
+      if (!drag.moved) return;
+      track.scrollLeft = drag.startLeft - dx;
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function onDragEnd(e) {
+      if (!drag || (e && e.pointerId !== drag.pointerId)) return;
+      var d = drag;
+      drag = null;
+      window.removeEventListener("pointermove", onDragMove);
+      window.removeEventListener("pointerup", onDragEnd);
+      window.removeEventListener("pointercancel", onDragEnd);
+      track.classList.remove("is-dragging");
+      track.style.scrollSnapType = "";
+      track.style.scrollBehavior = "";
+      if (!d.moved) return;
+      videoDragAt = Date.now();
+      var w = track.clientWidth || 1;
+      var delta = track.scrollLeft - d.startLeft;
+      var target = d.startIndex;
+      if (delta > Math.max(18, w * 0.12)) target = d.startIndex + 1;
+      else if (delta < -Math.max(18, w * 0.12)) target = d.startIndex - 1;
+      scrollToIndex(target, true);
+    }
+
+    track.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if (drag) return;
+      drag = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startLeft: track.scrollLeft,
+        startIndex: current,
+        moved: false
+      };
+      window.addEventListener("pointermove", onDragMove);
+      window.addEventListener("pointerup", onDragEnd);
+      window.addEventListener("pointercancel", onDragEnd);
+    });
+
+    state.stepVideoSlider = function (delta) {
+      if (!document.body.contains(track)) return false;
+      scrollToIndex((current + delta + total) % total, true);
+      return true;
+    };
+
+    paint(0);
+  }
+
   function openProject(index) {
     if (!(index >= 0 && index < PROJECTS.length)) return;
     var root = $("#project-modal");
@@ -1258,6 +1426,7 @@
     var wasOpen = root.classList.contains("is-open");
     if (!wasOpen) state.focusBack = document.activeElement;
     if (state.stopSlider) state.stopSlider();
+    state.stepVideoSlider = null;
     state.index = index;
     root.classList.remove("is-switching");
     root.innerHTML = projectHTML(PROJECTS[index], index);
@@ -1278,6 +1447,7 @@
     bindProject(root);
     bindBeforeAfter(root);
     bindCarousel(root);
+    bindVideoCarousel(root);
 
     document.title = txt(PROJECTS[index].title) + " — " + (txt(SITE.name) || "Portfolio");
 
@@ -1311,6 +1481,7 @@
     document.title = pageTitle(state.page);
     state.index = -1;
     state.stepSlider = null;
+    state.stepVideoSlider = null;
 
     // 닫힘 페이드가 끝난 뒤 내용을 비워 영상·메모리를 정리합니다. (그 사이 다시 열면 취소)
     if (state.projectCloseTimer) clearTimeout(state.projectCloseTimer);
@@ -1836,11 +2007,12 @@
           closeDetail();
         } else if (
           (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
-          typeof state.stepSlider === "function" &&
+          (typeof state.stepSlider === "function" || typeof state.stepVideoSlider === "function") &&
           !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")
         ) {
           e.preventDefault();
-          state.stepSlider(e.key === "ArrowLeft" ? -1 : 1);
+          var stepper = typeof state.stepSlider === "function" ? state.stepSlider : state.stepVideoSlider;
+          stepper(e.key === "ArrowLeft" ? -1 : 1);
         }
       }
     });

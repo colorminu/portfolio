@@ -1183,7 +1183,8 @@ img.is-broken {
   margin-bottom: 0;
 }
 
-.project-media .project-video {
+.project-media .project-video,
+.project-media .video-carousel {
   margin: 0;
 }
 
@@ -1284,33 +1285,57 @@ img.is-broken {
   transform: translate(-50%, -50%) scale(1.08);
 }
 
-/* 영상 2~3개: 같은 크기 카드로 나란히 (2개 → 2열, 3개 → 3열, 좁은 화면에서는 세로 1열) */
-.project-video-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 1.15vw, 18px);
-  align-items: start;
+/* 영상 2~5개: 스틸 슬라이드와 같은 가로 스크롤 스냅 슬라이더 (1장씩 딱딱, 자동 넘김 없음)
+   데스크톱·아이패드·모바일 모두 동일하게 가로로 스와이프해 넘깁니다. */
+.video-carousel {
+  position: relative;
 }
 
-.project-video-grid[data-count="3"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.video-stage {
+  position: relative;
+  background: #000000;
 }
 
-/* 격자 안에서도 포스터는 원본 비율 그대로 — 높이만 한 화면 안에 들어오도록 제한합니다. */
-/* 카드가 작아진 만큼 재생 삼각형도 비례해서 줄입니다. */
-.project-video-grid .video-play {
-  width: clamp(38px, 3.2vw, 58px);
-  height: clamp(38px, 3.2vw, 58px);
+.video-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: #000000;
 }
 
-.project-video-grid .video-play::after {
-  border-left-width: clamp(19px, 1.7vw, 31px);
-  border-top-width: clamp(11px, 1vw, 18px);
-  border-bottom-width: clamp(11px, 1vw, 18px);
+.video-track::-webkit-scrollbar {
+  display: none;
 }
 
-.project-video-grid .video-frame {
-  aspect-ratio: 16 / 9;
+.video-track:focus-visible {
+  outline: 1px solid var(--line);
+  outline-offset: 2px;
+}
+
+.video-track.is-dragging,
+.video-track.is-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.video-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  display: block;
+  overflow: hidden;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  background: #000000;
+}
+
+.video-slide .video-poster {
+  width: 100%;
 }
 
 /* 팝업 영상 플레이어 (포스터 클릭 → 반투명 어둡게 + 블러 + 재생) */
@@ -2047,23 +2072,6 @@ img.is-broken {
     font-size: 12px;
   }
 
-  /* 모바일·세로 화면에서는 영상 여러 개도 세로로 차분하게 쌓습니다. */
-  .project-video-grid,
-  .project-video-grid[data-count="3"] {
-    grid-template-columns: 1fr;
-    gap: clamp(14px, 3.4vw, 22px);
-  }
-
-  .project-video-grid .video-play {
-    width: clamp(48px, 9vw, 68px);
-    height: clamp(48px, 9vw, 68px);
-  }
-
-  .project-video-grid .video-play::after {
-    border-left-width: clamp(26px, 5vw, 38px);
-    border-top-width: clamp(15px, 2.8vw, 22px);
-    border-bottom-width: clamp(15px, 2.8vw, 22px);
-  }
 }
 
 @media (max-width: 640px) {
@@ -2219,7 +2227,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-4");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-5");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2228,7 +2236,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-4");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-5");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
