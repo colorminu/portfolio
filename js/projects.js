@@ -497,7 +497,7 @@ window.PROJECTS = [
     "director": "김기원",
     "dp": "김홍기",
     "di": "SUBMARINE9",
-    "colorist": "Seong Minwoo",
+    "colorist": "성민우",
     "shotBy": "Alexa Mini LF · RED Komodo",
     "stills": [
       "images/park-bom-i-feat-dawn-m-v/still-1-mxw27zvm.jpg",
