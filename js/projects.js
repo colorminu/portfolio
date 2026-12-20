@@ -4,10 +4,38 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 03:59
+   ★ 저장 시각: 2026-12-21 04:09
    ========================================================= */
 
 window.PROJECTS = [
+  {
+    "id": "better-x2",
+    "title": "BETTER | 배러텐션 x 장원영",
+    "published": true,
+    "category": "Commercial",
+    "year": 2025,
+    "cover": "images/better-x2/still-1-mxw7yyvf.jpg",
+    "director": "유광굉",
+    "dp": "최문용",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35",
+    "stills": [
+      "images/better-x2/still-1-mxw7yyvf.jpg",
+      "images/better-x2/still-2-mxw7yyvf.jpg",
+      "images/better-x2/still-3-mxw7yyvf.jpg",
+      "images/better-x2/still-4-mxw7yyvf.jpg",
+      "images/better-x2/still-5-mxw7yyvf.jpg",
+      "images/better-x2/still-6-mxw7yyvf.jpg",
+      "images/better-x2/still-7-mxw7yyvf.jpg",
+      "images/better-x2/still-8-mxw7yyvf.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=bSTsQcVTBRA&list=PLZ0Xihji20_6r3-lX3GpxE3iP06k6wrlz&index=8",
+        "poster": "images/better-x2/still-8-mxw7yyvf.jpg"
+      }
+    ]
+  },
   {
     "id": "better",
     "title": "BETTER | 배러레스트 x 장원영",
@@ -21,6 +49,7 @@ window.PROJECTS = [
     "shotBy": "Alexa 35",
     "stills": [
       "images/test/still-1-mxssqwn0.jpg",
+      "images/better/still-2-mxw7yyvf.jpg",
       "images/test/still-2-mxssqwn0.jpg",
       "images/test/still-3-mxssqwn0.jpg",
       "images/test/still-4-mxssqwn0.jpg",
