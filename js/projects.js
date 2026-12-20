@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 03:58
+   ★ 저장 시각: 2026-12-21 03:59
    ========================================================= */
 
 window.PROJECTS = [
@@ -273,7 +273,7 @@ window.PROJECTS = [
     "cover": "images/bumjin-mv/still-3-mxw4kgsf.jpg",
     "director": "김홍기",
     "dp": "김홍기",
-    "colorist": "Seong Minwoo",
+    "colorist": "성민우",
     "shotBy": "RED V-Raptor · Camcorder",
     "stills": [
       "images/bumjin-mv/still-1-mxw4kgsf.jpg",
@@ -329,7 +329,7 @@ window.PROJECTS = [
     "cover": "images/fino/still-3-mxw4kgsf.jpg",
     "director": "김하민",
     "dp": "박상규",
-    "colorist": "Seong Minwoo",
+    "colorist": "성민우",
     "shotBy": "Alexa 35",
     "stills": [
       "images/fino/still-1-mxw4kgsf.jpg",
