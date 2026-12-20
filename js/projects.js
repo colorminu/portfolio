@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 03:30
+   ★ 저장 시각: 2026-12-21 03:43
    ========================================================= */
 
 window.PROJECTS = [
@@ -32,6 +32,27 @@ window.PROJECTS = [
         "url": "https://youtu.be/QFb2fEypdJc?si=tgIehYoa6dcivUgt",
         "poster": ""
       }
+    ]
+  },
+  {
+    "id": "brookesia-x",
+    "title": "BROOKESIA | 브루케시아 x 원지안",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/brookesia-x/still-7-mxw72f34.jpg",
+    "director": "유대얼",
+    "dp": "이혁",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35",
+    "stills": [
+      "images/brookesia-x/still-1-mxw72f34.jpg",
+      "images/brookesia-x/still-2-mxw72f34.jpg",
+      "images/brookesia-x/still-3-mxw72f34.jpg",
+      "images/brookesia-x/still-4-mxw72f34.jpg",
+      "images/brookesia-x/still-5-mxw72f34.jpg",
+      "images/brookesia-x/still-6-mxw72f34.jpg",
+      "images/brookesia-x/still-7-mxw72f34.jpg"
     ]
   },
   {
