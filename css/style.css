@@ -1140,7 +1140,7 @@ img.is-broken {
 }
 
 /* 프로젝트명 — 미디어(스틸·영상) 아래, 하단 크레딧 바로 위.
-   크레딧(13px)보다 살짝 큰 16px로 낮추고 제목 블록의 여백도 그에 맞춥니다. */
+   크레딧(13px)보다 눈에 잘 띄게 20px 세미볼드로 올리고 제목 블록의 여백도 그에 맞춥니다. */
 .project-head {
   max-width: 900px;
   margin-bottom: clamp(16px, 1.8vw, 24px);
@@ -1162,10 +1162,10 @@ img.is-broken {
 
 .project-title {
   font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 1.4;
+  font-size: 20px;
+  line-height: 1.35;
   letter-spacing: -0.005em;
-  font-weight: 400;
+  font-weight: 600;
   /* 로고의 시그니처 가운데 색(슬레이트 블루) — 검은 배경 위에서 로고와 톤을 이어 줍니다.
      검은 배경에 묻히지 않도록 같은 색감에서 명도만 한 단계 올린 값(#9db8c4)을 씁니다.
      원복하려면 이 한 줄만 지우면 됩니다. */
@@ -2065,7 +2065,7 @@ img.is-broken {
   }
 
   .project-title {
-    font-size: 15px;
+    font-size: 18px;
   }
 
   .project-modal {
@@ -2231,7 +2231,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-7");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-8");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2240,7 +2240,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-7");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-8");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
