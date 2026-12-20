@@ -495,6 +495,7 @@
 
   var root = null;
   var body = null;
+  var stillDrag = null; // 스틸 카드 드래그 앤 드롭 진행 상태
 
   function status(text, kind, spin) {
     S.status = text ? { text: text, kind: kind || "", spin: !!spin } : null;
@@ -765,6 +766,7 @@
   }
 
   function render() {
+    if (stillDrag) endStillDrag(null, false);
     renderBar();
     renderBanner();
     if (S.view === "login") renderLogin();
@@ -1186,10 +1188,13 @@
         var isCover = hasStillCover && src === info.src;
         return (
           '<li class="adm-still' + (isCover ? " is-cover" : "") + '" data-still-index="' + i + '">' +
+          '<div class="adm-still-head">' +
+          '<span class="adm-still-num" aria-hidden="true">' + (i + 1) + "</span>" +
           '<label class="adm-still-cover">' +
           '<input type="radio" name="coverStill" value="' + i + '" data-cover-radio="' + i + '"' +
           (isCover ? " checked" : "") + '> <span>썸네일</span></label>' +
-          '<div class="adm-still-thumb"><img src="' + esc(src) + '" alt=""></div>' +
+          "</div>" +
+          '<div class="adm-still-thumb" title="끌어서 순서 바꾸기"><img src="' + esc(src) + '" alt="" draggable="false"></div>' +
           '<input class="adm-input adm-input--sm" data-still-caption="' + i + '" placeholder="설명 (선택)" value="' +
           esc(stillCaption(s)) + '">' +
           '<div class="adm-still-actions">' +
@@ -1213,7 +1218,7 @@
       '<label class="adm-btn adm-btn-file">스틸 추가' +
       '<input type="file" accept="image/*" multiple data-file="stills" hidden></label>' +
       "</div>" +
-      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 가로형(16:9) · 세로형(9:16) · 4:5 등 어떤 비율이든 함께 올릴 수 있고, 올린 파일은 리사이즈·크롭 없이 원본 비율 그대로 저장·표시됩니다. 상세 화면은 위에서부터 순서대로이고, 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 번째 스틸)</p>'
+      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 가로형(16:9) · 세로형(9:16) · 4:5 등 어떤 비율이든 함께 올릴 수 있고, 올린 파일은 리사이즈·크롭 없이 원본 비율 그대로 저장·표시됩니다. 상세 화면은 위에서부터 순서대로이고, 카드를 마우스로 끌어다 순서를 바꿀 수 있습니다. 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 번째 스틸)</p>'
     );
   }
 
@@ -1350,7 +1355,7 @@
         "주소를 붙여넣으면 자동 인식"
       ) +
       sectionHTML("대표 이미지 (그리드 썸네일)", coverBlockHTML(d), "스틸 카드의 「썸네일」로 선택") +
-      sectionHTML("스틸 갤러리", stillsBlockHTML(d), "상세 화면에 순서대로") +
+      sectionHTML("스틸 갤러리", stillsBlockHTML(d), "끌어서 순서 변경 · 상세 화면에 순서대로") +
       sectionHTML(
         "Before / After (선택)",
         '<div class="adm-form-grid">' +
@@ -2077,6 +2082,194 @@
     refreshStills();
   }
 
+  /* ---------- 스틸 카드 드래그 앤 드롭 ----------
+     - 카드의 이미지·빈 영역을 잡고 끌면 순서를 바꿉니다. (마우스·펜)
+     - 라디오·삭제/화살표 버튼·설명 입력칸 등 컨트롤 위에서 시작한 입력은 건드리지 않습니다.
+     - 터치에서는 페이지 스크롤을 막지 않도록 기존 ↑ ↓ 버튼을 씁니다.
+     - 대표 썸네일(cover)과 영상 포스터(poster)는 스틸 경로로 기억하므로 순서를 바꿔도 그 스틸을 따라갑니다. */
+  function stillCardFromEvent(e) {
+    if (!e.target || !e.target.closest) return null;
+    if (e.target.closest("input, button, label, select, textarea, a, option")) return null;
+    var li = e.target.closest(".adm-still");
+    if (!li || !root || !root.contains(li)) return null;
+    var list = li.parentNode;
+    if (!list || list.id !== "adm-stills") return null;
+    return li;
+  }
+
+  function onStillPointerDown(e) {
+    if (!S.editing || stillDrag) return;
+    if (e.pointerType === "touch") return;
+    if (e.button !== 0) return;
+    var li = stillCardFromEvent(e);
+    if (!li) return;
+    var idx = parseInt(li.getAttribute("data-still-index"), 10);
+    if (isNaN(idx)) return;
+    stillDrag = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetX: 0,
+      offsetY: 0,
+      li: li,
+      from: idx,
+      active: false,
+      insertAt: idx,
+      ghost: null
+    };
+  }
+
+  function moveStillGhost(e) {
+    var drag = stillDrag;
+    if (!drag || !drag.ghost) return;
+    var x = e.clientX - drag.offsetX;
+    var y = e.clientY - drag.offsetY;
+    drag.ghost.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+  }
+
+  function clearStillDropMarks() {
+    qsa(".adm-still.is-drop-target, .adm-still.is-drop-before, .adm-still.is-drop-after").forEach(function (li) {
+      li.classList.remove("is-drop-target", "is-drop-before", "is-drop-after");
+    });
+  }
+
+  function updateStillDropTarget(e) {
+    var drag = stillDrag;
+    if (!drag || !drag.active) return;
+    var list = el("adm-stills");
+    if (!list) return;
+    clearStillDropMarks();
+    drag.insertAt = drag.from;
+    var cards = qsa(".adm-still", list).filter(function (n) {
+      return n !== drag.li;
+    });
+    if (!cards.length) return;
+
+    var best = null;
+    var bestDist = Infinity;
+    cards.forEach(function (li) {
+      var r = li.getBoundingClientRect();
+      var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
+      var dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+      var d = dx * dx + dy * dy;
+      if (d < bestDist) {
+        bestDist = d;
+        best = { li: li, rect: r };
+      }
+    });
+    if (!best) return;
+
+    var idx = parseInt(best.li.getAttribute("data-still-index"), 10);
+    if (isNaN(idx)) return;
+    // 카드의 왼쪽 절반에 있으면 그 카드 앞, 오른쪽 절반에 있으면 뒤에 놓습니다.
+    var after = e.clientX > best.rect.left + best.rect.width / 2;
+    drag.insertAt = after ? idx + 1 : idx;
+    var finalTo = drag.insertAt > drag.from ? drag.insertAt - 1 : drag.insertAt;
+    if (finalTo === drag.from) return; // 원래 자리 그대로
+    best.li.classList.add("is-drop-target", after ? "is-drop-after" : "is-drop-before");
+  }
+
+  function beginStillDrag(e) {
+    var drag = stillDrag;
+    if (!drag) return;
+    syncStillsFromDom();
+    var li = drag.li;
+    var rect = li.getBoundingClientRect();
+    if (!rect.width) {
+      stillDrag = null;
+      return;
+    }
+    drag.active = true;
+    drag.offsetX = drag.startX - rect.left;
+    drag.offsetY = drag.startY - rect.top;
+    li.classList.add("is-dragging");
+    if (root) root.classList.add("is-dragging-still");
+    try {
+      li.setPointerCapture(e.pointerId);
+    } catch (err) {
+      /* 포인터 캡처를 못 해도 document 리스너로 계속 동작합니다 */
+    }
+    if (window.getSelection) {
+      try {
+        window.getSelection().removeAllRanges();
+      } catch (err) {
+        /* noop */
+      }
+    }
+
+    var ghost = document.createElement("div");
+    ghost.className = "adm-still adm-still-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.style.width = rect.width + "px";
+    var img = li.querySelector(".adm-still-thumb img");
+    ghost.innerHTML =
+      '<div class="adm-still-head"><span class="adm-still-num">' + (drag.from + 1) + "</span></div>" +
+      '<div class="adm-still-thumb">' +
+      (img ? '<img src="' + esc(img.getAttribute("src") || "") + '" alt="" draggable="false">' : "") +
+      "</div>";
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+    moveStillGhost(e);
+  }
+
+  function onStillPointerMove(e) {
+    var drag = stillDrag;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      var dx = e.clientX - drag.startX;
+      var dy = e.clientY - drag.startY;
+      if (dx * dx + dy * dy < 25) return; // 5px 넘게 움직이면 드래그 시작
+      beginStillDrag(e);
+      if (!stillDrag || !stillDrag.active) return;
+    }
+    e.preventDefault();
+    moveStillGhost(e);
+    updateStillDropTarget(e);
+  }
+
+  function endStillDrag(e, dropped) {
+    var drag = stillDrag;
+    if (!drag) return;
+    if (e && e.pointerId !== drag.pointerId) return;
+    stillDrag = null;
+    if (!drag.active) return;
+    if (e) e.preventDefault();
+    clearStillDropMarks();
+    if (drag.li) {
+      drag.li.classList.remove("is-dragging");
+      try {
+        if (drag.li.releasePointerCapture) drag.li.releasePointerCapture(drag.pointerId);
+      } catch (err) {
+        /* noop */
+      }
+    }
+    if (root) root.classList.remove("is-dragging-still");
+    if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+    if (!dropped) return;
+
+    var to = drag.insertAt > drag.from ? drag.insertAt - 1 : drag.insertAt;
+    var arr = S.editing && S.editing.draft && S.editing.draft.stills;
+    if (!Array.isArray(arr) || !arr[drag.from]) return;
+    if (to < 0) to = 0;
+    if (to > arr.length - 1) to = arr.length - 1;
+    if (to === drag.from) return;
+    syncStillsFromDom();
+    var moved = arr.splice(drag.from, 1)[0];
+    arr.splice(to, 0, moved);
+    // 영상 포스터·대표 썸네일은 스틸 경로로 기억하므로 순서를 바꿔도 그 스틸을 그대로 따라갑니다.
+    refreshStills();
+  }
+
+  function onStillPointerUp(e) {
+    if (!stillDrag || e.pointerId !== stillDrag.pointerId) return;
+    endStillDrag(e, true);
+  }
+
+  function onStillPointerCancel(e) {
+    if (!stillDrag || e.pointerId !== stillDrag.pointerId) return;
+    endStillDrag(e, false);
+  }
+
   function switchTab(view) {
     if (S.view === view) return;
     if (S.editing) {
@@ -2521,6 +2714,11 @@
   function onKeyDown(e) {
     if (!S.open) return;
     if (e.key === "Escape") {
+      if (stillDrag) {
+        e.preventDefault();
+        endStillDrag(null, false);
+        return;
+      }
       if (S.dialog) {
         e.preventDefault();
         answerDialog(false);
@@ -2630,6 +2828,13 @@
     root.addEventListener("click", onClick);
     root.addEventListener("change", onChange);
     root.addEventListener("input", onInput);
+    root.addEventListener("pointerdown", onStillPointerDown);
+    document.addEventListener("pointermove", onStillPointerMove);
+    document.addEventListener("pointerup", onStillPointerUp);
+    document.addEventListener("pointercancel", onStillPointerCancel);
+    window.addEventListener("blur", function () {
+      if (stillDrag) endStillDrag(null, false);
+    });
     document.addEventListener("keydown", onKeyDown);
     window.addEventListener("hashchange", syncRoute);
     window.addEventListener("beforeunload", function (e) {

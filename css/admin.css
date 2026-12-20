@@ -938,12 +938,52 @@
 }
 
 .adm-still {
+  position: relative;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: var(--bg-soft);
   padding: 7px;
   display: grid;
   gap: 7px;
+  /* 카드의 이미지·빈 영역을 잡고 끌어서 순서를 바꿀 수 있습니다. */
+  cursor: grab;
+  transition: border-color 0.15s var(--ease), opacity 0.15s var(--ease);
+}
+
+.adm-still .adm-input {
+  cursor: text;
+}
+
+.adm-still-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 18px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.adm-still-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.adm-still.is-cover .adm-still-num {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .adm-still-thumb {
@@ -951,6 +991,9 @@
   border: 1px solid var(--line-soft);
   border-radius: 1px;
   background: #000000;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .adm-still-thumb img {
@@ -961,6 +1004,68 @@
   aspect-ratio: auto 16 / 9;
   max-height: 320px;
   object-fit: contain;
+  /* 이미지 자체의 기본 드래그(고스트)를 막고 카드 드래그로 이어지게 합니다. */
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+/* 드래그 중인 카드 — 원래 자리에 반투명하게 남아 위치를 알려 줍니다. */
+.adm-still.is-dragging {
+  opacity: 0.38;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.4);
+  cursor: grabbing;
+}
+
+.is-dragging-still,
+.is-dragging-still * {
+  cursor: grabbing !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* 놓을 위치 강조 + 카드 앞/뒤 삽입선 */
+.adm-still.is-drop-target {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.adm-still.is-drop-before::before,
+.adm-still.is-drop-after::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  border-radius: 2px;
+  background: #ecebe8;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+.adm-still.is-drop-before::before {
+  left: -7px;
+}
+
+.adm-still.is-drop-after::after {
+  right: -7px;
+}
+
+/* 손가락을 따라다니는 복사 카드 */
+.adm-still-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  transform: translate3d(-9999px, -9999px, 0);
+  will-change: transform;
+  cursor: grabbing;
 }
 
 .adm-still-actions {
