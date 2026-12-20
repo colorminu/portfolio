@@ -102,7 +102,7 @@ window.PROJECTS = [
     "cover": "images/bumjin-mv/still-3-mxw4kgsf.jpg",
     "director": "김홍기",
     "dp": "김홍기",
-    "colorist": "Seong Minwoo",
+    "colorist": "성민우",
     "shotBy": "RED V-Raptor · Camcorder",
     "stills": [
       "images/bumjin-mv/still-1-mxw4kgsf.jpg",
@@ -158,7 +158,7 @@ window.PROJECTS = [
     "cover": "images/fino/still-3-mxw4kgsf.jpg",
     "director": "김하민",
     "dp": "박상규",
-    "colorist": "Seong Minwoo",
+    "colorist": "성민우",
     "shotBy": "Alexa 35",
     "stills": [
       "images/fino/still-1-mxw4kgsf.jpg",
@@ -179,7 +179,7 @@ window.PROJECTS = [
     "cover": "images/work-saok/still-1-mxw37ij8.jpg",
     "director": "조창근",
     "dp": "이도훈",
-    "colorist": "Seong Minwoo",
+    "colorist": "성민우",
     "shotBy": "Alexa Mini",
     "keyword": "#한국종합예술학교 전문사 고급WS 장편",
     "stills": [
@@ -241,7 +241,7 @@ window.PROJECTS = [
     "cover": "images/park-bom-i-feat-dawn-m-v/still-2-mxw27zvm.jpg",
     "director": "김기원",
     "dp": "김홍기",
-    "colorist": "Seong Minwoo",
+    "colorist": "성민우",
     "shotBy": "Alexa Mini LF · RED Komodo",
     "stills": [
       "images/park-bom-i-feat-dawn-m-v/still-1-mxw27zvm.jpg",

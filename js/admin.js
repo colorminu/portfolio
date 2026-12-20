@@ -1010,6 +1010,10 @@
     return txt((S.cfg && S.cfg.name) || (window.SITE && window.SITE.name)) || "Seong Minwoo";
   }
 
+  /* 새 작업물을 추가할 때 「컬러리스트」 입력칸에 미리 채워 두는 기본값 (한글 이름).
+     기존 작업물을 수정할 때는 저장된 colorist 값을 그대로 불러옵니다. */
+  var NEW_PROJECT_COLORIST = "성민우";
+
   function emptyDraft() {
     return {
       id: "",
@@ -1023,7 +1027,7 @@
       director: "",
       dp: "",
       published: true,
-      colorist: defaultColorist(),
+      colorist: NEW_PROJECT_COLORIST,
       shotBy: "",
       keyword: "",
       stills: [],
@@ -1326,7 +1330,7 @@
         '<p class="adm-hint">Work 필터에 이 이름으로 표시됩니다.</p></div>' +
         fieldHTML({ label: "Director (감독)", name: "director", value: d.director, placeholder: "선택 — 없으면 비워두세요" }) +
         fieldHTML({ label: "DP (촬영감독)", name: "dp", value: d.dp, placeholder: "선택 — 없으면 비워두세요" }) +
-        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: Seong Minwoo", hint: "상세 하단 크레딧 1줄(Director · DP 뒤)에 표시됩니다. 비우면 생략됩니다" }) +
+        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: 성민우", hint: "상세 하단 크레딧 1줄(Director · DP 뒤)에 표시됩니다. 비우면 생략됩니다" }) +
         fieldHTML({ label: "Shot by (촬영)", name: "shotBy", value: d.shotBy, placeholder: "예: ARRI Alexa 35 · Sony VENICE 2" }) +
         fieldHTML({ label: "Keyword", name: "keyword", value: d.keyword, placeholder: "#청량한 #필름톤 #뷰티", hint: "상세 하단 크레딧 마지막 줄에 해시태그 그대로 표시됩니다" }) +
         '<div class="adm-field"><label class="adm-label" for="adm-id">주소용 이름 (id)</label>' +
