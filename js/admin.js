@@ -1189,7 +1189,15 @@
         return (
           '<li class="adm-still' + (isCover ? " is-cover" : "") + '" data-still-index="' + i + '">' +
           '<div class="adm-still-head">' +
+          '<span class="adm-still-lead">' +
           '<span class="adm-still-num" aria-hidden="true">' + (i + 1) + "</span>" +
+          '<span class="adm-still-handle" role="img" aria-label="끌어서 순서 바꾸기" title="⠿ 핸들을 잡고 끌어서 순서 바꾸기">' +
+          '<svg viewBox="0 0 10 16" aria-hidden="true" focusable="false">' +
+          '<circle cx="2.5" cy="2.5" r="1.45"/><circle cx="7.5" cy="2.5" r="1.45"/>' +
+          '<circle cx="2.5" cy="8" r="1.45"/><circle cx="7.5" cy="8" r="1.45"/>' +
+          '<circle cx="2.5" cy="13.5" r="1.45"/><circle cx="7.5" cy="13.5" r="1.45"/>' +
+          "</svg></span>" +
+          "</span>" +
           '<label class="adm-still-cover">' +
           '<input type="radio" name="coverStill" value="' + i + '" data-cover-radio="' + i + '"' +
           (isCover ? " checked" : "") + '> <span>썸네일</span></label>' +
@@ -1218,7 +1226,7 @@
       '<label class="adm-btn adm-btn-file">스틸 추가' +
       '<input type="file" accept="image/*" multiple data-file="stills" hidden></label>' +
       "</div>" +
-      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 가로형(16:9) · 세로형(9:16) · 4:5 등 어떤 비율이든 함께 올릴 수 있고, 올린 파일은 리사이즈·크롭 없이 원본 비율 그대로 저장·표시됩니다. 상세 화면은 위에서부터 순서대로이고, 카드를 마우스로 끌어다 순서를 바꿀 수 있습니다. 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 번째 스틸)</p>'
+      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 가로형(16:9) · 세로형(9:16) · 4:5 등 어떤 비율이든 함께 올릴 수 있고, 올린 파일은 리사이즈·크롭 없이 원본 비율 그대로 저장·표시됩니다. 상세 화면은 위에서부터 순서대로이고, 카드를 마우스로 끌어다 순서를 바꿀 수 있습니다. 폰·아이패드에서는 카드 위의 <b>⠿ 핸들</b>을 손가락으로 잡고 끌면 순서가 바뀝니다. (핸들 바깥을 훑으면 평소처럼 스크롤됩니다.) 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 번째 스틸)</p>'
     );
   }
 
@@ -1355,7 +1363,7 @@
         "주소를 붙여넣으면 자동 인식"
       ) +
       sectionHTML("대표 이미지 (그리드 썸네일)", coverBlockHTML(d), "스틸 카드의 「썸네일」로 선택") +
-      sectionHTML("스틸 갤러리", stillsBlockHTML(d), "끌어서 순서 변경 · 상세 화면에 순서대로") +
+      sectionHTML("스틸 갤러리", stillsBlockHTML(d), "⠿ 핸들 끌어서 순서 변경 · 상세 화면에 순서대로") +
       sectionHTML(
         "Before / After (선택)",
         '<div class="adm-form-grid">' +
@@ -2083,10 +2091,19 @@
   }
 
   /* ---------- 스틸 카드 드래그 앤 드롭 ----------
-     - 카드의 이미지·빈 영역을 잡고 끌면 순서를 바꿉니다. (마우스·펜)
+     - 데스크톱(마우스·펜): 카드의 이미지·빈 영역 어디를 잡고 끌어도 순서를 바꿉니다.
+     - 터치(폰·아이패드): 카드 상단의 전용 핸들(⠿, touch-action:none)을 잡았을 때만 드래그합니다.
+       그래서 카드 나머지 영역(이미지·설명칸)을 훑으면 평소처럼 페이지가 스크롤됩니다.
      - 라디오·삭제/화살표 버튼·설명 입력칸 등 컨트롤 위에서 시작한 입력은 건드리지 않습니다.
-     - 터치에서는 페이지 스크롤을 막지 않도록 기존 ↑ ↓ 버튼을 씁니다.
      - 대표 썸네일(cover)과 영상 포스터(poster)는 스틸 경로로 기억하므로 순서를 바꿔도 그 스틸을 따라갑니다. */
+  function stillHandleFromEvent(e) {
+    if (!e.target || !e.target.closest) return null;
+    var h = e.target.closest(".adm-still-handle");
+    if (!h || !root || !root.contains(h)) return null;
+    if (h.closest("input, button, label, select, textarea, a, option")) return null;
+    return h;
+  }
+
   function stillCardFromEvent(e) {
     if (!e.target || !e.target.closest) return null;
     if (e.target.closest("input, button, label, select, textarea, a, option")) return null;
@@ -2099,14 +2116,18 @@
 
   function onStillPointerDown(e) {
     if (!S.editing || stillDrag) return;
-    if (e.pointerType === "touch") return;
-    if (e.button !== 0) return;
+    var isTouch = e.pointerType === "touch";
+    var handle = stillHandleFromEvent(e);
+    // 터치는 전용 핸들(⠿)을 잡았을 때만 드래그합니다. 나머지 영역은 브라우저 기본 스크롤에 맡깁니다.
+    if (isTouch && !handle) return;
+    if (!isTouch && e.button !== 0) return;
     var li = stillCardFromEvent(e);
     if (!li) return;
     var idx = parseInt(li.getAttribute("data-still-index"), 10);
     if (isNaN(idx)) return;
     stillDrag = {
       pointerId: e.pointerId,
+      pointerType: e.pointerType || "mouse",
       startX: e.clientX,
       startY: e.clientY,
       offsetX: 0,
@@ -2117,6 +2138,11 @@
       insertAt: idx,
       ghost: null
     };
+    if (isTouch) {
+      // 핸들은 touch-action: none 이라 손가락으로 잡는 순간 바로 들리고 페이지가 스크롤되지 않습니다.
+      if (e.cancelable) e.preventDefault();
+      beginStillDrag(e);
+    }
   }
 
   function moveStillGhost(e) {
@@ -2129,8 +2155,20 @@
 
   function clearStillDropMarks() {
     qsa(".adm-still.is-drop-target, .adm-still.is-drop-before, .adm-still.is-drop-after").forEach(function (li) {
-      li.classList.remove("is-drop-target", "is-drop-before", "is-drop-after");
+      li.classList.remove("is-drop-target", "is-drop-before", "is-drop-after", "is-drop-vert");
     });
+  }
+
+  /* 지금 배치가 1열(세로)인지 확인합니다. */
+  function stillSingleColumn(list) {
+    var cards = qsa(".adm-still", list);
+    if (cards.length < 2) return true;
+    var top0 = cards[0].getBoundingClientRect().top;
+    var sameRow = 0;
+    for (var i = 0; i < cards.length; i++) {
+      if (Math.abs(cards[i].getBoundingClientRect().top - top0) < 4) sameRow++;
+    }
+    return sameRow < 2;
   }
 
   function updateStillDropTarget(e) {
@@ -2146,6 +2184,7 @@
     if (!cards.length) return;
 
     var best = null;
+    var bestRect = null;
     var bestDist = Infinity;
     cards.forEach(function (li) {
       var r = li.getBoundingClientRect();
@@ -2154,19 +2193,39 @@
       var d = dx * dx + dy * dy;
       if (d < bestDist) {
         bestDist = d;
-        best = { li: li, rect: r };
+        best = li;
+        bestRect = r;
       }
     });
-    if (!best) return;
+    if (!best || !bestRect) return;
 
-    var idx = parseInt(best.li.getAttribute("data-still-index"), 10);
+    var idx = parseInt(best.getAttribute("data-still-index"), 10);
     if (isNaN(idx)) return;
-    // 카드의 왼쪽 절반에 있으면 그 카드 앞, 오른쪽 절반에 있으면 뒤에 놓습니다.
-    var after = e.clientX > best.rect.left + best.rect.width / 2;
+
+    // 앞/뒤 판정 — 세로(1열)든 가로(2열 이상)든 배치에 맞게:
+    // · 1열: 위/아래 높이만 비교 (삽입선은 카드 위·아래 가로선)
+    // · 2열 이상: 같은 줄에 있으면 왼쪽/오른쪽 절반, 줄 위·아래로 벗어나면 위/아래 기준 (가로선)
+    var after;
+    var vertLine;
+    if (stillSingleColumn(list)) {
+      after = e.clientY > bestRect.top + bestRect.height / 2;
+      vertLine = true;
+    } else if (e.clientY >= bestRect.top && e.clientY <= bestRect.bottom) {
+      after = e.clientX > bestRect.left + bestRect.width / 2;
+      vertLine = false;
+    } else if (e.clientY < bestRect.top) {
+      after = false;
+      vertLine = true;
+    } else {
+      after = true;
+      vertLine = true;
+    }
+
     drag.insertAt = after ? idx + 1 : idx;
     var finalTo = drag.insertAt > drag.from ? drag.insertAt - 1 : drag.insertAt;
     if (finalTo === drag.from) return; // 원래 자리 그대로
-    best.li.classList.add("is-drop-target", after ? "is-drop-after" : "is-drop-before");
+    best.classList.add("is-drop-target", after ? "is-drop-after" : "is-drop-before");
+    if (vertLine) best.classList.add("is-drop-vert");
   }
 
   function beginStillDrag(e) {

@@ -964,6 +964,13 @@
   user-select: none;
 }
 
+.adm-still-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .adm-still-num {
   display: inline-flex;
   align-items: center;
@@ -984,6 +991,52 @@
 .adm-still.is-cover .adm-still-num {
   color: var(--text);
   border-color: rgba(255, 255, 255, 0.34);
+}
+
+/* 스틸 카드 전용 드래그 핸들(⠿) — 터치(폰·아이패드)에서 이 핸들을 잡고 끌면 드래그,
+   touch-action: none 이라 핸들 위에서 손가락을 움직여도 페이지가 스크롤되지 않습니다.
+   핸들 바깥(이미지·설명칸)은 평소처럼 페이지 스크롤입니다. */
+.adm-still-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  margin: -4px 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--dim);
+  cursor: grab;
+  touch-action: none;
+  -ms-touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+
+.adm-still-handle svg {
+  display: block;
+  width: 10px;
+  height: 16px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.adm-still-handle:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.adm-still-handle:active,
+.adm-still.is-dragging .adm-still-handle {
+  cursor: grabbing;
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .adm-still-thumb {
@@ -1050,6 +1103,22 @@
 
 .adm-still.is-drop-after::after {
   right: -7px;
+}
+
+/* 1열(세로) 배치이거나 카드 위·아래 칸 경계로 넘어갈 때는 가로 삽입선으로 보여 줍니다. */
+.adm-still.is-drop-vert.is-drop-before::before,
+.adm-still.is-drop-vert.is-drop-after::after {
+  top: -6px;
+  bottom: auto;
+  left: 2px;
+  right: 2px;
+  width: auto;
+  height: 3px;
+}
+
+.adm-still.is-drop-vert.is-drop-after::after {
+  top: auto;
+  bottom: -6px;
 }
 
 /* 손가락을 따라다니는 복사 카드 */
@@ -1352,6 +1421,18 @@
 
   .adm-status {
     bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  /* 폰에서는 핸들을 손가락으로 잡기 좋게 조금 더 크게 */
+  .adm-still-handle {
+    width: 34px;
+    height: 32px;
+    margin: -6px 0;
+  }
+
+  .adm-still-handle svg {
+    width: 12px;
+    height: 18px;
   }
 }
 
