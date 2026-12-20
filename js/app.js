@@ -213,6 +213,13 @@
       return p && has(p.title) && p.published !== false;
     });
 
+    // 상단 고정(pinned: true) 작업물은 카테고리 필터와 무관하게 항상 맨 앞에 배치합니다.
+    // (고정끼리 / 미고정끼리 각 그룹 안의 순서는 projects.js 순서 그대로 유지)
+    // 공개 화면에는 고정 표시·배지를 붙이지 않고 이미지만 깔끔하게 보여 줍니다.
+    PROJECTS = PROJECTS.filter(function (p) { return p.pinned === true; }).concat(
+      PROJECTS.filter(function (p) { return p.pinned !== true; })
+    );
+
     state.baseTitle = document.title;
     state.view = readStoredView();
 

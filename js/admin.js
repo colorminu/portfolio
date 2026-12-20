@@ -216,6 +216,22 @@
     ].join("\n");
   }
 
+  /* 상단 고정(pinned) — pinned === true 일 때만 고정으로 취급합니다. */
+  function isPinned(p) {
+    return !!(p && p.pinned === true);
+  }
+
+  /* 고정된 작업물을 항상 목록 맨 앞으로 모읍니다. (고정끼리 / 미고정끼리 각 그룹 안의 순서는 그대로 유지) */
+  function sortProjectsPinned(list) {
+    if (!Array.isArray(list)) return list;
+    var pinned = [];
+    var rest = [];
+    list.forEach(function (p) {
+      (isPinned(p) ? pinned : rest).push(p);
+    });
+    return pinned.concat(rest);
+  }
+
   function normalizeProject(p) {
     p = p || {};
     var out = {};
@@ -226,6 +242,8 @@
     out.title = txt(p.title);
     // 공개 여부 — published === false 일 때만 비공개. 값이 없으면 공개(true)로 취급합니다.
     out.published = p.published === false ? false : true;
+    // 상단 고정 — pinned === true 일 때만 저장합니다. (고정하지 않으면 필드를 생략)
+    if (p.pinned === true) out.pinned = true;
     if (txt(p.client)) out.client = txt(p.client); // 예전 데이터 호환용 — 화면·폼에는 더 이상 쓰지 않습니다.
     if (txt(p.category)) out.category = txt(p.category);
     if (y) out.year = /^\d+$/.test(y) ? parseInt(y, 10) : y;
@@ -498,6 +516,7 @@
   var root = null;
   var body = null;
   var stillDrag = null; // 스틸 카드 드래그 앤 드롭 진행 상태
+  var projectDrag = null; // 작업물 목록 행 드래그 앤 드롭 진행 상태
 
   function status(text, kind, spin) {
     S.status = text ? { text: text, kind: kind || "", spin: !!spin } : null;
@@ -769,6 +788,7 @@
 
   function render() {
     if (stillDrag) endStillDrag(null, false);
+    if (projectDrag) endProjectDrag(null, false);
     renderBar();
     renderBanner();
     if (S.view === "login") renderLogin();
@@ -907,13 +927,26 @@
 
   function thumbHTML(src) {
     return src
-      ? '<div class="adm-thumb"><img src="' + esc(src) + '" alt=""></div>'
+      ? '<div class="adm-thumb"><img src="' + esc(src) + '" alt="" draggable="false"></div>'
       : '<div class="adm-thumb adm-thumb--empty"></div>';
   }
 
-  function workRowHTML(p, i, total) {
+  /* 작업물 행 왼쪽의 드래그 핸들(⠿) — 스틸 카드 핸들과 같은 6점 아이콘입니다. */
+  function dragHandleHTML() {
+    return (
+      '<span class="adm-row-handle" role="img" aria-label="끌어서 순서 바꾸기" title="⠿ 핸들을 잡고 끌어서 순서 바꾸기">' +
+      '<svg viewBox="0 0 10 16" aria-hidden="true" focusable="false">' +
+      '<circle cx="2.5" cy="2.5" r="1.45"/><circle cx="7.5" cy="2.5" r="1.45"/>' +
+      '<circle cx="2.5" cy="8" r="1.45"/><circle cx="7.5" cy="8" r="1.45"/>' +
+      '<circle cx="2.5" cy="13.5" r="1.45"/><circle cx="7.5" cy="13.5" r="1.45"/>' +
+      "</svg></span>"
+    );
+  }
+
+  function workRowHTML(p, i, total, canUp, canDown) {
     var wide = txt(p.size).toLowerCase() === "wide";
     var pub = p.published !== false;
+    var pinned = isPinned(p);
     var stills = Array.isArray(p.stills) ? p.stills.length : 0;
     var meta = [txt(p.category), txt(p.year)].filter(function (s) { return s; }).join(" · ");
     var vids = normalizeProject(p).videos || [];
@@ -922,20 +955,26 @@
       .join(" · ");
 
     return (
-      '<li class="adm-row' + (pub ? "" : " adm-row--private") + '" data-index="' + i + '">' +
+      '<li class="adm-row adm-item' + (pub ? "" : " adm-row--private") + (pinned ? " adm-row--pinned" : "") +
+      '" data-index="' + i + '" data-pinned="' + (pinned ? "1" : "0") + '" data-id="' + esc(txt(p.id)) + '">' +
+      dragHandleHTML() +
       thumbHTML(txt(p.cover)) +
       '<div class="adm-row-main">' +
       '<div class="adm-row-title">' + esc(txt(p.title) || "(제목 없음)") +
+      (pinned ? '<span class="adm-badge adm-badge--pinned">📌 고정됨</span>' : "") +
       '<span class="adm-badge' + (wide ? " adm-badge--wide" : "") + '">' + (wide ? "와이드 2칸" : "보통") + "</span>" +
       '<span class="adm-badge ' + (pub ? "adm-badge--public" : "adm-badge--private") + '">' + (pub ? "공개" : "비공개") + "</span>" +
       "</div>" +
       '<div class="adm-row-meta">' + esc(meta || "카테고리 없음") + (tail ? " — " + esc(tail) : "") + "</div>" +
       "</div>" +
       '<div class="adm-row-actions">' +
+      '<button type="button" class="adm-icon-btn adm-icon-btn--pin' + (pinned ? " is-pinned" : "") +
+      '" data-act="toggle-pin" data-i="' + i + '" aria-pressed="' + (pinned ? "true" : "false") +
+      '" aria-label="' + (pinned ? "상단 고정 해제" : "상단에 고정") + '" title="' + (pinned ? "상단 고정 해제" : "📌 상단에 고정") + '">📌</button>' +
       '<button type="button" class="adm-icon-btn" data-act="up" data-i="' + i + '" aria-label="위로"' +
-      (i === 0 ? " disabled" : "") + ">↑</button>" +
+      ((canUp === undefined ? i === 0 : !canUp) ? " disabled" : "") + ">↑</button>" +
       '<button type="button" class="adm-icon-btn" data-act="down" data-i="' + i + '" aria-label="아래로"' +
-      (i === total - 1 ? " disabled" : "") + ">↓</button>" +
+      ((canDown === undefined ? i === total - 1 : !canDown) ? " disabled" : "") + ">↓</button>" +
       '<button type="button" class="adm-icon-btn adm-icon-btn--text adm-icon-btn--publish" data-act="toggle-publish" data-i="' + i + '" title="' + (pub ? "비공개로 전환" : "공개로 전환") + '">' + (pub ? "비공개로" : "공개로") + "</button>" +
       '<button type="button" class="adm-icon-btn adm-icon-btn--text" data-act="edit" data-i="' + i + '">수정</button>' +
       '<button type="button" class="adm-icon-btn adm-icon-btn--text adm-icon-btn--del" data-act="del" data-i="' + i + '">삭제</button>' +
@@ -970,18 +1009,36 @@
   }
 
   function renderWork() {
-    var rows = S.projects.map(function (p, i) {
-      return workRowHTML(p, i, S.projects.length);
-    }).join("");
+    var projects = S.projects;
+    var pinnedCount = projects.filter(isPinned).length;
+    var rows = projects
+      .map(function (p, i) {
+        var pinned = isPinned(p);
+        var html = "";
+        if (i === 0 && pinnedCount > 0) {
+          html += '<li class="adm-list-sep adm-list-sep--pin" aria-hidden="true"><span>📌 상단 고정</span></li>';
+        }
+        if (i === pinnedCount && pinnedCount > 0 && pinnedCount < projects.length) {
+          html += '<li class="adm-list-sep" aria-hidden="true"><span>작업물</span></li>';
+        }
+        var canUp = i > 0 && isPinned(projects[i - 1]) === pinned;
+        var canDown = i < projects.length - 1 && isPinned(projects[i + 1]) === pinned;
+        html += workRowHTML(p, i, projects.length, canUp, canDown);
+        return html;
+      })
+      .join("");
 
-    var privateCount = S.projects.filter(function (p) { return p && p.published === false; }).length;
+    var privateCount = projects.filter(function (p) { return p && p.published === false; }).length;
 
     body.innerHTML =
       '<div class="adm-page">' +
       '<div class="adm-page-head">' +
       "<div>" +
       '<h1 class="adm-h1">작업물</h1>' +
-      '<p class="adm-lead">' + S.projects.length + "개" + (privateCount ? " · 비공개 " + privateCount + "개" : "") + " · 위에서부터 사이트에 나오는 순서입니다.</p>" +
+      '<p class="adm-lead">' + projects.length + "개" +
+      (pinnedCount ? " · 고정 " + pinnedCount + "개" : "") +
+      (privateCount ? " · 비공개 " + privateCount + "개" : "") +
+      " · 위에서부터 사이트에 나오는 순서입니다.</p>" +
       repoLineHTML() +
       "</div>" +
       '<button type="button" class="adm-btn adm-btn-primary" data-act="new">+ 새 프로젝트 추가</button>' +
@@ -989,7 +1046,7 @@
       (rows
         ? '<ul class="adm-list">' + rows + "</ul>"
         : '<div class="adm-empty">아직 등록된 작업물이 없습니다.<br>「+ 새 프로젝트 추가」로 첫 작업물을 올려 보세요.</div>') +
-      '<p class="adm-hint" style="margin-top:16px">순서는 ↑ ↓ 로 바꿉니다. 수정·삭제·순서 변경은 아래 「사이트에 반영」을 눌러야 실제 사이트에 저장됩니다.</p>' +
+      '<p class="adm-hint" style="margin-top:16px">순서는 행을 마우스로 끌어다 놓거나 ↑ ↓ 버튼으로 바꿉니다. 폰·아이패드에서는 행 왼쪽의 <b>⠿ 핸들</b>을 손가락으로 잡고 끌면 바뀝니다. <b>📌</b> 로 상단 고정한 작업물은 맨 위에 「고정됨」 배지와 함께 모이고, 드래그·↑↓는 고정끼리 / 고정 안 한 작업물끼리 각각 안에서 움직입니다. 수정·삭제·순서 변경은 아래 「사이트에 반영」을 눌러야 실제 사이트에 저장됩니다.</p>' +
       "</div>" +
       saveBarHTML();
   }
@@ -1036,6 +1093,7 @@
       dp: "",
       di: NEW_PROJECT_DI,
       published: true,
+      pinned: false,
       colorist: NEW_PROJECT_COLORIST,
       shotBy: "",
       keyword: "",
@@ -1300,6 +1358,7 @@
 
   function publishSectionHTML(d) {
     var pub = d.published !== false;
+    var pinned = d.pinned === true;
     return (
       '<section class="adm-section adm-publish" aria-labelledby="adm-publish-title">' +
       '<div class="adm-section-head"><h2 class="adm-section-title" id="adm-publish-title">공개 설정</h2>' +
@@ -1311,9 +1370,12 @@
       '<label class="adm-radio adm-radio--private' + (pub ? "" : " is-checked") + '">' +
       '<input type="radio" name="published" value="false"' + (pub ? "" : " checked") + '> 비공개 ' +
       '<small>공개 사이트에서 숨김</small></label>' +
-      '</div>' +
-      '<p class="adm-hint" style="margin-top:10px">비공개로 두면 방문자에게는 보이지 않고, 관리자 목록에만 남아 나중에 다시 공개할 수 있습니다.</p>' +
-      '</section>'
+      "</div>" +
+      '<label class="adm-check adm-check--pin' + (pinned ? " is-checked" : "") + '">' +
+      '<input type="checkbox" name="pinned"' + (pinned ? " checked" : "") + '> ' +
+      "<span>📌 상단 고정 <small>공개 Work 목록의 맨 앞에 항상 먼저 표시</small></span></label>" +
+      '<p class="adm-hint" style="margin-top:10px">비공개로 두면 방문자에게는 보이지 않고, 관리자 목록에만 남아 나중에 다시 공개할 수 있습니다. 「상단 고정」을 켜면 목록의 「📌」 버튼과 똑같이 고정됩니다.</p>' +
+      "</section>"
     );
   }
 
@@ -1550,6 +1612,9 @@
     var pubEl = f.querySelector('input[name="published"]:checked');
     d.published = !(pubEl && pubEl.value === "false");
 
+    var pinEl = f.querySelector('input[name="pinned"]');
+    d.pinned = !!(pinEl && pinEl.checked);
+
     var idEl = f.querySelector('[name="id"]');
     d.id = txt(idEl && idEl.value).toLowerCase();
 
@@ -1582,6 +1647,7 @@
       id: d.id,
       title: d.title,
       published: d.published,
+      pinned: !!d.pinned,
       client: d.client,
       category: d.category,
       year: d.year,
@@ -1601,8 +1667,16 @@
       note: d.note
     });
 
-    if (S.editing.isNew) S.projects.unshift(project);
-    else S.projects[S.editing.index] = project;
+    if (S.editing.isNew) {
+      // 새 작업물은 고정 그룹이 있으면 고정 그룹 끝, 없으면 일반 그룹 맨 앞에 넣습니다.
+      var at = 0;
+      while (at < S.projects.length && isPinned(S.projects[at])) at++;
+      S.projects.splice(at, 0, project);
+    } else {
+      S.projects[S.editing.index] = project;
+      // 편집하며 상단 고정을 켜거나 끈 경우에도 고정된 작업물은 맨 위에 모읍니다.
+      S.projects = sortProjectsPinned(S.projects);
+    }
 
     S.dirty.projects = true;
     S.editing = null;
@@ -1890,9 +1964,11 @@
     if (!projects) projects = clone(window.PROJECTS || []);
     if (!cfg) cfg = clone(window.SITE || {});
 
-    S.projects = (projects || []).filter(function (p) {
-      return p && txt(p.title);
-    });
+    S.projects = sortProjectsPinned(
+      (projects || []).filter(function (p) {
+        return p && txt(p.title);
+      })
+    );
     S.cfg = cfg || {};
     if (S.conn) {
       S.cfg.github = { owner: S.conn.owner, repo: S.conn.repo, branch: S.conn.branch };
@@ -2007,7 +2083,9 @@
     S.editing = null;
     if (S.demo) {
       S.cfg = clone(window.SITE || {});
-      S.projects = (clone(window.PROJECTS) || []).filter(function (p) { return p && txt(p.title); });
+      S.projects = sortProjectsPinned(
+        (clone(window.PROJECTS) || []).filter(function (p) { return p && txt(p.title); })
+      );
       S.files = {};
       S.dirty = { projects: false, site: false };
       S.aboutImages = {
@@ -2084,6 +2162,8 @@
   function moveProject(i, delta) {
     var j = i + delta;
     if (j < 0 || j >= S.projects.length) return;
+    // 고정된 작업물과 일반 작업물은 섞이지 않습니다. (그룹 경계는 넘지 않음)
+    if (isPinned(S.projects[i]) !== isPinned(S.projects[j])) return;
     var tmp = S.projects[i];
     S.projects[i] = S.projects[j];
     S.projects[j] = tmp;
@@ -2343,6 +2423,224 @@
     endStillDrag(e, false);
   }
 
+  /* ---------- 작업물 목록 행 드래그 앤 드롭 ----------
+     - 데스크톱(마우스·펜): 행의 빈 영역·썸네일(버튼·링킬 제외)을 잡고 끌어 순서를 바꿉니다.
+     - 터치(폰·아이패드): 행 왼쪽의 전용 핸들(⠿, touch-action:none)을 잡았을 때만 드래그합니다.
+     - 고정(📌)된 작업물끼리 / 미고정 작업물끼리 각 그룹 안에서만 순서를 바꿉니다. (그룹 경계는 넘지 않음) */
+  function projectHandleFromEvent(e) {
+    if (!e.target || !e.target.closest) return null;
+    var h = e.target.closest(".adm-row-handle");
+    if (!h || !root || !root.contains(h)) return null;
+    if (h.closest("input, button, label, select, textarea, a, option")) return null;
+    return h;
+  }
+
+  function projectRowFromEvent(e) {
+    if (!e.target || !e.target.closest) return null;
+    if (e.target.closest("input, button, label, select, textarea, a, option")) return null;
+    var li = e.target.closest(".adm-row");
+    if (!li || !root || !root.contains(li)) return null;
+    var list = li.parentNode;
+    if (!list || !list.classList || !list.classList.contains("adm-list")) return null;
+    if (li.classList.contains("adm-row-ghost")) return null;
+    return li;
+  }
+
+  function onProjectPointerDown(e) {
+    if (S.view !== "work" || S.editing || projectDrag || stillDrag) return;
+    var isTouch = e.pointerType === "touch";
+    var handle = projectHandleFromEvent(e);
+    // 터치는 전용 핸들(⠿)을 잡았을 때만 드래그합니다. 나머지 영역은 브라우저 기본 스크롤에 맡깁니다.
+    if (isTouch && !handle) return;
+    if (!isTouch && e.button !== 0) return;
+    var li = projectRowFromEvent(e);
+    if (!li) return;
+    var idx = parseInt(li.getAttribute("data-index"), 10);
+    if (isNaN(idx) || !S.projects[idx]) return;
+    projectDrag = {
+      pointerId: e.pointerId,
+      pointerType: e.pointerType || "mouse",
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetX: 0,
+      offsetY: 0,
+      li: li,
+      from: idx,
+      pinned: isPinned(S.projects[idx]),
+      active: false,
+      insertAt: idx,
+      ghost: null
+    };
+    if (isTouch) {
+      // 핸들은 touch-action: none 이라 손가락으로 잡는 순간 바로 들리고 페이지가 스크롤되지 않습니다.
+      if (e.cancelable) e.preventDefault();
+      beginProjectDrag(e);
+    }
+  }
+
+  function moveProjectGhost(e) {
+    var drag = projectDrag;
+    if (!drag || !drag.ghost) return;
+    var x = e.clientX - drag.offsetX;
+    var y = e.clientY - drag.offsetY;
+    drag.ghost.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+  }
+
+  function clearProjectDropMarks() {
+    qsa(".adm-row.is-drop-target, .adm-row.is-drop-before, .adm-row.is-drop-after").forEach(function (li) {
+      li.classList.remove("is-drop-target", "is-drop-before", "is-drop-after");
+    });
+  }
+
+  function updateProjectDropTarget(e) {
+    var drag = projectDrag;
+    if (!drag || !drag.active) return;
+    var list = drag.li.parentNode;
+    if (!list) return;
+    clearProjectDropMarks();
+    drag.insertAt = drag.from;
+    var rows = qsa(".adm-row", list).filter(function (n) {
+      if (n === drag.li) return false;
+      var idx = parseInt(n.getAttribute("data-index"), 10);
+      if (isNaN(idx) || !S.projects[idx]) return false;
+      // 같은 그룹(고정끼리 / 미고정끼리) 안의 행만 놓을 위치로 삼습니다.
+      return isPinned(S.projects[idx]) === drag.pinned;
+    });
+    if (!rows.length) return;
+
+    var best = null;
+    var bestRect = null;
+    var bestDist = Infinity;
+    rows.forEach(function (li) {
+      var r = li.getBoundingClientRect();
+      var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
+      var dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+      var d = dx * dx + dy * dy;
+      if (d < bestDist) {
+        bestDist = d;
+        best = li;
+        bestRect = r;
+      }
+    });
+    if (!best || !bestRect) return;
+    var idx = parseInt(best.getAttribute("data-index"), 10);
+    if (isNaN(idx)) return;
+
+    // 행 목록은 항상 세로 1열 — 대상을 위/아래 절반 어디에 놓았는지로 앞/뒤를 정합니다.
+    var after = e.clientY > bestRect.top + bestRect.height / 2;
+    drag.insertAt = after ? idx + 1 : idx;
+    var finalTo = drag.insertAt > drag.from ? drag.insertAt - 1 : drag.insertAt;
+    if (finalTo === drag.from) return; // 원래 자리 그대로
+    best.classList.add("is-drop-target", after ? "is-drop-after" : "is-drop-before");
+  }
+
+  function beginProjectDrag(e) {
+    var drag = projectDrag;
+    if (!drag) return;
+    var li = drag.li;
+    var rect = li.getBoundingClientRect();
+    if (!rect.width) {
+      projectDrag = null;
+      return;
+    }
+    drag.active = true;
+    drag.offsetX = drag.startX - rect.left;
+    drag.offsetY = drag.startY - rect.top;
+    li.classList.add("is-dragging");
+    if (root) root.classList.add("is-dragging-project");
+    try {
+      li.setPointerCapture(e.pointerId);
+    } catch (err) {
+      /* 포인터 캐처를 못 해도 document 리스너로 계속 동작합니다 */
+    }
+    if (window.getSelection) {
+      try {
+        window.getSelection().removeAllRanges();
+      } catch (err) {
+        /* noop */
+      }
+    }
+
+    var ghost = document.createElement("li");
+    ghost.className = "adm-row adm-item adm-row-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.style.width = rect.width + "px";
+    var img = li.querySelector(".adm-thumb img");
+    var titleEl = li.querySelector(".adm-row-title");
+    var metaEl = li.querySelector(".adm-row-meta");
+    ghost.innerHTML =
+      dragHandleHTML() +
+      '<div class="adm-thumb">' +
+      (img ? '<img src="' + esc(img.getAttribute("src") || "") + '" alt="" draggable="false">' : "") +
+      "</div>" +
+      '<div class="adm-row-main">' +
+      (titleEl ? '<div class="adm-row-title">' + titleEl.innerHTML + "</div>" : "") +
+      (metaEl ? '<div class="adm-row-meta">' + metaEl.innerHTML + "</div>" : "") +
+      "</div>";
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+    moveProjectGhost(e);
+  }
+
+  function onProjectPointerMove(e) {
+    var drag = projectDrag;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      var dx = e.clientX - drag.startX;
+      var dy = e.clientY - drag.startY;
+      if (dx * dx + dy * dy < 25) return; // 5px 넘게 움직이면 드래그 시작
+      beginProjectDrag(e);
+      if (!projectDrag || !projectDrag.active) return;
+    }
+    e.preventDefault();
+    moveProjectGhost(e);
+    updateProjectDropTarget(e);
+  }
+
+  function endProjectDrag(e, dropped) {
+    var drag = projectDrag;
+    if (!drag) return;
+    if (e && e.pointerId !== drag.pointerId) return;
+    projectDrag = null;
+    if (!drag.active) return;
+    if (e) e.preventDefault();
+    clearProjectDropMarks();
+    if (drag.li) {
+      drag.li.classList.remove("is-dragging");
+      try {
+        if (drag.li.releasePointerCapture) drag.li.releasePointerCapture(drag.pointerId);
+      } catch (err) {
+        /* noop */
+      }
+    }
+    if (root) root.classList.remove("is-dragging-project");
+    if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+    if (!dropped) return;
+
+    var to = drag.insertAt > drag.from ? drag.insertAt - 1 : drag.insertAt;
+    var arr = S.projects;
+    if (!Array.isArray(arr) || !arr[drag.from]) return;
+    if (to < 0) to = 0;
+    if (to > arr.length - 1) to = arr.length - 1;
+    if (to === drag.from) return;
+    // 같은 그룹(고정끼리 / 미고정끼리) 안에서만 이동합니다.
+    if (isPinned(arr[drag.from]) !== drag.pinned || isPinned(arr[to]) !== drag.pinned) return;
+    var moved = arr.splice(drag.from, 1)[0];
+    arr.splice(to, 0, moved);
+    S.dirty.projects = true;
+    render();
+  }
+
+  function onProjectPointerUp(e) {
+    if (!projectDrag || e.pointerId !== projectDrag.pointerId) return;
+    endProjectDrag(e, true);
+  }
+
+  function onProjectPointerCancel(e) {
+    if (!projectDrag || e.pointerId !== projectDrag.pointerId) return;
+    endProjectDrag(e, false);
+  }
+
   function switchTab(view) {
     if (S.view === view) return;
     if (S.editing) {
@@ -2403,9 +2701,11 @@
     S.demo = true;
     S.conn = null;
     S.cfg = clone(window.SITE || {}) || {};
-    S.projects = (clone(window.PROJECTS || []) || []).filter(function (p) {
-      return p && txt(p.title);
-    });
+    S.projects = sortProjectsPinned(
+      (clone(window.PROJECTS || []) || []).filter(function (p) {
+        return p && txt(p.title);
+      })
+    );
     S.files = {};
     S.dirty = { projects: false, site: false };
     S.editing = null;
@@ -2593,6 +2893,18 @@
       render();
       return;
     }
+    if (act === "toggle-pin") {
+      e.preventDefault();
+      var pinP = S.projects[i];
+      if (!pinP) return;
+      pinP.pinned = !isPinned(pinP);
+      if (!pinP.pinned) delete pinP.pinned;
+      // 고정하면 고정 그룹 끝으로, 해제하면 일반 그룹 맨 앞으로 이동합니다.
+      S.projects = sortProjectsPinned(S.projects);
+      S.dirty.projects = true;
+      render();
+      return;
+    }
     if (act === "cancel-edit") {
       e.preventDefault();
       if (S.editing) {
@@ -2753,6 +3065,11 @@
         lab.classList.toggle("is-checked", !!lab.querySelector("input:checked"));
       });
     }
+    if (t.matches && t.matches('input[name="pinned"]')) {
+      var pinLabel = t.closest(".adm-check");
+      if (pinLabel) pinLabel.classList.toggle("is-checked", !!t.checked);
+      return;
+    }
   }
 
   function onInput(e) {
@@ -2790,6 +3107,11 @@
       if (stillDrag) {
         e.preventDefault();
         endStillDrag(null, false);
+        return;
+      }
+      if (projectDrag) {
+        e.preventDefault();
+        endProjectDrag(null, false);
         return;
       }
       if (S.dialog) {
@@ -2902,11 +3224,16 @@
     root.addEventListener("change", onChange);
     root.addEventListener("input", onInput);
     root.addEventListener("pointerdown", onStillPointerDown);
+    root.addEventListener("pointerdown", onProjectPointerDown);
     document.addEventListener("pointermove", onStillPointerMove);
+    document.addEventListener("pointermove", onProjectPointerMove);
     document.addEventListener("pointerup", onStillPointerUp);
+    document.addEventListener("pointerup", onProjectPointerUp);
     document.addEventListener("pointercancel", onStillPointerCancel);
+    document.addEventListener("pointercancel", onProjectPointerCancel);
     window.addEventListener("blur", function () {
       if (stillDrag) endStillDrag(null, false);
+      if (projectDrag) endProjectDrag(null, false);
     });
     document.addEventListener("keydown", onKeyDown);
     window.addEventListener("hashchange", syncRoute);
