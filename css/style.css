@@ -1723,6 +1723,8 @@ img.is-broken {
   font-size: 14px;
   line-height: 1.8;
   color: var(--muted);
+  white-space: pre-line;
+  overflow-wrap: break-word;
 }
 
 /* 다음 / 이전 프로젝트 */
@@ -2227,7 +2229,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-6");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-7");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2236,7 +2238,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-6");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-7");
   background-repeat: repeat;
   background-size: 128px 128px;
 }

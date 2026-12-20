@@ -1033,7 +1033,7 @@
       parts.push(
         '<section class="project-block project-note">' +
         '<h2 class="block-title">Note</h2>' +
-        "<p>" + esc(p.note) + "</p>" +
+        "<p>" + esc((p.note || "").trim()) + "</p>" +
         "</section>"
       );
     }
