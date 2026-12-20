@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 03:43
+   ★ 저장 시각: 2026-12-21 03:46
    ========================================================= */
 
 window.PROJECTS = [
@@ -53,6 +53,12 @@ window.PROJECTS = [
       "images/brookesia-x/still-5-mxw72f34.jpg",
       "images/brookesia-x/still-6-mxw72f34.jpg",
       "images/brookesia-x/still-7-mxw72f34.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/fa0kJwXMRsM",
+        "poster": "images/brookesia-x/still-5-mxw72f34.jpg"
+      }
     ]
   },
   {
