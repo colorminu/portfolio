@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 03:22
+   ★ 저장 시각: 2026-12-21 03:30
    ========================================================= */
 
 window.PROJECTS = [
@@ -31,6 +31,35 @@ window.PROJECTS = [
       {
         "url": "https://youtu.be/QFb2fEypdJc?si=tgIehYoa6dcivUgt",
         "poster": ""
+      }
+    ]
+  },
+  {
+    "id": "zus",
+    "title": "ZUS",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/zus/still-8-mxw6kifs.jpg",
+    "director": "박철훈",
+    "dp": "황경현",
+    "colorist": "성민우",
+    "shotBy": "RED V-Raptor",
+    "stills": [
+      "images/zus/still-1-mxw6kifs.jpg",
+      "images/zus/still-2-mxw6kifs.jpg",
+      "images/zus/still-3-mxw6kifs.jpg",
+      "images/zus/still-4-mxw6kifs.jpg",
+      "images/zus/still-5-mxw6kifs.jpg",
+      "images/zus/still-6-mxw6kifs.jpg",
+      "images/zus/still-7-mxw6kifs.jpg",
+      "images/zus/still-8-mxw6kifs.jpg",
+      "images/zus/still-9-mxw6kifs.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=RDmCCvsfYLM",
+        "poster": "images/zus/still-9-mxw6kifs.jpg"
       }
     ]
   },
@@ -212,7 +241,7 @@ window.PROJECTS = [
     "id": "bumjin-mv",
     "title": "범진 - 이별이라도 잘해주려고 M/V",
     "published": true,
-    "category": "Commercial",
+    "category": "M/V",
     "year": 2024,
     "cover": "images/bumjin-mv/still-3-mxw4kgsf.jpg",
     "director": "김홍기",
