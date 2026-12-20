@@ -165,6 +165,10 @@
 
   var state = {
     page: null, // work | about | contact
+    booted: false, // 첫 페이지가 화면에 붙었는지 (첫 진입은 퇴장 모션 없이 바로)
+    intro: false, // 첫 하드 로드 커튼·스태거 인트로 진행 중
+    pageLeaveTimer: null,
+    pageEnterTimer: null,
     view: "2", // Work 보기: "1" | "2" | "3" | "4" (localStorage 에 저장)
     filter: "All",
     index: -1,
@@ -202,9 +206,74 @@
   var ALLOW_EMBED =
     "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 
+  /* ---------------- 2-1. 모션 도우미 (Electric Colour 모션 언어) ---------------- */
+
+  function isReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  // 이미지 로드 페이드인 — 로드된 <img> 에만 .is-loaded 를 붙입니다 (CSS: html.img-fade ...)
+  function markLoadedImages(root) {
+    $$("img", root || document).forEach(function (img) {
+      if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
+    });
+  }
+
+  function bindImageFade() {
+    document.addEventListener(
+      "load",
+      function (e) {
+        var t = e.target;
+        if (t && t.tagName === "IMG") t.classList.add("is-loaded");
+      },
+      true
+    );
+    document.addEventListener(
+      "error",
+      function (e) {
+        var t = e.target;
+        if (t && t.tagName === "IMG") t.classList.remove("is-loaded");
+      },
+      true
+    );
+    markLoadedImages(document);
+  }
+
+  // 스태거 지연 — transition-delay 를 잠깐 넣었다가 전환이 끝나고 정리합니다.
+  function staggerDelay(el, ms) {
+    if (!(ms > 0)) return;
+    var val = ms + "ms";
+    el.style.transitionDelay = val;
+    window.setTimeout(function () {
+      if (el.style.transitionDelay === val) el.style.transitionDelay = "";
+    }, ms + 1600);
+  }
+
+  // 첫 진입 커튼 — EC loading-wrapper 처럼 검은 커튼이 아래→위로 걷혀 페이지를 드러냅니다.
+  // html.is-intro 가 켜져 있는 동안 페이지 요소 스태거가 커튼 뒤(0.38s)로 미뤄집니다.
+  function startIntroCurtain() {
+    if (isReducedMotion()) return;
+    var root = document.documentElement;
+    var curtain = document.createElement("div");
+    curtain.className = "page-curtain";
+    curtain.setAttribute("aria-hidden", "true");
+    document.body.appendChild(curtain);
+    void curtain.offsetWidth;
+    window.setTimeout(function () {
+      curtain.classList.add("is-lifting");
+    }, 60);
+    window.setTimeout(function () {
+      if (curtain.parentNode) curtain.parentNode.removeChild(curtain);
+    }, 1050);
+    window.setTimeout(function () {
+      root.classList.remove("is-intro");
+    }, 1800);
+  }
+
   /* ---------------- 3. 시작 ---------------- */
 
   function init() {
+    document.documentElement.classList.add("img-fade");
     SITE = (typeof window.SITE === "object" && window.SITE) || {};
     var raw = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
     // published === false 인 작업물은 비공개 — 목록·필터·상세 주소(#work/{id}) 어디에도 노출하지 않습니다.
@@ -239,6 +308,7 @@
     bindLightbox();
     bindVideoModal();
     bindBrokenImages();
+    bindImageFade();
     bindImageProtection();
 
     applyFilter();
@@ -247,7 +317,16 @@
 
     window.addEventListener("hashchange", route);
     window.addEventListener("popstate", route);
+
+    // 첫 하드 로드(해시 라우팅이 아닌 페이지 열기)에서만 로딩 커튼·인트로 스태거를 재생합니다.
+    // #admin 으로 바로 들어오거나 prefers-reduced-motion 이면 생략.
+    var hash0 = String(window.location.hash || "").replace(/^#\/?/, "");
+    state.intro = !isReducedMotion() && !/^admin/i.test(hash0);
+    if (state.intro) document.documentElement.classList.add("is-intro");
+
     route();
+    state.intro = false;
+    if (document.documentElement.classList.contains("is-intro")) startIntroCurtain();
   }
 
   /* ---------------- 4. 공통 텍스트 바인딩 ---------------- */
@@ -406,28 +485,83 @@
 
   function applyFilter() {
     var shown = 0;
+    var entering = [];
     $$("#work-grid .card").forEach(function (card) {
       var btn = card.querySelector(".card-btn");
       var p = PROJECTS[parseInt(btn.getAttribute("data-index"), 10)] || {};
       var on = state.filter === "All" || txt(p.category) === state.filter;
+      var wasHidden = card.hidden;
       card.hidden = !on;
-      if (on) shown++;
+      if (on) {
+        shown++;
+        // 방금 숨김에서 돌아온 카드 + 아직 한 번도 등장하지 않은 카드가 스태거 대상입니다.
+        if (wasHidden || !card.classList.contains("is-visible")) entering.push(card);
+      }
     });
 
     var empty = $("#work-empty");
     if (empty) empty.hidden = shown !== 0;
 
-    revealInView();
+    // 필터로 새로 나타나는 카드 — EC 스태거처럼 0.045s 간격으로 차례로 떠오릅니다.
+    var reduce = isReducedMotion();
+    if (entering.length && state.booted) {
+      if (reduce) {
+        entering.forEach(function (card) {
+          card.classList.add("is-visible");
+        });
+      } else {
+        var grid = $("#work-grid");
+        entering.forEach(function (card) {
+          card.classList.add("is-snap");
+          card.classList.remove("is-visible");
+        });
+        if (grid) void grid.offsetWidth;
+        entering.forEach(function (card, i) {
+          staggerDelay(card, Math.min(i, 10) * 45);
+          card.classList.remove("is-snap");
+          card.classList.add("is-visible");
+        });
+      }
+    }
+
+    if (state.booted) revealInView();
   }
 
-  /* 화면에 이미 들어와 있는 카드는 애니메이션 없이 바로 보이게 합니다. */
-  function revealInView() {
+  /* 화면에 이미 들어와 있는 카드는 스크롤 없이 등장합니다.
+     baseDelay(ms) 를 넘기면 카드들이 EC 히어로 인트로처럼 55ms 간격으로 스태거 등장합니다.
+     replay=true 면 화면 안의 카드 중 이미 보이던 것도 한 번 더 스태거로 재생합니다(페이지 전환). */
+  function revealInView(baseDelay, replay) {
     var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-    $$("#work-grid .card").forEach(function (card) {
-      if (card.hidden || card.classList.contains("is-visible")) return;
+    var reduce = isReducedMotion();
+    var base = typeof baseDelay === "number" && !reduce ? baseDelay : -1;
+    var cards = $$("#work-grid .card").filter(function (card) {
+      if (card.hidden) return false;
       var rect = card.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) return; // 숨겨진 페이지
-      if (rect.top < vh && rect.bottom > 0) card.classList.add("is-visible");
+      if (rect.width === 0 && rect.height === 0) return false; // 숨겨진 페이지
+      if (!(rect.top < vh && rect.bottom > 0)) return false;
+      if (card.classList.contains("is-visible") && !replay) return false;
+      return true;
+    });
+    if (!cards.length) return;
+
+    if (base >= 0 && replay) {
+      cards.forEach(function (card) {
+        card.classList.add("is-snap");
+        card.classList.remove("is-visible");
+      });
+      var grid = $("#work-grid");
+      if (grid) void grid.offsetWidth; // 스냅 상태를 먼저 반영해야 0 → 1 전환이 다시 보입니다.
+      cards.forEach(function (card, i) {
+        staggerDelay(card, base + Math.min(i, 10) * 55);
+        card.classList.remove("is-snap");
+        card.classList.add("is-visible");
+      });
+      return;
+    }
+
+    cards.forEach(function (card, i) {
+      if (base >= 0) staggerDelay(card, base + Math.min(i, 10) * 55);
+      card.classList.add("is-visible");
     });
   }
 
@@ -524,18 +658,73 @@
   function showPage(page) {
     if (PAGES.indexOf(page) < 0) page = "work";
     var changed = state.page !== page;
-    state.page = page;
+    var first = !state.booted;
+    var wasIntro = state.intro;
 
-    $$(".page[data-page]").forEach(function (sec) {
-      var on = sec.getAttribute("data-page") === page;
-      if (on) sec.removeAttribute("hidden");
-      else sec.setAttribute("hidden", "");
-    });
+    // 같은 페이지로의 중복 호출(해시 변경 때 hashchange 와 popstate 가 함께 오거나,
+    // 상세 열기·닫기처럼 페이지가 그대로인 경우)에는 전환 모션을 다시 재생하거나
+    // 진행 중인 퇴장 모션을 끊지 않습니다.
+    if (!changed && !first) return;
+
+    state.page = page;
     document.body.setAttribute("data-page", page);
     syncNav(page);
 
-    if (changed) scrollToTopInstant();
-    revealInView();
+    var secs = $$(".page[data-page]");
+    var cur = null;
+    var next = null;
+    secs.forEach(function (sec) {
+      if (sec.getAttribute("data-page") === page) next = sec;
+      else if (!sec.hasAttribute("hidden")) cur = sec;
+    });
+
+    if (state.pageLeaveTimer) {
+      clearTimeout(state.pageLeaveTimer);
+      state.pageLeaveTimer = null;
+    }
+    if (state.pageEnterTimer) {
+      clearTimeout(state.pageEnterTimer);
+      state.pageEnterTimer = null;
+    }
+    secs.forEach(function (sec) {
+      sec.classList.remove("is-leaving", "is-entering");
+    });
+
+    function commit() {
+      secs.forEach(function (sec) {
+        var on = sec.getAttribute("data-page") === page;
+        if (on) sec.removeAttribute("hidden");
+        else sec.setAttribute("hidden", "");
+      });
+
+      var enterBase = 0;
+      if (next) {
+        void next.offsetWidth; // 숨김→표시 스타일을 먼저 반영해야 pageIn·스태거가 다시 재생됩니다.
+        next.classList.add("is-entering");
+        // 첫 진입(intro)은 커튼이 걷힌 뒤(0.38s, CSS --intro-offset)부터 스태거를 시작합니다.
+        enterBase = wasIntro ? 420 : 60;
+        state.pageEnterTimer = window.setTimeout(function () {
+          state.pageEnterTimer = null;
+          next.classList.remove("is-entering");
+        }, 2600);
+      }
+
+      state.booted = true;
+      if (changed && !first) scrollToTopInstant();
+      revealInView(enterBase, page === "work");
+    }
+
+    // 페이지 전환: 이전 페이지가 0.24s 퇴장(빠른 페이드·미세 상승)한 뒤 새 페이지가 스태거로 들어옵니다.
+    if (changed && !first && cur && !isReducedMotion()) {
+      cur.classList.add("is-leaving");
+      state.pageLeaveTimer = window.setTimeout(function () {
+        state.pageLeaveTimer = null;
+        cur.classList.remove("is-leaving");
+        commit();
+      }, 240);
+    } else {
+      commit();
+    }
   }
 
   /* 페이지를 바꿀 때는 부드러운 스크롤 없이 바로 맨 위로 (이전 페이지 스크롤 위치가 비치지 않도록) */
@@ -636,7 +825,7 @@
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    revealInView();
+    if (state.booted) revealInView();
   }
 
   function bindViewSwitch() {
@@ -1473,16 +1662,17 @@
     state.index = index;
     root.classList.remove("is-switching");
     root.innerHTML = projectHTML(PROJECTS[index], index);
+    markLoadedImages(root); // 이미 캐시된 스틸은 바로 페이드인 상태로
     if (!wasOpen) {
       void root.offsetWidth; // 닫힘 상태 스타일을 먼저 반영해야 열림 페이드가 보입니다.
       root.classList.add("is-open");
     } else {
-      // 상세 안에서 이전/다음 작업물로 넘어갈 때 새 내용이 살짝 떠오르며 들어옵니다.
+      // 상세 안에서 이전/다음 작업물로 넘어갈 때 새 내용이 차례로 떠오르며 들어옵니다.
       root.classList.add("is-switching");
       state.projectSwitchTimer = setTimeout(function () {
         state.projectSwitchTimer = null;
         root.classList.remove("is-switching");
-      }, 560);
+      }, 760);
     }
     root.setAttribute("aria-hidden", "false");
     root.scrollTop = 0;

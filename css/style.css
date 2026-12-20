@@ -22,6 +22,14 @@
   --maxw: 1440px;
   --header-h: 72px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* ── Electric Colour 모션 커브 (electrictheatre.com/electric-colour 분석) ──
+     --ease-out   : Expo-out — 빠르게 출발해 길게 감속하는 '묵직한' 커브 (0.165, 0.84, 0.44, 1).
+                    페이지 진입·모달·리빌·커튼·카드 호버 줌에 사용.
+     --ease-swift : 헤더 상태 전환용 스위프 커브 (cubic-bezier(1, 0, 0, 1), 800ms).
+     --intro-offset : 첫 진입(로딩 커튼이 걷힌 뒤)에만 더해지는 지연값 (html.is-intro). */
+  --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-swift: cubic-bezier(1, 0, 0, 1);
+  --intro-offset: 0ms;
   /* 상세 화면에서 스틸·포스터가 한 화면(뷰포트) 안에 다 들어오도록 비워 둘 높이:
      상단 Close 바(62px) + 슬라이드 번호줄(약 30px) + 여유(8px) = 100px.
      (모바일 640px 이하는 바가 56px 로 낮아져 92px — 아래 미디어 쿼리에서 조정) */
@@ -48,6 +56,11 @@ html {
   scroll-padding-top: calc(var(--header-h) + 12px);
   -webkit-text-size-adjust: 100%;
   background-color: #000000;
+}
+
+/* 첫 진입 인트로 진행 중에만 — 페이지 요소 스태거가 커튼이 걷힌 뒤에 시작되도록 0.38s 미룹니다. */
+html.is-intro {
+  --intro-offset: 380ms;
 }
 
 body {
@@ -187,9 +200,11 @@ img.is-broken {
   left: 0;
   right: 0;
   z-index: 60;
-  transition: background 0.4s var(--ease);
+  /* Electric Colour 헤더: 상태 변화(스크롤)는 800ms 스위프 커브로 묵직하게 */
+  transition: background 0.8s var(--ease-swift);
 }
 
+/* 헤더 하단 헤어라인 — 스크롤되면 오른쪽에서 왼쪽으로 쓸리듯 그려집니다 (EC header:before) */
 .site-header::after {
   content: "";
   position: absolute;
@@ -197,8 +212,10 @@ img.is-broken {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: transparent;
-  transition: background 0.4s var(--ease);
+  background: var(--line-soft);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s var(--ease);
 }
 
 .site-header.is-scrolled {
@@ -208,7 +225,8 @@ img.is-broken {
 }
 
 .site-header.is-scrolled::after {
-  background: var(--line-soft);
+  transform: scaleX(1);
+  transition: transform 0.9s var(--ease-out);
 }
 
 .header-inner {
@@ -243,6 +261,12 @@ img.is-broken {
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
+  transition: opacity 0.35s var(--ease);
+}
+
+/* EC 로고 호버처럼 마크만 은은하게 밝기를 낮춥니다 */
+.brand:hover .brand-mark {
+  opacity: 0.6;
 }
 
 .brand-name {
@@ -280,9 +304,10 @@ img.is-broken {
   font-size: 15px;
   letter-spacing: normal;
   color: var(--muted);
-  transition: color 0.25s var(--ease);
+  transition: color 0.3s var(--ease);
 }
 
+/* 밑줄: 왼쪽에서 오른쪽으로 쓸리듯 그려짐 — EC li:before 헤어라인을 우리 메뉴에 맞춘 형태 */
 .site-nav a::after {
   content: "";
   position: absolute;
@@ -292,7 +317,40 @@ img.is-broken {
   height: 1px;
   background: currentColor;
   opacity: 0.7;
-  transition: right 0.35s var(--ease);
+  transition: right 0.5s var(--ease-out);
+}
+
+/* 첫 진입(Electric Colour 로딩 커튼 뒤) — 브랜드·메뉴가 위에서 0.06s 간격으로 내려옵니다 */
+html.is-intro .brand,
+html.is-intro .site-nav a {
+  animation: navDrop 0.9s var(--ease-out) both;
+}
+
+html.is-intro .brand {
+  animation-delay: 450ms;
+}
+
+html.is-intro .site-nav a:nth-child(1) {
+  animation-delay: 540ms;
+}
+
+html.is-intro .site-nav a:nth-child(2) {
+  animation-delay: 600ms;
+}
+
+html.is-intro .site-nav a:nth-child(3) {
+  animation-delay: 660ms;
+}
+
+@keyframes navDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .site-nav a:hover {
@@ -343,19 +401,156 @@ img.is-broken {
   display: block;
 }
 
-/* 페이지 전환 — Work · About · Contact 로 바뀔 때 부드럽게 페이드 인 */
+/* 페이지 퇴장 — 살짝 위로 걷히며 빠르게 사라집니다 (JS showPage 가 0.24s 뒤 hidden 전환) */
+.page.is-leaving {
+  animation: pageOut 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+@keyframes pageOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* 페이지 진입 — Electric Colour 커브(Expo-out 0.9s)로 부드럽게 떠오르며 페이드 인 */
 .page:not([hidden]) {
-  animation: pageIn 0.55s var(--ease) both;
+  animation: pageIn 0.9s var(--ease-out) both;
 }
 
 @keyframes pageIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* 첫 로딩 커튼 — EC loading-wrapper 처럼 검은 커튼이 아래→위로 걷힙니다 (JS 가 생성·제거)
+   두께 있는 필름 그레인 배경 + 아래쪽 헤어라인 하나로만 구성해서 블랙 톤을 해지지 않습니다. */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background-color: #000000;
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-10");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  transform: translateY(0);
+  transition: transform 0.85s var(--ease-out);
+  will-change: transform;
+}
+
+.page-curtain.is-lifting {
+  transform: translateY(-101%);
+}
+
+/* ── 페이지 진입 스태거 — EC 히어로 인트로(h1 clip-path 리빌 + translateY, 0.06~0.1s 간격)를
+      각 페이지의 첫 요소들에 적용. --in 은 요소별 지연, --intro-offset 은 첫 진입 커튼 뒤에만 더해졌습니다. */
+.page.is-entering .work-bar,
+.page.is-entering .contact-bar,
+.page.is-entering .about-hero .eyebrow,
+.page.is-entering .about-hero .hero-line,
+.page.is-entering .about-hero .hero-tools,
+.page.is-entering .about-hero .hero-foot,
+.page.is-entering .hero-still,
+.page.is-entering .about-section .about-grid,
+.page.is-entering .page-contact .footer-mail,
+.page.is-entering .page-contact .footer-links,
+.page.is-entering .page-contact .contact-note {
+  animation: ecRise 1s var(--ease-out) both;
+  animation-delay: calc(var(--in, 0ms) + var(--intro-offset));
+}
+
+.page.is-entering .work-bar,
+.page.is-entering .contact-bar {
+  --in: 40ms;
+}
+
+.page.is-entering .about-hero .eyebrow {
+  --in: 60ms;
+}
+
+.page.is-entering .hero-still {
+  --in: 160ms;
+  animation-name: ecStillIn;
+  animation-duration: 1.25s;
+}
+
+.page.is-entering .about-hero .hero-line {
+  --in: 210ms;
+}
+
+.page.is-entering .about-hero .hero-tools {
+  --in: 270ms;
+}
+
+.page.is-entering .about-hero .hero-foot {
+  --in: 330ms;
+}
+
+.page.is-entering .about-section .about-grid {
+  --in: 390ms;
+}
+
+.page.is-entering .page-contact .footer-mail {
+  --in: 100ms;
+}
+
+.page.is-entering .page-contact .footer-links {
+  --in: 220ms;
+}
+
+.page.is-entering .page-contact .contact-note {
+  --in: 300ms;
+}
+
+/* About 의 큰 이름은 EC 히어로 h1 처럼 위에서 내려오며 clip-path 로 아래로 드리워집니다 */
+.page.is-entering .hero-name {
+  animation: ecTitleIn 1.15s var(--ease-out) both;
+  animation-delay: calc(100ms + var(--intro-offset));
+}
+
+@keyframes ecRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ecStillIn {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ecTitleIn {
+  from {
+    transform: translateY(-24px);
+    clip-path: inset(-0.25em -0.08em 110% -0.08em);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-0.25em -0.08em -0.25em -0.08em);
   }
 }
 
@@ -474,8 +669,17 @@ img.is-broken {
   height: 100%;
   object-fit: cover;
   opacity: 0.5;
+  transition: opacity 0.9s var(--ease-out);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 55%, #000 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 55%, #000 100%);
+}
+
+.img-fade .hero-still img {
+  opacity: 0;
+}
+
+.img-fade .hero-still img.is-loaded {
+  opacity: 0.5;
 }
 
 .hero-foot {
@@ -798,12 +1002,29 @@ img.is-broken {
   object-fit: contain;
   object-position: center;
   opacity: 0.92;
-  transition: opacity 0.45s var(--ease);
+  /* EC post-object 이미지(transition 1s ease-out)처럼 길게 감속하는 커브로 밝기·줌을 전환합니다. */
+  transition: opacity 0.8s var(--ease-out), transform 1.15s var(--ease-out);
+}
+
+/* 이미지 로드 페이드인 — html.img-fade 는 app.js 가 켜고, 로드된 이미지에만 .is-loaded 를 붙입니다. */
+.img-fade .card-media img {
+  opacity: 0;
+}
+
+.img-fade .card-media img.is-loaded {
+  opacity: 0.92;
 }
 
 .card:hover .card-media img,
 .card-btn:focus-visible .card-media img {
   opacity: 1;
+}
+
+/* EC 카드 호버 줌(post-object figure a:hover img → scale(1.05))을
+   16:9 contain 프레임의 가장자리가 거의 드러나지 않게 1.03 으로 절제해 적용 */
+.card:hover .card-media img.is-loaded,
+.card-btn:focus-visible .card-media img.is-loaded {
+  transform: scale(1.03);
 }
 
 .work-empty {
@@ -813,16 +1034,22 @@ img.is-broken {
   text-align: center;
 }
 
-/* 등장 애니메이션 */
+/* 등장 애니메이션 — EC scroll in-view(.col => opacity 1, 1s)를 Expo-out 으로 묵직하게 */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+  transform: translateY(18px);
+  transition: opacity 1.05s var(--ease-out), transform 1.05s var(--ease-out);
+  will-change: opacity, transform;
 }
 
 [data-reveal].is-visible {
   opacity: 1;
   transform: none;
+}
+
+/* 필터로 새로 나타나는 카드를 애니메이션 없이 0 으로 스냅시키기 위한 유틸 */
+[data-reveal].is-snap {
+  transition: none !important;
 }
 
 /* ---------------- ABOUT ---------------- */
@@ -844,6 +1071,15 @@ img.is-broken {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  opacity: 0.92;
+  transition: opacity 0.9s var(--ease-out);
+}
+
+.img-fade .about-portrait img {
+  opacity: 0;
+}
+
+.img-fade .about-portrait img.is-loaded {
   opacity: 0.92;
 }
 
@@ -1054,40 +1290,91 @@ img.is-broken {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.34s var(--ease), visibility 0s linear 0.34s;
+  transition: opacity 0.4s var(--ease), visibility 0s linear 0.4s;
 }
 
 .project-modal.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.36s var(--ease), visibility 0s linear 0s;
+  transition: opacity 0.55s var(--ease-out), visibility 0s linear 0s;
 }
 
-/* 상세 내용은 살짝 떠오르며 페이드 인 — 닫을 때는 반대로 부드럽게 사라집니다 */
-.project-modal .project,
+/* 상세 내용 — 상단 바가 먼저, 본문 블록들은 0.06~0.07s 간격으로 차례로 떠오르며 페이드 인.
+   닫을 때는 지연 없이 빠르게 사라집니다. (Electric Colour 페이지 인트로 스태거를 상세에 적용) */
 .project-modal .project-bar {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.4s var(--ease), transform 0.55s var(--ease);
+  transform: translateY(-6px);
+  transition: opacity 0.28s var(--ease), transform 0.32s var(--ease);
 }
 
-.project-modal.is-open .project,
 .project-modal.is-open .project-bar {
   opacity: 1;
   transform: none;
+  transition: opacity 0.6s var(--ease-out), transform 0.9s var(--ease-out);
 }
 
-/* 상세 안에서 이전/다음 작업물로 넘어갈 때 */
-.project-modal.is-switching .project,
-.project-modal.is-switching .project-bar {
-  animation: detailIn 0.45s var(--ease) both;
+.project-modal .project > * {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.28s var(--ease), transform 0.36s var(--ease);
+}
+
+.project-modal.is-open .project > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.85s var(--ease-out), transform 1.2s var(--ease-out);
+}
+
+.project-modal.is-open .project > *:nth-child(1) {
+  transition-delay: 0.04s;
+}
+
+.project-modal.is-open .project > *:nth-child(2) {
+  transition-delay: 0.1s;
+}
+
+.project-modal.is-open .project > *:nth-child(3) {
+  transition-delay: 0.17s;
+}
+
+.project-modal.is-open .project > *:nth-child(4) {
+  transition-delay: 0.24s;
+}
+
+.project-modal.is-open .project > *:nth-child(5) {
+  transition-delay: 0.31s;
+}
+
+.project-modal.is-open .project > *:nth-child(n + 6) {
+  transition-delay: 0.38s;
+}
+
+/* 상세 안에서 이전/다음 작업물로 넘어갈 때 — 새 내용이 차례로 떠오르며 들어옵니다 */
+.project-modal.is-switching .project > * {
+  animation: detailIn 0.72s var(--ease-out) both;
+}
+
+.project-modal.is-switching .project > *:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.project-modal.is-switching .project > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.project-modal.is-switching .project > *:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.project-modal.is-switching .project > *:nth-child(n + 5) {
+  animation-delay: 0.2s;
 }
 
 @keyframes detailIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(22px);
   }
   to {
     opacity: 1;
@@ -1246,7 +1533,15 @@ img.is-broken {
   max-height: calc(100dvh - var(--media-chrome));
   object-fit: contain;
   opacity: 0.92;
-  transition: opacity 0.45s var(--ease);
+  transition: opacity 0.8s var(--ease-out);
+}
+
+.img-fade .video-poster-frame img {
+  opacity: 0;
+}
+
+.img-fade .video-poster-frame img.is-loaded {
+  opacity: 0.92;
 }
 
 .video-poster:hover .video-poster-frame img,
@@ -1355,26 +1650,27 @@ img.is-broken {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.36s var(--ease), visibility 0s linear 0.36s;
+  transition: opacity 0.4s var(--ease), visibility 0s linear 0.4s;
 }
 
 .video-modal.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.4s var(--ease), visibility 0s linear 0s;
+  transition: opacity 0.5s var(--ease-out), visibility 0s linear 0s;
 }
 
 .video-modal-box {
   width: min(1180px, 92vw);
-  transform: translateY(14px) scale(0.965);
+  transform: translateY(18px) scale(0.955);
   opacity: 0;
-  transition: transform 0.5s var(--ease), opacity 0.36s var(--ease);
+  transition: transform 0.4s var(--ease), opacity 0.3s var(--ease);
 }
 
 .video-modal.is-open .video-modal-box {
   transform: none;
   opacity: 1;
+  transition: transform 0.9s var(--ease-out), opacity 0.5s var(--ease-out);
 }
 
 .video-modal-frame {
@@ -1428,6 +1724,16 @@ img.is-broken {
   max-height: calc(100vh - var(--media-chrome));
   max-height: calc(100dvh - var(--media-chrome));
   object-fit: contain;
+  opacity: 1;
+  transition: opacity 0.8s var(--ease-out);
+}
+
+.img-fade .project-lead img {
+  opacity: 0;
+}
+
+.img-fade .project-lead img.is-loaded {
+  opacity: 1;
 }
 
 .project-credits {
@@ -1652,10 +1958,19 @@ img.is-broken {
   max-height: calc(100dvh - var(--media-chrome));
   object-fit: contain;
   opacity: 0.97;
-  transition: opacity 0.3s var(--ease);
+  transition: opacity 0.8s var(--ease-out);
 }
 
-.still-slide:hover img {
+.img-fade .still-slide img {
+  opacity: 0;
+}
+
+.img-fade .still-slide img.is-loaded {
+  opacity: 0.97;
+}
+
+.still-slide:hover img,
+.img-fade .still-slide:hover img.is-loaded {
   opacity: 1;
 }
 
@@ -1784,14 +2099,14 @@ img.is-broken {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.36s var(--ease), visibility 0s linear 0.36s;
+  transition: opacity 0.4s var(--ease), visibility 0s linear 0.4s;
 }
 
 .lightbox.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.4s var(--ease), visibility 0s linear 0s;
+  transition: opacity 0.5s var(--ease-out), visibility 0s linear 0s;
 }
 
 /* 무대: 상단 닫기(×) 자리 + 이미지(화면 가로 꽉) + 캡션 + 하단 컨트롤 바 */
@@ -1804,12 +2119,13 @@ img.is-broken {
   padding: 56px 0 calc(4px + env(safe-area-inset-bottom, 0px));
   transform: translateY(14px) scale(0.965);
   opacity: 0;
-  transition: transform 0.5s var(--ease), opacity 0.36s var(--ease);
+  transition: transform 0.4s var(--ease), opacity 0.3s var(--ease);
 }
 
 .lightbox.is-open .lb-stage {
   transform: none;
   opacity: 1;
+  transition: transform 0.9s var(--ease-out), opacity 0.5s var(--ease-out);
 }
 
 .lb-figure {
@@ -1830,6 +2146,14 @@ img.is-broken {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  transform: scale(0.985);
+  opacity: 0;
+  transition: transform 0.95s var(--ease-out), opacity 0.5s var(--ease-out);
+}
+
+.lightbox.is-open .lb-figure img {
+  transform: none;
+  opacity: 1;
 }
 
 .lb-caption {
@@ -2197,7 +2521,9 @@ img.is-broken {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
   }
 
   .still-track {
@@ -2207,6 +2533,52 @@ img.is-broken {
   [data-reveal] {
     opacity: 1;
     transform: none;
+  }
+
+  /* Electric Colour 의 .reduce-motion 과 같은 원칙: 커튼·이동 모션을 모두 끕니다. */
+  .page-curtain {
+    display: none !important;
+  }
+
+  .page.is-leaving {
+    display: none;
+  }
+
+  html.is-intro .brand,
+  html.is-intro .site-nav a,
+  .page.is-entering .ec-title,
+  .page.is-entering .hero-name,
+  .page.is-entering .work-bar,
+  .page.is-entering .contact-bar,
+  .page.is-entering .eyebrow,
+  .page.is-entering .hero-line,
+  .page.is-entering .hero-tools,
+  .page.is-entering .hero-foot,
+  .page.is-entering .hero-still,
+  .page.is-entering .about-grid,
+  .page.is-entering .footer-mail,
+  .page.is-entering .footer-links,
+  .page.is-entering .contact-note {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .card:hover .card-media img.is-loaded,
+  .card-btn:focus-visible .card-media img.is-loaded {
+    transform: none !important;
+  }
+
+  .project-modal.is-open .project > *,
+  .project-modal.is-open .project-bar {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .lightbox .lb-figure img {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -2231,7 +2603,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-9");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-10");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2240,7 +2612,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-9");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-10");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
