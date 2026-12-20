@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 04:09
+   ★ 저장 시각: 2026-12-21 04:18
    ========================================================= */
 
 window.PROJECTS = [
@@ -60,6 +60,43 @@ window.PROJECTS = [
       {
         "url": "https://youtu.be/QFb2fEypdJc?si=tgIehYoa6dcivUgt",
         "poster": ""
+      }
+    ]
+  },
+  {
+    "id": "zinus",
+    "title": "Zinus",
+    "published": true,
+    "category": "Commercial",
+    "year": 2025,
+    "cover": "images/zinus/still-1-mxw8aehx.jpg",
+    "director": "정재욱",
+    "dp": "이혁",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35",
+    "stills": [
+      "images/zinus/still-1-mxw8aehx.jpg",
+      "images/zinus/still-2-mxw8aehx.jpg",
+      "images/zinus/still-3-mxw8aehx.jpg",
+      "images/zinus/still-4-mxw8aehx.jpg",
+      "images/zinus/still-5-mxw8aehx.jpg",
+      "images/zinus/still-6-mxw8aehx.jpg",
+      "images/zinus/still-7-mxw8aehx.jpg",
+      "images/zinus/still-8-mxw8aehx.jpg",
+      "images/zinus/still-9-mxw8aehx.jpg",
+      "images/zinus/still-10-mxw8aehx.jpg",
+      "images/zinus/still-11-mxw8aehx.jpg",
+      "images/zinus/still-12-mxw8aehx.jpg",
+      "images/zinus/still-13-mxw8aehx.jpg",
+      "images/zinus/still-14-mxw8aehx.jpg",
+      "images/zinus/still-15-mxw8aehx.jpg",
+      "images/zinus/still-16-mxw8aehx.jpg",
+      "images/zinus/still-17-mxw8aehx.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=YXzMpmt6kco&list=PLZ0Xihji20_6r3-lX3GpxE3iP06k6wrlz&index=22",
+        "poster": "images/zinus/still-9-mxw8aehx.jpg"
       }
     ]
   },
