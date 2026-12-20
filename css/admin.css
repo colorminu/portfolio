@@ -329,6 +329,40 @@
   color: #d29a8c;
 }
 
+/* 영상 1·2·3 슬롯 — 주소와 포스터 스틸 선택을 한 칸씩 묶어 보여 줍니다. */
+.adm-video-slots {
+  display: grid;
+  gap: 12px;
+}
+
+.adm-video-slot {
+  padding: 14px 16px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.adm-video-slot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.adm-video-slot-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.adm-video-slot-tag {
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  color: var(--dim);
+}
+
 .adm-error {
   border: 1px solid rgba(210, 154, 140, 0.36);
   background: rgba(210, 154, 140, 0.08);

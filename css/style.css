@@ -1265,6 +1265,39 @@ img.is-broken {
   transform: translate(-50%, -50%) scale(1.08);
 }
 
+/* 영상 2~3개: 같은 크기 카드로 나란히 (2개 → 2열, 3개 → 3열, 좁은 화면에서는 세로 1열) */
+.project-video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.15vw, 18px);
+  align-items: start;
+}
+
+.project-video-grid[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 격자 안에서는 높이 제한 없이 같은 16:9 프레임으로 맞춥니다. */
+.project-video-grid .video-poster-frame {
+  max-height: none;
+}
+
+/* 카드가 작아진 만큼 재생 삼각형도 비례해서 줄입니다. */
+.project-video-grid .video-play {
+  width: clamp(38px, 3.2vw, 58px);
+  height: clamp(38px, 3.2vw, 58px);
+}
+
+.project-video-grid .video-play::after {
+  border-left-width: clamp(19px, 1.7vw, 31px);
+  border-top-width: clamp(11px, 1vw, 18px);
+  border-bottom-width: clamp(11px, 1vw, 18px);
+}
+
+.project-video-grid .video-frame {
+  aspect-ratio: 16 / 9;
+}
+
 /* 팝업 영상 플레이어 (포스터 클릭 → 반투명 어둡게 + 블러 + 재생) */
 .video-modal {
   position: fixed;
@@ -1977,6 +2010,24 @@ img.is-broken {
   .project-credits {
     font-size: 12px;
   }
+
+  /* 모바일·세로 화면에서는 영상 여러 개도 세로로 차분하게 쌓습니다. */
+  .project-video-grid,
+  .project-video-grid[data-count="3"] {
+    grid-template-columns: 1fr;
+    gap: clamp(14px, 3.4vw, 22px);
+  }
+
+  .project-video-grid .video-play {
+    width: clamp(48px, 9vw, 68px);
+    height: clamp(48px, 9vw, 68px);
+  }
+
+  .project-video-grid .video-play::after {
+    border-left-width: clamp(26px, 5vw, 38px);
+    border-top-width: clamp(15px, 2.8vw, 22px);
+    border-bottom-width: clamp(15px, 2.8vw, 22px);
+  }
 }
 
 @media (max-width: 640px) {
@@ -2127,7 +2178,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-30");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261220-1");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2136,7 +2187,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261219-30");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261220-1");
   background-repeat: repeat;
   background-size: 128px 128px;
 }

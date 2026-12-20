@@ -231,12 +231,6 @@
     if (y) out.year = /^\d+$/.test(y) ? parseInt(y, 10) : y;
     if (txt(p.size).toLowerCase() === "wide") out.size = "wide";
     if (txt(p.cover)) out.cover = txt(p.cover);
-    if (txt(p.video)) out.video = txt(p.video);
-    // 영상 포스터(썸네일)로 보여 줄 스틸 선택 — 스틸 번호(0부터) 또는 "cover"(대표 이미지)
-    var vpi = p.videoPosterIndex;
-    if (typeof vpi === "number" && vpi >= 0 && Math.floor(vpi) === vpi) out.videoPosterIndex = vpi;
-    else if (typeof vpi === "string" && /^\d+$/.test(vpi.trim())) out.videoPosterIndex = parseInt(vpi.trim(), 10);
-    if (txt(p.videoPoster)) out.videoPoster = txt(p.videoPoster);
     if (txt(p.director)) out.director = txt(p.director);
     if (txt(p.dp)) out.dp = txt(p.dp);
     if (txt(p.colorist)) out.colorist = txt(p.colorist);
@@ -252,6 +246,36 @@
       stills.push(cap ? { src: src, caption: cap } : src);
     });
     out.stills = stills;
+
+    // 영상 최대 3개 — videos: [ { url, poster } ] (비어 있는 슬롯은 저장하지 않습니다)
+    // poster 는 ""(기본: 첫 스틸/커버) · "cover" · 이미지 경로(스틸 또는 직접 지정) 중 하나입니다.
+    // 예전 단일 video(+ videoPosterIndex / videoPoster) 형식도 그대로 videos 로 옮겨 줍니다.
+    var vids = [];
+    if (Array.isArray(p.videos)) {
+      p.videos.forEach(function (v) {
+        if (!v || vids.length >= 3) return;
+        var u = typeof v === "string" ? txt(v) : txt(v.url || v.video || v.videoUrl);
+        if (!u) return;
+        var ps = typeof v === "string" ? "" : txt(v.poster || v.videoPoster || v.videoPosterUrl);
+        vids.push({ url: u, poster: ps });
+      });
+    }
+    if (!vids.length) {
+      var legacyUrl = txt(p.video || p.videoUrl);
+      if (legacyUrl) {
+        var legacyPoster = txt(p.videoPoster || p.videoPosterUrl);
+        if (!legacyPoster) {
+          var vpi = p.videoPosterIndex;
+          if (typeof vpi === "string" && /^\d+$/.test(vpi.trim())) vpi = parseInt(vpi.trim(), 10);
+          if (typeof vpi === "number" && vpi >= 0 && Math.floor(vpi) === vpi) {
+            var st = stills[vpi];
+            if (st) legacyPoster = typeof st === "string" ? st : txt(st.src);
+          }
+        }
+        vids.push({ url: legacyUrl, poster: legacyPoster });
+      }
+    }
+    if (vids.length) out.videos = vids;
 
     if (txt(p.beforeImage)) out.beforeImage = txt(p.beforeImage);
     if (txt(p.afterImage)) out.afterImage = txt(p.afterImage);
@@ -888,7 +912,8 @@
     var pub = p.published !== false;
     var stills = Array.isArray(p.stills) ? p.stills.length : 0;
     var meta = [txt(p.category), txt(p.year)].filter(function (s) { return s; }).join(" · ");
-    var tail = [stills ? "스틸 " + stills + "장" : "스틸 없음", txt(p.video) ? "영상 있음" : ""]
+    var vids = normalizeProject(p).videos || [];
+    var tail = [stills ? "스틸 " + stills + "장" : "스틸 없음", vids.length ? "영상 " + vids.length + "개" : ""]
       .filter(function (s) { return s; })
       .join(" · ");
 
@@ -994,9 +1019,7 @@
       year: String(new Date().getFullYear()),
       size: "",
       cover: "",
-      video: "",
-      videoPoster: "",
-      videoPosterIndex: "",
+      videos: draftVideos(null),
       director: "",
       dp: "",
       published: true,
@@ -1010,6 +1033,19 @@
     };
   }
 
+  /* 편집 폼의 영상 슬롯 3칸 — 항상 3개를 두고, 비어 있는 칸은 저장할 때 빠집니다. */
+  function draftVideos(list) {
+    var out = [];
+    for (var i = 0; i < 3; i++) {
+      var v = Array.isArray(list) && list[i] ? list[i] : null;
+      out.push({
+        url: v ? (typeof v === "string" ? txt(v) : txt(v.url || v.video || v.videoUrl)) : "",
+        poster: v && typeof v === "object" ? txt(v.poster || v.videoPoster || v.videoPosterUrl) : ""
+      });
+    }
+    return out;
+  }
+
   function stillSrc(s) {
     return typeof s === "string" ? s : txt(s && s.src);
   }
@@ -1020,7 +1056,7 @@
 
   function embedStateHTML(url) {
     var u = txt(url);
-    if (!u) return { cls: "", text: "비워두면 상세 화면에 대표 이미지가 크게 나옵니다." };
+    if (!u) return { cls: "", text: "비워두면 이 칸은 공개 화면에 나오지 않습니다." };
     var core = window.PortfolioCore;
     if (!core || typeof core.toEmbed !== "function")
       return { cls: "", text: "영상 주소 확인은 사이트 스크립트가 필요합니다." };
@@ -1029,33 +1065,58 @@
     return { cls: "is-bad", text: "인식 불가 — 유튜브·비메오 주소를 확인해 주세요." };
   }
 
-  /* 영상 포스터로 고른 스틸 — 스틸 번호(0부터), "cover", 또는 비어 있음(기본) */
-  function posterIndexValue(v) {
-    if (typeof v === "number" && v >= 0 && Math.floor(v) === v) return v;
-    if (typeof v === "string" && /^\d+$/.test(v.trim())) return parseInt(v.trim(), 10);
-    return -1;
-  }
-
-  function videoPosterValue(d) {
-    var pi = posterIndexValue(d && d.videoPosterIndex);
-    if (pi >= 0) return String(pi);
-    if (txt(d && d.videoPoster) === "cover") return "cover";
-    return "";
-  }
-
-  function videoPosterOptionsHTML(d) {
+  /* 영상 포스터로 고를 수 있는 값 — ""(기본: 첫 스틸/커버), 스틸 경로, "cover" */
+  function videoPosterOptionsHTML(d, current) {
     var stills = Array.isArray(d && d.stills) ? d.stills : [];
-    var val = videoPosterValue(d);
+    var val = txt(current);
+    var matched = false;
     var html =
       '<option value=""' + (val === "" ? " selected" : "") + ">" +
       (stills.length ? "기본 — 첫 번째 스틸" : "기본 — 대표 이미지(커버)") + "</option>";
     stills.forEach(function (s, i) {
+      var src = stillSrc(s);
       var cap = stillCaption(s);
-      html += '<option value="' + i + '"' + (val === String(i) ? " selected" : "") + '>' +
+      if (val === src) matched = true;
+      html += '<option value="' + esc(src) + '"' + (val === src ? " selected" : "") + '>' +
         esc("스틸 " + (i + 1) + (cap ? " — " + cap : "")) + "</option>";
     });
-    html += '<option value="cover"' + (val === "cover" ? " selected" : "") + '>대표 이미지 (커버)</option>';
+    if (val && val !== "cover" && !matched) {
+      html += '<option value="' + esc(val) + '" selected>' + esc("직접 지정한 이미지 — " + baseName(val)) + "</option>";
+    }
+    html += '<option value="cover"' + (val === "cover" ? " selected" : "") + ">대표 이미지 (커버)</option>";
     return html;
+  }
+
+  function videoSlotHTML(d, i) {
+    var v = (d.videos && d.videos[i]) || { url: "", poster: "" };
+    var n = i + 1;
+    var st = embedStateHTML(v.url);
+    return (
+      '<div class="adm-video-slot" data-video-slot="' + i + '">' +
+      '<div class="adm-video-slot-head">' +
+      '<span class="adm-video-slot-title">영상 ' + n + "</span>" +
+      '<span class="adm-video-slot-tag">' + (i === 0 ? "첫 번째 영상" : "비워 두면 표시되지 않습니다") + "</span>" +
+      "</div>" +
+      '<div class="adm-field">' +
+      '<label class="adm-label" for="adm-video-' + i + '">YouTube · Vimeo 주소</label>' +
+      '<input class="adm-input" id="adm-video-' + i + '" name="videoUrl" data-video-url="' + i + '" value="' + esc(v.url) +
+      '" placeholder="https://youtu.be/… 또는 https://vimeo.com/…" spellcheck="false">' +
+      '<p class="adm-embed' + (st.cls ? " " + st.cls : "") + '" id="adm-embed-' + i + '" data-video-embed="' + i + '">' + esc(st.text) + "</p>" +
+      "</div>" +
+      '<div class="adm-field" style="margin-top:12px">' +
+      '<label class="adm-label" for="adm-video-poster-' + i + '">영상 ' + n + ' 포스터로 쓸 스틸</label>' +
+      '<select class="adm-select" id="adm-video-poster-' + i + '" name="videoPoster" data-video-poster="' + i + '">' + videoPosterOptionsHTML(d, v.poster) + "</select>" +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function videoSlotsHTML(d) {
+    var slots = [0, 1, 2].map(function (i) { return videoSlotHTML(d, i); }).join("");
+    return (
+      '<div class="adm-video-slots" id="adm-video-slots">' + slots + "</div>" +
+      '<p class="adm-hint" style="margin-top:10px">최대 3개까지 넣을 수 있고, 비워 둔 칸은 공개 상세 화면에 나오지 않습니다. 영상이 1개면 지금처럼 큰 포스터 하나, 2~3개면 나란히 격자로 보입니다. 포스터를 고르지 않으면 첫 번째 스틸(스틸이 없으면 대표 이미지)을 쓰고, 포스터를 누르면 어두운 팝업에서 재생됩니다.</p>'
+    );
   }
 
   function fileNote(src) {
@@ -1280,18 +1341,8 @@
       ) +
       sectionHTML("카드 크기", sizeRadiosHTML(d.size), "그리드에서 차지하는 칸") +
       sectionHTML(
-        "영상 (YouTube · Vimeo)",
-        '<div class="adm-field">' +
-        '<label class="adm-label" for="adm-video">영상 주소</label>' +
-        '<input class="adm-input" id="adm-video" name="video" value="' + esc(d.video) +
-        '" placeholder="https://youtu.be/… 또는 https://vimeo.com/…" spellcheck="false">' +
-        '<p class="adm-embed" id="adm-embed">' +
-        '</p></div>' +
-        '<div class="adm-field" style="margin-top:16px">' +
-        '<label class="adm-label" for="adm-video-poster">영상 포스터로 쓸 스틸</label>' +
-        '<select class="adm-select" id="adm-video-poster" name="videoPoster">' + videoPosterOptionsHTML(d) + "</select>" +
-        '<p class="adm-hint">영상이 있는 작업물은 상세 화면에서 이 스틸 위에 재생 버튼이 뜨고, 누르면 팝업으로 재생됩니다. 고르지 않으면 첫 번째 스틸(없으면 대표 이미지)을 씁니다.</p>' +
-        "</div>",
+        "영상 (YouTube · Vimeo · 최대 3개)",
+        videoSlotsHTML(d),
         "주소를 붙여넣으면 자동 인식"
       ) +
       sectionHTML("대표 이미지 (그리드 썸네일)", coverBlockHTML(d), "스틸 카드의 「썸네일」로 선택") +
@@ -1312,13 +1363,6 @@
       (S.demo ? "저장 (미리보기)" : "저장하고 사이트에 반영") + "</button>" +
       "</div>" +
       "</form></div>";
-
-    var embedBox = el("adm-embed");
-    if (embedBox) {
-      var st = embedStateHTML(d.video);
-      embedBox.className = "adm-embed " + st.cls;
-      embedBox.textContent = st.text;
-    }
   }
 
   function showFormError(messages) {
@@ -1347,20 +1391,11 @@
     });
 
     // 영상 포스터 선택도 현재 화면 값으로 맞춰 둡니다. (스틸 추가·이동 전에 선택이 풀리지 않게)
-    var posterSel = el("adm-video-poster");
-    if (posterSel) {
-      var pv = txt(posterSel.value);
-      if (pv === "cover") {
-        S.editing.draft.videoPoster = "cover";
-        S.editing.draft.videoPosterIndex = "";
-      } else if (/^\d+$/.test(pv)) {
-        S.editing.draft.videoPosterIndex = parseInt(pv, 10);
-        S.editing.draft.videoPoster = "";
-      } else {
-        S.editing.draft.videoPosterIndex = "";
-        S.editing.draft.videoPoster = "";
-      }
-    }
+    qsa("[data-video-poster]").forEach(function (sel) {
+      var i = parseInt(sel.getAttribute("data-video-poster"), 10);
+      var v = S.editing.draft.videos && S.editing.draft.videos[i];
+      if (v) v.poster = txt(sel.value);
+    });
   }
 
   function refreshStills() {
@@ -1373,9 +1408,13 @@
   }
 
   function refreshVideoPosterOptions() {
-    var sel = el("adm-video-poster");
-    if (!sel || !S.editing) return;
-    sel.innerHTML = videoPosterOptionsHTML(S.editing.draft);
+    if (!S.editing) return;
+    var d = S.editing.draft;
+    qsa("[data-video-poster]").forEach(function (sel) {
+      var i = parseInt(sel.getAttribute("data-video-poster"), 10);
+      var v = d.videos && d.videos[i];
+      sel.innerHTML = videoPosterOptionsHTML(d, v ? v.poster : "");
+    });
   }
 
   /* 스틸 카드의 「썸네일」 라디오·강조 표시를 현재 cover 에 맞춥니다. */
@@ -1457,20 +1496,18 @@
     d.shotBy = txt(get("shotBy"));
     d.keyword = txt(get("keyword"));
     d.note = get("note").replace(/^\s+|\s+$/g, "");
-    d.video = txt(get("video"));
 
-    var posterSel = f.querySelector('[name="videoPoster"]');
-    var pv = posterSel ? txt(posterSel.value) : "";
-    if (pv === "cover") {
-      d.videoPoster = "cover";
-      d.videoPosterIndex = "";
-    } else if (/^\d+$/.test(pv)) {
-      d.videoPosterIndex = parseInt(pv, 10);
-      d.videoPoster = "";
-    } else {
-      d.videoPosterIndex = "";
-      d.videoPoster = "";
+    // 영상 3칸 — 비어 있는 칸도 그대로 담아 두고, commitDraft 에서 빈 칸을 뺍니다.
+    var nextVideos = [];
+    for (var vi = 0; vi < 3; vi++) {
+      var urlEl = f.querySelector('[data-video-url="' + vi + '"]');
+      var posterSel = f.querySelector('[data-video-poster="' + vi + '"]');
+      nextVideos.push({
+        url: txt(urlEl ? urlEl.value : ""),
+        poster: txt(posterSel ? posterSel.value : "")
+      });
     }
+    d.videos = nextVideos;
 
     var sel = f.querySelector('[name="category"]');
     var custom = f.querySelector('[name="categoryCustom"]');
@@ -1521,9 +1558,7 @@
       year: d.year,
       size: d.size,
       cover: d.cover,
-      video: d.video,
-      videoPoster: d.videoPoster,
-      videoPosterIndex: d.videoPosterIndex,
+      videos: d.videos,
       director: d.director,
       dp: d.dp,
       colorist: d.colorist,
@@ -1969,6 +2004,7 @@
   function openProjectEditor(index) {
     var isNew = index < 0;
     var draft = isNew ? emptyDraft() : normalizeProject(S.projects[index]);
+    draft.videos = draftVideos(draft.videos);
     if (!isNew && !txt(draft.colorist)) draft.colorist = defaultColorist();
     if (!isNew) {
       draft.stills = (S.projects[index].stills || []).map(function (s) {
@@ -2033,10 +2069,7 @@
     var tmp = arr[i];
     arr[i] = arr[j];
     arr[j] = tmp;
-    // 영상 포스터로 고른 스틸이 있으면 그 스틸을 따라갑니다.
-    var pi = posterIndexValue(S.editing.draft.videoPosterIndex);
-    if (pi === i) S.editing.draft.videoPosterIndex = j;
-    else if (pi === j) S.editing.draft.videoPosterIndex = i;
+    // 영상 포스터는 스틸 경로로 기억하므로 순서를 바꿔도 그 스틸을 그대로 따라갑니다.
     refreshStills();
   }
 
@@ -2362,10 +2395,12 @@
       if (src && txt(sd.cover) === src) {
         sd.cover = sd.stills.length ? stillSrc(sd.stills[0]) : "";
       }
-      // 영상 포스터로 고른 스틸이 지워지면 기본값으로, 뒤 스틸이면 번호를 당깁니다.
-      var pi = posterIndexValue(sd.videoPosterIndex);
-      if (pi === i) sd.videoPosterIndex = "";
-      else if (pi > i) sd.videoPosterIndex = pi - 1;
+      // 지운 스틸을 포스터로 쓰던 영상이 있으면 기본값(첫 스틸/커버)으로 되돌립니다.
+      if (Array.isArray(sd.videos)) {
+        sd.videos.forEach(function (v) {
+          if (v && src && txt(v.poster) === src) v.poster = "";
+        });
+      }
       refreshStills();
       return;
     }
@@ -2454,11 +2489,12 @@
     var t = e.target;
     if (!t || !t.matches) return;
 
-    if (t.matches('[name="video"]')) {
-      var box = el("adm-embed");
+    if (t.matches('[data-video-url]')) {
+      var idx = t.getAttribute("data-video-url");
+      var box = el("adm-embed-" + idx);
       if (box) {
         var st = embedStateHTML(t.value);
-        box.className = "adm-embed " + st.cls;
+        box.className = "adm-embed" + (st.cls ? " " + st.cls : "");
         box.textContent = st.text;
       }
       return;

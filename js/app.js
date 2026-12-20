@@ -151,7 +151,8 @@
       toEmbed: toEmbed,
       parseTimecode: parseTimecode,
       buildCard: cardHTML,
-      buildProject: projectHTML
+      buildProject: projectHTML,
+      getVideos: projectVideos
     };
   }
 
@@ -777,25 +778,61 @@
   }
 
   /* 영상 포스터로 보여 줄 스틸 고르기.
-     · videoPosterIndex : 스틸 번호(0부터) 또는 "cover"
-     · videoPoster      : "cover" 또는 이미지 경로 직접 지정
-     · 둘 다 없으면 첫 번째 스틸, 스틸도 없으면 대표 이미지(cover) */
-  function videoPosterFor(p, stills) {
+     · videos[].poster : "cover" 또는 이미지 경로(스틸 경로 포함), 없으면 기본
+     · (예전 형식) videoPosterIndex : 스틸 번호(0부터) / "cover", videoPoster : "cover" 또는 이미지 경로
+     · 기본: 첫 번째 스틸, 스틸도 없으면 대표 이미지(cover) */
+  function posterFromValue(p, val, stills) {
     stills = stills || projectStills(p);
+    val = txt(val);
+    if (val === "cover") return has(p.cover) ? { src: txt(p.cover), caption: "" } : null;
+    if (val) {
+      for (var i = 0; i < stills.length; i++) {
+        if (stills[i].src === val) return stills[i];
+      }
+      return { src: val, caption: "" };
+    }
+    if (stills.length) return stills[0];
+    if (has(p.cover)) return { src: txt(p.cover), caption: "" };
+    return null;
+  }
+
+  function legacyPosterValue(p) {
     var raw = p.videoPosterIndex;
     var n = NaN;
     if (typeof raw === "number") n = raw;
     else if (typeof raw === "string" && /^\d+$/.test(txt(raw))) n = parseInt(txt(raw), 10);
-    if (n >= 0 && n < stills.length) return stills[n];
+    var stills = projectStills(p);
+    if (n >= 0 && n < stills.length) return stills[n].src;
+    var direct = txt(p.videoPoster || p.videoPosterUrl);
+    if (raw === "cover" || direct === "cover") return "cover";
+    return direct;
+  }
 
-    var direct = txt(p.videoPoster);
-    if (raw === "cover" || direct === "cover") {
-      return has(p.cover) ? { src: txt(p.cover), caption: "" } : null;
+  /* 작업물의 영상 목록 (최대 3개).
+     · 새 형식: p.videos = [ { url, poster }, ... ] — 빈 칸은 없는 것으로 취급
+     · 예전 형식: p.video (+ videoPosterIndex / videoPoster) 한 개도 그대로 동작 */
+  function projectVideos(p) {
+    p = p || {};
+    var out = [];
+    if (Array.isArray(p.videos)) {
+      p.videos.forEach(function (item) {
+        if (out.length >= 3) return;
+        var u = typeof item === "string" ? txt(item) : txt(item && (item.url || item.video || item.videoUrl));
+        if (!u) return;
+        var v = toEmbed(u);
+        if (!v) return;
+        v.poster = typeof item === "string" ? "" : txt(item && (item.poster || item.videoPoster || item.videoPosterUrl));
+        out.push(v);
+      });
     }
-    if (has(direct)) return { src: direct, caption: "" };
-    if (stills.length) return stills[0];
-    if (has(p.cover)) return { src: txt(p.cover), caption: "" };
-    return null;
+    if (!out.length) {
+      var legacy = toEmbed(p.video || p.videoUrl);
+      if (legacy) {
+        legacy.poster = legacyPosterValue(p);
+        out.push(legacy);
+      }
+    }
+    return out;
   }
 
   function withAutoplay(url) {
@@ -807,7 +844,7 @@
 
   function projectHTML(p, index, list) {
     var all = Array.isArray(list) ? list : PROJECTS;
-    var v = toEmbed(p.video);
+    var videos = projectVideos(p);
     var stills = projectStills(p);
     var hasBA = has(p.beforeImage) && has(p.afterImage);
     var parts = [];
@@ -874,29 +911,35 @@
       );
     }
 
-    if (v) {
-      var poster = videoPosterFor(p, stills);
-      if (poster) {
-        var posterAlt = poster.caption || p.title + " 스틸";
-        media.push(
-          '<div class="project-video">' +
-          '<button class="video-poster" type="button" id="video-poster" aria-label="' +
-          esc(p.title) + ' 영상 재생">' +
-          '<span class="video-poster-frame">' +
-          '<img src="' + esc(poster.src) + '" alt="' + esc(posterAlt) + '" draggable="false" decoding="async">' +
-          '<span class="video-play" aria-hidden="true"></span>' +
-          "</span>" +
-          "</button>" +
+    if (videos.length) {
+      var multiVideo = videos.length > 1;
+      var videoCards = videos.map(function (vd, vi) {
+        var poster = posterFromValue(p, vd.poster, stills);
+        var label = p.title + (multiVideo ? " 영상 " + (vi + 1) : " 영상");
+        if (poster) {
+          var posterAlt = poster.caption || p.title + " 스틸";
+          return (
+            '<button class="video-poster" type="button"' + (vi === 0 ? ' id="video-poster"' : "") +
+            ' data-video="' + vi + '" aria-label="' + esc(label) + ' 재생">' +
+            '<span class="video-poster-frame">' +
+            '<img src="' + esc(poster.src) + '" alt="' + esc(posterAlt) + '" draggable="false" decoding="async">' +
+            '<span class="video-play" aria-hidden="true"></span>' +
+            "</span>" +
+            "</button>"
+          );
+        }
+        return (
+          '<div class="video-frame">' +
+          '<iframe src="' + esc(vd.embed) + '" title="' + esc(label) +
+          '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
           "</div>"
         );
-      } else {
-        media.push(
-          '<div class="project-video"><div class="video-frame">' +
-          '<iframe src="' + esc(v.embed) + '" title="' + esc(p.title) + " 영상" +
-          '" allow="' + ALLOW_EMBED + '" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-          "</div></div>"
-        );
-      }
+      }).join("");
+      media.push(
+        '<div class="project-video' + (multiVideo ? ' project-video-grid' : '') + '" data-count="' + videos.length + '">' +
+        videoCards +
+        "</div>"
+      );
     }
 
     if (media.length) {
@@ -1006,8 +1049,10 @@
         openLightbox(parseInt(still.getAttribute("data-still"), 10));
         return;
       }
-      if (t.closest(".video-poster")) {
-        openVideoModal();
+      var vp = t.closest(".video-poster");
+      if (vp) {
+        openVideoModal(parseInt(vp.getAttribute("data-video") || "0", 10));
+        return;
       }
     });
   }
@@ -1628,13 +1673,15 @@
     });
   }
 
-  function openVideoModal() {
+  function openVideoModal(vIndex) {
     var box = $("#video-modal");
     var frame = $("#video-modal-frame");
     if (!box || !frame) return;
     var p = PROJECTS[state.index];
     if (!p) return;
-    var v = toEmbed(p.video);
+    var videos = projectVideos(p);
+    var vi = typeof vIndex === "number" && vIndex >= 0 && vIndex < videos.length ? vIndex : 0;
+    var v = videos[vi];
     if (!v) return;
 
     state.videoBack = document.activeElement;
@@ -1646,8 +1693,9 @@
     var src = withAutoplay(v.embed);
     if (isYouTube) src = withYouTubeApiParams(src); // enablejsapi=1 & origin=…
 
+    var videoTitle = p.title + (videos.length > 1 ? " 영상 " + (vi + 1) : " 영상");
     frame.innerHTML =
-      '<iframe id="video-iframe" src="' + esc(src) + '" title="' + esc(p.title) + ' 영상"' +
+      '<iframe id="video-iframe" src="' + esc(src) + '" title="' + esc(videoTitle) + '"' +
       ' allow="' + ALLOW_EMBED + '; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     void box.offsetWidth; // 닫힘 상태 스타일을 먼저 반영해야 열림 페이드·스케일 전환이 보입니다.
     box.classList.add("is-open");
