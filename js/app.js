@@ -859,14 +859,6 @@
 
     parts.push('<article class="project">');
 
-    parts.push(
-      '<header class="project-head">' +
-      '<p class="project-kicker">' + esc(p.category) +
-      (has(p.year) ? '<span class="sep">—</span>' + esc(p.year) : "") + "</p>" +
-      '<h1 class="project-title">' + esc(p.title) + "</h1>" +
-      "</header>"
-    );
-
     /* ---- 미디어 영역: 스틸 가로 슬라이드(없으면 대표 이미지) 다음에 영상 ---- */
     var media = [];
 
@@ -1019,6 +1011,15 @@
       [creditItem("Keyword", p.keyword)]
     ].map(creditLine).join("");
 
+    /* ---- 프로젝트명: 미디어(스틸 슬라이드·영상) 아래, 하단 크레딧 바로 위 ---- */
+    parts.push(
+      '<header class="project-head">' +
+      '<p class="project-kicker">' + esc(p.category) +
+      (has(p.year) ? '<span class="sep">—</span>' + esc(p.year) : "") + "</p>" +
+      '<h1 class="project-title">' + esc(p.title) + "</h1>" +
+      "</header>"
+    );
+
     if (creditHTML) {
       parts.push(
         '<section class="project-block project-info">' +
@@ -1128,8 +1129,11 @@
     var current = 0;
     var raf = 0;
     var autoTimer = 0;
+    var settleTimer = 0;
     var paused = false;
-    var userUntil = 0;
+    var holding = false; // 손가락·포인터가 스틸 트랙에 닿아 있는 동안
+    var autoScrollAt = 0; // 자동 넘김으로 인한 스크롤인지 구분용
+    var MOTION_SETTLE_MS = 1000; // 화면 움직임이 멈춘 뒤 4초 카운트를 새로 시작하기까지 대기
 
     function clamp(i) {
       return Math.max(0, Math.min(i, total - 1));
@@ -1169,30 +1173,61 @@
       scrollToIndex(nextI, true, wrap);
     }
 
-    /* ---- 4초 자동 넘김 ---- */
+    /* ---- 4초 자동 넘김 ----
+       · 터치·스와이프·드래그·가로 스크롤·숫자 버튼 등 사용자 움직임이 감지되면 즉시 멈추고,
+       · 화면 움직임이 멈춘 뒤 1초(1000ms)가 지나야 4초(4000ms) 카운트를 0부터 새로 시작합니다.
+       · 손가락이 닿아 있는 동안에는 절대 세지 않습니다. */
     function stopAuto() {
       if (autoTimer) {
-        window.clearInterval(autoTimer);
+        window.clearTimeout(autoTimer);
         autoTimer = 0;
+      }
+    }
+
+    function stopSettle() {
+      if (settleTimer) {
+        window.clearTimeout(settleTimer);
+        settleTimer = 0;
       }
     }
 
     function startAuto() {
       stopAuto();
-      if (paused || isLightboxOpen() || !document.body.contains(track)) return;
-      autoTimer = window.setInterval(function () {
-        if (paused || isLightboxOpen() || !document.body.contains(track)) return;
-        if (Date.now() < userUntil) return; // 손가락으로 넘기는 중이면 이번 차례는 건너뜁니다.
+      if (holding || paused || isLightboxOpen() || !document.body.contains(track)) return;
+      autoTimer = window.setTimeout(function () {
+        autoTimer = 0;
+        if (holding || paused || isLightboxOpen() || !document.body.contains(track)) return;
+        autoScrollAt = Date.now();
         step(1);
+        startAuto();
       }, SLIDER_AUTO_MS);
     }
 
-    function resetAuto() {
-      startAuto();
+    // 사용자 움직임 감지 — 타이머를 즉시 멈추고, 1초 조용해진 뒤에 4초를 새로 시작합니다.
+    function bumpMotion() {
+      stopAuto();
+      stopSettle();
+      settleTimer = window.setTimeout(function () {
+        settleTimer = 0;
+        if (holding) return;
+        startAuto();
+      }, MOTION_SETTLE_MS);
     }
 
-    function markUser() {
-      userUntil = Date.now() + 1200;
+    function beginHold() {
+      holding = true;
+      stopAuto();
+      stopSettle();
+      window.addEventListener("pointerup", endHold);
+      window.addEventListener("pointercancel", endHold);
+    }
+
+    function endHold() {
+      window.removeEventListener("pointerup", endHold);
+      window.removeEventListener("pointercancel", endHold);
+      if (!holding) return;
+      holding = false;
+      bumpMotion(); // 손을 뗀 시점부터 1초 뒤 4초 카운트를 새로 시작합니다.
     }
 
     function syncFromScroll() {
@@ -1200,8 +1235,8 @@
       var w = track.clientWidth || 1;
       var i = clamp(Math.round(track.scrollLeft / w));
       if (i !== current) paint(i);
-      // 스와이프로 넘기는 동안에는 타이머를 처음부터 다시 셉니다.
-      if (Date.now() < userUntil) resetAuto();
+      // 자동 넘김으로 생긴 스크롤이 아니면 사용자 움직임으로 보고 1초 대기 후 다시 셉니다.
+      if (!holding && Date.now() - autoScrollAt > 700) bumpMotion();
     }
 
     track.addEventListener(
@@ -1215,27 +1250,23 @@
       { passive: true }
     );
 
-    // 스와이프·드래그·가로 휠·스틸 탭(라이트박스 열기)에서 타이머를 리셋합니다.
-    function onUserStart() {
-      markUser();
-      resetAuto();
-    }
-
-    track.addEventListener("pointerdown", onUserStart, { passive: true });
-    track.addEventListener("touchstart", onUserStart, { passive: true });
+    track.addEventListener("pointerdown", beginHold, { passive: true });
+    track.addEventListener("touchstart", beginHold, { passive: true });
+    track.addEventListener("touchmove", bumpMotion, { passive: true });
+    track.addEventListener("touchend", endHold, { passive: true });
+    track.addEventListener("touchcancel", endHold, { passive: true });
     track.addEventListener(
       "wheel",
       function (e) {
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) onUserStart();
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) bumpMotion();
       },
       { passive: true }
     );
 
     thumbs.forEach(function (t, ti) {
       t.addEventListener("click", function () {
-        markUser();
+        bumpMotion();
         scrollToIndex(ti, true);
-        resetAuto();
       });
     });
 
@@ -1248,15 +1279,15 @@
 
     state.stepSlider = function (delta) {
       if (!document.body.contains(track)) return false;
-      markUser();
+      bumpMotion();
       step(delta);
-      resetAuto();
       return true;
     };
 
     state.pauseSlider = function () {
       paused = true;
       stopAuto();
+      stopSettle();
     };
 
     state.resumeSlider = function () {
@@ -1266,7 +1297,11 @@
 
     state.stopSlider = function () {
       paused = true;
+      holding = false;
       stopAuto();
+      stopSettle();
+      window.removeEventListener("pointerup", endHold);
+      window.removeEventListener("pointercancel", endHold);
     };
 
     paint(0);
