@@ -17,6 +17,7 @@ window.PROJECTS = [
     "cover": "images/better-x2/still-1-mxw7yyvf.jpg",
     "director": "유광굉",
     "dp": "최문용",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa 35",
     "stills": [
@@ -45,6 +46,7 @@ window.PROJECTS = [
     "cover": "images/test/still-2-mxssqwn0.jpg",
     "director": "유광굉",
     "dp": "최문용",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa 35",
     "stills": [
@@ -72,6 +74,7 @@ window.PROJECTS = [
     "cover": "images/zinus/still-1-mxw8aehx.jpg",
     "director": "정재욱",
     "dp": "이혁",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa 35",
     "stills": [
@@ -109,6 +112,7 @@ window.PROJECTS = [
     "cover": "images/brookesia-x/still-7-mxw72f34.jpg",
     "director": "유대얼",
     "dp": "이혁",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa 35",
     "stills": [
@@ -136,6 +140,7 @@ window.PROJECTS = [
     "cover": "images/zus/still-8-mxw6kifs.jpg",
     "director": "박철훈",
     "dp": "황경현",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "RED V-Raptor",
     "stills": [
@@ -165,6 +170,7 @@ window.PROJECTS = [
     "cover": "images/bh-sx/still-1-mxw655vx.jpg",
     "director": "오윤동 · 김하민",
     "dp": "김산",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa Mini LF",
     "stills": [
@@ -202,6 +208,7 @@ window.PROJECTS = [
     "year": 2024,
     "cover": "images/work-2pbm/still-2-mxw655vx.jpg",
     "director": "초록",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "stills": [
       "images/work-2pbm/still-1-mxw655vx.jpg",
@@ -231,6 +238,7 @@ window.PROJECTS = [
     "cover": "images/daangn/still-8-mxw56usn.jpg",
     "director": "서지훈",
     "dp": "이진혁",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa 35",
     "stills": [
@@ -258,6 +266,7 @@ window.PROJECTS = [
     "year": 2024,
     "cover": "images/dn-solutions/still-9-mxw56usn.jpg",
     "director": "주영성",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "stills": [
       "images/dn-solutions/still-1-mxw56usn.jpg",
@@ -280,6 +289,7 @@ window.PROJECTS = [
     "cover": "images/glo-x02/still-4-mxw4kgsf.jpg",
     "director": "김하민",
     "dp": "박상규",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa Mini LF",
     "stills": [
@@ -310,6 +320,7 @@ window.PROJECTS = [
     "cover": "images/glo-x/still-7-mxw4kgsf.jpg",
     "director": "김하민",
     "dp": "박상규",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa Mini LF",
     "stills": [
@@ -339,6 +350,7 @@ window.PROJECTS = [
     "cover": "images/bumjin-mv/still-3-mxw4kgsf.jpg",
     "director": "김홍기",
     "dp": "김홍기",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "RED V-Raptor · Camcorder",
     "stills": [
@@ -370,6 +382,7 @@ window.PROJECTS = [
     "cover": "images/vogue-korea-x/still-9-mxw3ijog.jpg",
     "director": "김해찬",
     "dp": "권재경",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa Mini LF",
     "stills": [
@@ -395,6 +408,7 @@ window.PROJECTS = [
     "cover": "images/fino/still-3-mxw4kgsf.jpg",
     "director": "김하민",
     "dp": "박상규",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa 35",
     "stills": [
@@ -416,6 +430,7 @@ window.PROJECTS = [
     "cover": "images/work-saok/still-13-mxw37ij8.jpg",
     "director": "조창근",
     "dp": "이도훈",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa Mini",
     "keyword": "#한국종합예술학교 전문사 고급WS 장편",
@@ -457,6 +472,7 @@ window.PROJECTS = [
     "cover": "images/lecoq-sportif/still-4-mxw37ij8.jpg",
     "director": "김하민",
     "dp": "염지민",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "RED Helium",
     "stills": [
@@ -478,6 +494,7 @@ window.PROJECTS = [
     "cover": "images/park-bom-i-feat-dawn-m-v/still-2-mxw27zvm.jpg",
     "director": "김기원",
     "dp": "김홍기",
+    "di": "SUBMARINE9",
     "colorist": "Seong Minwoo",
     "shotBy": "Alexa Mini LF · RED Komodo",
     "stills": [
@@ -507,6 +524,7 @@ window.PROJECTS = [
     "cover": "images/triples-kr-ystal-eyes-touch-m-v/still-8-mxw1yu05.jpg",
     "director": "김선웅",
     "dp": "김홍기",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "RED V-Raptor",
     "stills": [
@@ -542,6 +560,7 @@ window.PROJECTS = [
     "cover": "images/adobe/still-1-mxw1yu05.jpg",
     "director": "김나연",
     "dp": "류재환",
+    "di": "SUBMARINE9",
     "colorist": "성민우",
     "shotBy": "Alexa Mini",
     "stills": [

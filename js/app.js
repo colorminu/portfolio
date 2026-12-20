@@ -990,8 +990,8 @@
       );
     }
 
-    /* ---- 하단: 크레딧 (레퍼런스 submarine9 스타일의 작고 단정한 3줄 나열) ----
-       1줄 Production / Director / DP / Colorist · 2줄 Shot by / © 연도 · 3줄 Keyword
+    /* ---- 하단: 크레딧 (레퍼런스 submarine9 스타일의 작고 단정한 4줄 나열) ----
+       1줄 Production / Director / DP · 2줄 DI / Colorist · 3줄 Shot by / © 연도 · 4줄 Keyword
        연도는 라벨 없이 「 / © 2026」처럼 저작권 기호를 붙여 값만 붙입니다. (client 값은 화면에 표시하지 않습니다.)
        값이 빈 항목은 빼고 「 / 」로 잇습니다. 한 줄이 통째로 비면 그 줄 자체를 그리지 않습니다. */
     function creditItem(label, value) {
@@ -1013,7 +1013,8 @@
       ? '<span class="credit-item"><span class="credit-year">© ' + esc(p.year) + "</span></span>"
       : "";
     var creditHTML = [
-      [creditItem("Production", p.production), creditItem("Director", p.director), creditItem("DP", p.dp), creditItem("Colorist", p.colorist)],
+      [creditItem("Production", p.production), creditItem("Director", p.director), creditItem("DP", p.dp)],
+      [creditItem("DI", p.di), creditItem("Colorist", p.colorist)],
       [creditItem("Shot by", shotBy), yearItem],
       [creditItem("Keyword", p.keyword)]
     ].map(creditLine).join("");

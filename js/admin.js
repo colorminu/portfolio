@@ -234,6 +234,7 @@
     if (txt(p.production)) out.production = txt(p.production);
     if (txt(p.director)) out.director = txt(p.director);
     if (txt(p.dp)) out.dp = txt(p.dp);
+    if (txt(p.di)) out.di = txt(p.di);
     if (txt(p.colorist)) out.colorist = txt(p.colorist);
     // 예전에 쓰던 camera 값은 shotBy 자리로 자연스럽게 이어받습니다.
     if (txt(p.shotBy)) out.shotBy = txt(p.shotBy);
@@ -1017,6 +1018,9 @@
      기존 작업물을 수정할 때는 저장된 colorist 값을 그대로 불러옵니다. */
   var NEW_PROJECT_COLORIST = "성민우";
 
+  /* 새 작업물을 추가할 때 「DI」 입력칸에 미리 채워 두는 기본값. 기존 작업물을 수정할 때는 저장된 di 값을 그대로 불러옵니다. */
+  var NEW_PROJECT_DI = "SUBMARINE9";
+
   function emptyDraft() {
     return {
       id: "",
@@ -1030,6 +1034,7 @@
       production: "",
       director: "",
       dp: "",
+      di: NEW_PROJECT_DI,
       published: true,
       colorist: NEW_PROJECT_COLORIST,
       shotBy: "",
@@ -1346,7 +1351,8 @@
         fieldHTML({ label: "Production (제작)", name: "production", value: d.production, placeholder: "선택 — 없으면 비워두세요", hint: "상세 하단 크레딧 1줄 맨 앞(Director 앞)에 표시됩니다. 비우면 생략됩니다" }) +
         fieldHTML({ label: "Director (감독)", name: "director", value: d.director, placeholder: "선택 — 없으면 비워두세요" }) +
         fieldHTML({ label: "DP (촬영감독)", name: "dp", value: d.dp, placeholder: "선택 — 없으면 비워두세요" }) +
-        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: 성민우", hint: "상세 하단 크레딧 1줄(DP 뒤)에 표시됩니다. 비우면 생략됩니다" }) +
+        fieldHTML({ label: "DI (색보정실)", name: "di", value: d.di, placeholder: "예: SUBMARINE9", hint: "상세 하단 크레딧 2줄 맨 앞(Colorist 앞)에 표시됩니다. 비우면 생략됩니다" }) +
+        fieldHTML({ label: "컬러리스트", name: "colorist", value: d.colorist, placeholder: "예: 성민우", hint: "상세 하단 크레딧 2줄(DI 뒤)에 표시됩니다. 비우면 생략됩니다" }) +
         fieldHTML({ label: "Shot by (촬영)", name: "shotBy", value: d.shotBy, placeholder: "예: ARRI Alexa 35 · Sony VENICE 2" }) +
         fieldHTML({ label: "Keyword", name: "keyword", value: d.keyword, placeholder: "#청량한 #필름톤 #뷰티", hint: "상세 하단 크레딧 마지막 줄에 해시태그 그대로 표시됩니다" }) +
         '<div class="adm-field"><label class="adm-label" for="adm-id">주소용 이름 (id)</label>' +
@@ -1514,6 +1520,7 @@
     d.production = txt(get("production"));
     d.director = txt(get("director"));
     d.dp = txt(get("dp"));
+    d.di = txt(get("di"));
     d.colorist = txt(get("colorist"));
     d.shotBy = txt(get("shotBy"));
     d.keyword = txt(get("keyword"));
@@ -1584,6 +1591,7 @@
       production: d.production,
       director: d.director,
       dp: d.dp,
+      di: d.di,
       colorist: d.colorist,
       shotBy: d.shotBy,
       keyword: d.keyword,
