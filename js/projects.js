@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 01:56
+   ★ 저장 시각: 2026-12-21 02:04
    ========================================================= */
 
 window.PROJECTS = [
@@ -32,6 +32,31 @@ window.PROJECTS = [
         "url": "https://youtu.be/QFb2fEypdJc?si=tgIehYoa6dcivUgt",
         "poster": ""
       }
+    ]
+  },
+  {
+    "id": "vogue-korea-x",
+    "title": "Vogue Korea | 캘빈클라인 x 차은우",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/vogue-korea-x/still-9-mxw3ijog.jpg",
+    "director": "김해찬",
+    "dp": "권재경",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/vogue-korea-x/still-1-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-2-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-3-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-4-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-5-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-6-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-7-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-8-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-9-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-10-mxw3ijog.jpg",
+      "images/vogue-korea-x/still-11-mxw3ijog.jpg"
     ]
   },
   {
