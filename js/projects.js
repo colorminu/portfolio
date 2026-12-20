@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 02:51
+   ★ 저장 시각: 2026-12-21 03:19
    ========================================================= */
 
 window.PROJECTS = [
@@ -31,6 +31,72 @@ window.PROJECTS = [
       {
         "url": "https://youtu.be/QFb2fEypdJc?si=tgIehYoa6dcivUgt",
         "poster": ""
+      }
+    ]
+  },
+  {
+    "id": "bh-sx",
+    "title": "백현: 론스달라이트 닷 인 시네마",
+    "published": true,
+    "category": "Film",
+    "year": 2024,
+    "cover": "images/bh-sx/still-1-mxw655vx.jpg",
+    "director": "오윤동 · 김하민",
+    "dp": "김산",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/bh-sx/still-1-mxw655vx.jpg",
+      "images/bh-sx/still-2-mxw655vx.jpg",
+      "images/bh-sx/still-3-mxw655vx.jpg",
+      "images/bh-sx/still-4-mxw655vx.jpg",
+      "images/bh-sx/still-5-mxw655vx.jpg",
+      "images/bh-sx/still-6-mxw655vx.jpg",
+      "images/bh-sx/still-7-mxw655vx.jpg",
+      "images/bh-sx/still-8-mxw655vx.jpg",
+      "images/bh-sx/still-9-mxw655vx.jpg",
+      "images/bh-sx/still-10-mxw655vx.jpg",
+      "images/bh-sx/still-11-mxw655vx.jpg",
+      "images/bh-sx/still-12-mxw655vx.jpg",
+      "images/bh-sx/still-13-mxw655vx.jpg",
+      "images/bh-sx/still-14-mxw655vx.jpg",
+      "images/bh-sx/still-15-mxw655vx.jpg",
+      "images/bh-sx/still-16-mxw655vx.jpg",
+      "images/bh-sx/still-17-mxw655vx.jpg",
+      "images/bh-sx/still-18-mxw655vx.jpg",
+      "images/bh-sx/still-19-mxw655vx.jpg",
+      "images/bh-sx/still-20-mxw655vx.jpg",
+      "images/bh-sx/still-21-mxw655vx.jpg",
+      "images/bh-sx/still-22-mxw655vx.jpg",
+      "images/bh-sx/still-23-mxw655vx.jpg",
+      "images/bh-sx/still-24-mxw655vx.jpg"
+    ]
+  },
+  {
+    "id": "work-2pbm",
+    "title": "유니세프",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/work-2pbm/still-2-mxw655vx.jpg",
+    "director": "초록",
+    "colorist": "성민우",
+    "stills": [
+      "images/work-2pbm/still-1-mxw655vx.jpg",
+      "images/work-2pbm/still-2-mxw655vx.jpg",
+      "images/work-2pbm/still-3-mxw655vx.jpg",
+      "images/work-2pbm/still-4-mxw655vx.jpg",
+      "images/work-2pbm/still-5-mxw655vx.jpg",
+      "images/work-2pbm/still-6-mxw655vx.jpg",
+      "images/work-2pbm/still-7-mxw655vx.jpg",
+      "images/work-2pbm/still-8-mxw655vx.jpg",
+      "images/work-2pbm/still-9-mxw655vx.jpg",
+      "images/work-2pbm/still-10-mxw655vx.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=u8ePZB6zU7w",
+        "poster": "images/work-2pbm/still-5-mxw655vx.jpg"
       }
     ]
   },
@@ -225,7 +291,7 @@ window.PROJECTS = [
     "published": true,
     "category": "Film",
     "year": 2024,
-    "cover": "images/work-saok/still-1-mxw37ij8.jpg",
+    "cover": "images/work-saok/still-13-mxw37ij8.jpg",
     "director": "조창근",
     "dp": "이도훈",
     "colorist": "Seong Minwoo",
