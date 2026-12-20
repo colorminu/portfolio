@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 02:35
+   ★ 저장 시각: 2026-12-21 02:51
    ========================================================= */
 
 window.PROJECTS = [
@@ -32,6 +32,55 @@ window.PROJECTS = [
         "url": "https://youtu.be/QFb2fEypdJc?si=tgIehYoa6dcivUgt",
         "poster": ""
       }
+    ]
+  },
+  {
+    "id": "daangn",
+    "title": "당근 비지니스",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/daangn/still-8-mxw56usn.jpg",
+    "director": "서지훈",
+    "dp": "이진혁",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35",
+    "stills": [
+      "images/daangn/still-1-mxw56usn.jpg",
+      "images/daangn/still-2-mxw56usn.jpg",
+      "images/daangn/still-3-mxw56usn.jpg",
+      "images/daangn/still-4-mxw56usn.jpg",
+      "images/daangn/still-5-mxw56usn.jpg",
+      "images/daangn/still-6-mxw56usn.jpg",
+      "images/daangn/still-7-mxw56usn.jpg",
+      "images/daangn/still-8-mxw56usn.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=ns1bN7NKWq0",
+        "poster": "images/daangn/still-4-mxw56usn.jpg"
+      }
+    ]
+  },
+  {
+    "id": "dn-solutions",
+    "title": "DN Solutions",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/dn-solutions/still-9-mxw56usn.jpg",
+    "director": "주영성",
+    "colorist": "성민우",
+    "stills": [
+      "images/dn-solutions/still-1-mxw56usn.jpg",
+      "images/dn-solutions/still-2-mxw56usn.jpg",
+      "images/dn-solutions/still-3-mxw56usn.jpg",
+      "images/dn-solutions/still-4-mxw56usn.jpg",
+      "images/dn-solutions/still-5-mxw56usn.jpg",
+      "images/dn-solutions/still-6-mxw56usn.jpg",
+      "images/dn-solutions/still-7-mxw56usn.jpg",
+      "images/dn-solutions/still-8-mxw56usn.jpg",
+      "images/dn-solutions/still-9-mxw56usn.jpg"
     ]
   },
   {
@@ -102,7 +151,7 @@ window.PROJECTS = [
     "cover": "images/bumjin-mv/still-3-mxw4kgsf.jpg",
     "director": "김홍기",
     "dp": "김홍기",
-    "colorist": "성민우",
+    "colorist": "Seong Minwoo",
     "shotBy": "RED V-Raptor · Camcorder",
     "stills": [
       "images/bumjin-mv/still-1-mxw4kgsf.jpg",
@@ -158,7 +207,7 @@ window.PROJECTS = [
     "cover": "images/fino/still-3-mxw4kgsf.jpg",
     "director": "김하민",
     "dp": "박상규",
-    "colorist": "성민우",
+    "colorist": "Seong Minwoo",
     "shotBy": "Alexa 35",
     "stills": [
       "images/fino/still-1-mxw4kgsf.jpg",
@@ -179,7 +228,7 @@ window.PROJECTS = [
     "cover": "images/work-saok/still-1-mxw37ij8.jpg",
     "director": "조창근",
     "dp": "이도훈",
-    "colorist": "성민우",
+    "colorist": "Seong Minwoo",
     "shotBy": "Alexa Mini",
     "keyword": "#한국종합예술학교 전문사 고급WS 장편",
     "stills": [
@@ -241,7 +290,7 @@ window.PROJECTS = [
     "cover": "images/park-bom-i-feat-dawn-m-v/still-2-mxw27zvm.jpg",
     "director": "김기원",
     "dp": "김홍기",
-    "colorist": "성민우",
+    "colorist": "Seong Minwoo",
     "shotBy": "Alexa Mini LF · RED Komodo",
     "stills": [
       "images/park-bom-i-feat-dawn-m-v/still-1-mxw27zvm.jpg",
