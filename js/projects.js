@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 02:04
+   ★ 저장 시각: 2026-12-21 02:35
    ========================================================= */
 
 window.PROJECTS = [
@@ -35,6 +35,96 @@ window.PROJECTS = [
     ]
   },
   {
+    "id": "glo-x02",
+    "title": "Glo | 글로 X 킬드런 아티스트, 그 이상",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/glo-x02/still-4-mxw4kgsf.jpg",
+    "director": "김하민",
+    "dp": "박상규",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/glo-x02/still-1-mxw4kgsf.jpg",
+      "images/glo-x02/still-2-mxw4kgsf.jpg",
+      "images/glo-x02/still-3-mxw4kgsf.jpg",
+      "images/glo-x02/still-4-mxw4kgsf.jpg",
+      "images/glo-x02/still-5-mxw4kgsf.jpg",
+      "images/glo-x02/still-6-mxw4kgsf.jpg",
+      "images/glo-x02/still-7-mxw4kgsf.jpg",
+      "images/glo-x02/still-8-mxw4kgsf.jpg",
+      "images/glo-x02/still-9-mxw4kgsf.jpg",
+      "images/glo-x02/still-10-mxw4kgsf.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=1JiBviWC3So",
+        "poster": "images/glo-x02/still-5-mxw4kgsf.jpg"
+      }
+    ]
+  },
+  {
+    "id": "glo-x",
+    "title": "Glo | 글로 X 카더가든 뮤지션, 그 이상",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/glo-x/still-7-mxw4kgsf.jpg",
+    "director": "김하민",
+    "dp": "박상규",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/glo-x/still-1-mxw4kgsf.jpg",
+      "images/glo-x/still-2-mxw4kgsf.jpg",
+      "images/glo-x/still-3-mxw4kgsf.jpg",
+      "images/glo-x/still-4-mxw4kgsf.jpg",
+      "images/glo-x/still-5-mxw4kgsf.jpg",
+      "images/glo-x/still-6-mxw4kgsf.jpg",
+      "images/glo-x/still-7-mxw4kgsf.jpg",
+      "images/glo-x/still-8-mxw4kgsf.jpg",
+      "images/glo-x/still-9-mxw4kgsf.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=MVHS3g9hQeE",
+        "poster": "images/glo-x/still-3-mxw4kgsf.jpg"
+      }
+    ]
+  },
+  {
+    "id": "bumjin-mv",
+    "title": "범진 - 이별이라도 잘해주려고 M/V",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/bumjin-mv/still-3-mxw4kgsf.jpg",
+    "director": "김홍기",
+    "dp": "김홍기",
+    "colorist": "Seong Minwoo",
+    "shotBy": "RED V-Raptor · Camcorder",
+    "stills": [
+      "images/bumjin-mv/still-1-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-2-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-3-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-4-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-5-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-6-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-7-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-8-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-9-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-10-mxw4kgsf.jpg",
+      "images/bumjin-mv/still-11-mxw4kgsf.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=g1wiz0nAzFQ",
+        "poster": "images/bumjin-mv/still-11-mxw4kgsf.jpg"
+      }
+    ]
+  },
+  {
     "id": "vogue-korea-x",
     "title": "Vogue Korea | 캘빈클라인 x 차은우",
     "published": true,
@@ -57,6 +147,27 @@ window.PROJECTS = [
       "images/vogue-korea-x/still-9-mxw3ijog.jpg",
       "images/vogue-korea-x/still-10-mxw3ijog.jpg",
       "images/vogue-korea-x/still-11-mxw3ijog.jpg"
+    ]
+  },
+  {
+    "id": "fino",
+    "title": "Fino",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/fino/still-3-mxw4kgsf.jpg",
+    "director": "김하민",
+    "dp": "박상규",
+    "colorist": "Seong Minwoo",
+    "shotBy": "Alexa 35",
+    "stills": [
+      "images/fino/still-1-mxw4kgsf.jpg",
+      "images/fino/still-2-mxw4kgsf.jpg",
+      "images/fino/still-3-mxw4kgsf.jpg",
+      "images/fino/still-4-mxw4kgsf.jpg",
+      "images/fino/still-5-mxw4kgsf.jpg",
+      "images/fino/still-6-mxw4kgsf.jpg",
+      "images/fino/still-7-mxw4kgsf.jpg"
     ]
   },
   {
