@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 05:28
+   ★ 저장 시각: 2026-12-21 05:30
    ========================================================= */
 
 window.PROJECTS = [
@@ -429,7 +429,7 @@ window.PROJECTS = [
     "published": true,
     "category": "Film",
     "year": 2024,
-    "cover": "images/work-saok/still-13-mxw37ij8.jpg",
+    "cover": "images/work-saok/still-3-mxw37ij8.jpg",
     "production": "한국예술종합학교",
     "director": "조창근",
     "dp": "이도훈",
