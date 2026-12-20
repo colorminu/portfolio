@@ -22,6 +22,10 @@
   --maxw: 1440px;
   --header-h: 72px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* 상세 화면에서 스틸·포스터가 한 화면(뷰포트) 안에 다 들어오도록 비워 둘 높이:
+     상단 Close 바(62px) + 슬라이드 번호줄(약 30px) + 여유(8px) = 100px.
+     (모바일 640px 이하는 바가 56px 로 낮아져 92px — 아래 미디어 쿼리에서 조정) */
+  --media-chrome: 100px;
 
   /* 레퍼런스(submarine9.co.kr)처럼 담백한 시스템 고딕 계열:
      본문은 Verdana·Helvetica·Arial, 제목은 맑은 고딕 계열, 자간은 기본값 */
@@ -766,20 +770,18 @@ img.is-broken {
 .card-media {
   display: block;
   position: relative;
-  aspect-ratio: 16 / 9;
+  /* 카드 프레임을 16:9 로 고정하지 않고, 안쪽 이미지의 원본 비율대로 높이가 정해집니다.
+     (9:16 세로 포스터 · 4:5 · 16:9 · 2.35:1 등 어떤 비율이든 잘림·여백 없이 그 비율 그대로) */
   overflow: hidden;
   background: #000000;
 }
 
-.card--wide .card-media {
-  aspect-ratio: 21 / 9;
-}
-
 .card-media img {
+  display: block;
   width: 100%;
-  height: 100%;
-  /* 원본 프레임이 한 픽셀도 잘리지 않도록 비율 그대로 맞춥니다(contain).
-     페이지·카드 배경이 순수 블랙(#000000)이라 남는 여백은 보이지 않습니다. */
+  height: auto;
+  /* 아직 불러오기 전에는 16:9 자리를 잡아 두고, 불러오면 원본 비율(auto)을 따릅니다. */
+  aspect-ratio: auto 16 / 9;
   object-fit: contain;
   opacity: 0.92;
   transition: opacity 0.45s var(--ease);
@@ -1206,22 +1208,25 @@ img.is-broken {
 .video-poster-frame {
   position: relative;
   display: block;
-  /* max-height 에 걸려 폭이 줄어들 때도 가운데 정렬 */
+  /* max-height 에 걸려도 잘리지 않도록 가운데 정렬 */
   margin-left: auto;
   margin-right: auto;
-  aspect-ratio: 16 / 9;
-  /* 아이패드 가로 한 화면(상단 바 + 스틸 번호줄 포함)에 들어오도록 높이를 제한합니다.
-     높이가 제한돼도 아래 object-fit: contain 이 원본 비율 그대로 보여 주므로 잘리지 않습니다. */
-  max-height: calc(100vh - 112px);
-  max-height: calc(100dvh - 112px);
+  /* 16:9 로 고정하지 않고 포스터 이미지의 원본 비율을 그대로 따릅니다. (9:16 세로 포스터 OK) */
   overflow: hidden;
   background: #000000;
 }
 
 .video-poster-frame img {
+  display: block;
   width: 100%;
-  height: 100%;
-  /* 포스터 스틸도 원본 프레임을 한 픽셀도 자르지 않습니다. */
+  height: auto;
+  /* 불러오기 전에는 16:9 자리를 잡아 두고, 불러오면 원본 비율(auto)을 따릅니다. */
+  aspect-ratio: auto 16 / 9;
+  /* 상단 바 + 번호줄을 뺀 한 화면 높이를 최대로 사용합니다. 높이 상한에 걸리면
+     object-fit: contain 이 원본 프레임을 한 픽셀도 자르지 않고 가운데에 맞춰 줍니다.
+     (재생 삼각형은 프레임 정중앙 = contain 으로 가운데 정렬된 이미지의 정중앙에 놓입니다.) */
+  max-height: calc(100vh - var(--media-chrome));
+  max-height: calc(100dvh - var(--media-chrome));
   object-fit: contain;
   opacity: 0.92;
   transition: opacity 0.45s var(--ease);
@@ -1277,11 +1282,7 @@ img.is-broken {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-/* 격자 안에서는 높이 제한 없이 같은 16:9 프레임으로 맞춥니다. */
-.project-video-grid .video-poster-frame {
-  max-height: none;
-}
-
+/* 격자 안에서도 포스터는 원본 비율 그대로 — 높이만 한 화면 안에 들어오도록 제한합니다. */
 /* 카드가 작아진 만큼 재생 삼각형도 비례해서 줄입니다. */
 .project-video-grid .video-play {
   width: clamp(38px, 3.2vw, 58px);
@@ -1371,16 +1372,20 @@ img.is-broken {
 
 .project-lead {
   display: block;
-  aspect-ratio: 16 / 9;
-  max-height: calc(100vh - 112px);
-  max-height: calc(100dvh - 112px);
+  /* 대표 이미지 한 장만 있는 작업물: 이미지 원본 비율 그대로 */
+  max-height: calc(100vh - var(--media-chrome));
+  max-height: calc(100dvh - var(--media-chrome));
   overflow: hidden;
   background: #000000;
 }
 
 .project-lead img {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: auto 16 / 9;
+  max-height: calc(100vh - var(--media-chrome));
+  max-height: calc(100dvh - var(--media-chrome));
   object-fit: contain;
 }
 
@@ -1444,7 +1449,7 @@ img.is-broken {
 
 .ba {
   position: relative;
-  aspect-ratio: 16 / 9;
+  /* Before/After 도 고정 16:9 대신 이미지 원본 비율을 따릅니다. */
   overflow: hidden;
   background: #000;
   --pos: 50%;
@@ -1458,7 +1463,24 @@ img.is-broken {
   object-fit: contain;
 }
 
+/* After 이미지가 자리를 잡아 비교 영역의 높이를 정하고, Before 는 그 위에 겹쳐 잘려 보입니다. */
+.ba-after {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 16 / 9;
+  max-height: calc(100vh - var(--media-chrome));
+  max-height: calc(100dvh - var(--media-chrome));
+  object-fit: contain;
+}
+
 .ba-before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   clip-path: inset(0 calc(100% - var(--pos)) 0 0);
 }
 
@@ -1582,11 +1604,11 @@ img.is-broken {
   height: auto;
   /* 아직 불러오기 전에는 16:9 자리를 잡아 두고, 불러오면 원본 비율(auto)을 따릅니다. */
   aspect-ratio: auto 16 / 9;
-  /* 아이패드 가로 화면에서 상단 Close 바(62px) + 스틸 번호줄(~34px)과 함께
-     한 화면에 들어오도록 높이를 제한합니다. 높이 상한에 걸려도 contain 이라
-     원본 프레임은 1픽셀도 잘리지 않고 좌우 블랙 여백으로만 줄어듭니다. */
-  max-height: calc(100vh - 112px);
-  max-height: calc(100dvh - 112px);
+  /* 상단 Close 바 + 스틸 번호줄을 뺀 한 화면 높이를 최대로 사용합니다.
+     (--media-chrome) 높이 상한에 걸려도 contain 이라 원본 프레임은 1픽셀도 잘리지 않고
+     좌우 블랙 여백으로만 줄어들며, 9:16 세로형도 위아래가 잘리지 않습니다. */
+  max-height: calc(100vh - var(--media-chrome));
+  max-height: calc(100dvh - var(--media-chrome));
   object-fit: contain;
   opacity: 0.97;
   transition: opacity 0.3s var(--ease);
@@ -2031,6 +2053,11 @@ img.is-broken {
 }
 
 @media (max-width: 640px) {
+  :root {
+    /* 모바일에서는 상단 Close 바가 56px 로 낮아진 만큼 더 크게 */
+    --media-chrome: 92px;
+  }
+
   .project-modal {
     --detail-pad: 8px;
   }
@@ -2072,10 +2099,6 @@ img.is-broken {
 
   .card--wide {
     grid-column: span 1;
-  }
-
-  .card--wide .card-media {
-    aspect-ratio: 16 / 9;
   }
 
   .work-bar {
@@ -2178,7 +2201,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261220-1");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-1");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2187,7 +2210,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261220-1");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-1");
   background-repeat: repeat;
   background-size: 128px 128px;
 }

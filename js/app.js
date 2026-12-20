@@ -1430,6 +1430,23 @@
     }
   }
 
+  var lbPreloaded = {}; // 라이트박스에서 한 번 불러온 이미지 표시
+
+  function preloadLightboxNeighbors() {
+    var n = state.gallery.length;
+    if (n < 2 || typeof Image !== "function") return;
+    // 혼합 비율(9:16 ↔ 16:9 등) 스틸을 넘길 때 끊김 없이 바로 바뀌도록 이전·다음 이미지를 미리 불러 둡니다.
+    [state.gIndex - 1, state.gIndex + 1].forEach(function (i) {
+      var item = state.gallery[(i + n) % n];
+      var src = item && item.src;
+      if (!src || lbPreloaded[src]) return;
+      lbPreloaded[src] = true;
+      var im = new Image();
+      im.decoding = "async";
+      im.src = src;
+    });
+  }
+
   function paintLightbox() {
     var item = state.gallery[state.gIndex];
     if (!item) return;
@@ -1449,6 +1466,7 @@
     var next = $("#lb-next");
     if (prev) prev.hidden = single;
     if (next) next.hidden = single;
+    preloadLightboxNeighbors();
   }
 
   function stepLightbox(delta) {

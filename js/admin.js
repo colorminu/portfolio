@@ -1209,7 +1209,7 @@
       '<label class="adm-btn adm-btn-file">스틸 추가' +
       '<input type="file" accept="image/*" multiple data-file="stills" hidden></label>' +
       "</div>" +
-      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 상세 화면은 위에서부터 순서대로이고, 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 번째 스틸)</p>'
+      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 가로형(16:9) · 세로형(9:16) · 4:5 등 어떤 비율이든 함께 올릴 수 있고, 올린 파일은 리사이즈·크롭 없이 원본 비율 그대로 저장·표시됩니다. 상세 화면은 위에서부터 순서대로이고, 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 번째 스틸)</p>'
     );
   }
 
@@ -1235,7 +1235,7 @@
         : '<div class="adm-image-prev adm-image-prev--empty">이미지 없음</div>') +
       '<div class="adm-image-side">' +
       '<p class="adm-cover-status">' + esc(status) + "</p>" +
-      '<p class="adm-hint">그리드 카드의 썸네일로 쓰입니다. 비율이 다르면 가운데 기준으로 잘립니다.</p>' +
+      '<p class="adm-hint">그리드 카드의 썸네일로 쓰입니다. 어떤 비율(가로 16:9 · 세로 9:16 · 4:5 등)이든 원본 비율 그대로 잘리지 않고 보입니다.</p>' +
       '<details class="adm-cover-more"' + open + ">" +
       "<summary>다른 이미지로 따로 올리기 (선택)</summary>" +
       '<div class="adm-cover-upload">' +
@@ -1245,7 +1245,7 @@
         ? '<button type="button" class="adm-btn adm-btn-ghost" data-act="clear-image" data-kind="cover">지우기</button>'
         : "") +
       "</div>" +
-      '<p class="adm-hint">갤러리 스틸과 다른 사진을 대표로 쓰고 싶을 때만 올리세요. 16:9 · 1920×1080 권장 · 1MB 이하.</p>' +
+      '<p class="adm-hint">갤러리 스틸과 다른 사진을 대표로 쓰고 싶을 때만 올리세요. 가로형·세로형 모두 제한 비율 없이 원본 비율 그대로 보입니다. 긴 변 1920px 이상 · 1MB 이하 권장.</p>' +
       "</details>" +
       "</div>" +
       "</div>" +
@@ -1267,9 +1267,9 @@
     return (
       '<div class="adm-radios">' +
       '<label class="adm-radio' + (wide ? "" : " is-checked") + '"><input type="radio" name="size" value=""' +
-      (wide ? "" : " checked") + "> 보통 <small>16:9 · 1칸</small></label>" +
+      (wide ? "" : " checked") + "> 보통 <small>1칸</small></label>" +
       '<label class="adm-radio' + (wide ? " is-checked" : "") + '"><input type="radio" name="size" value="wide"' +
-      (wide ? " checked" : "") + "> 와이드 2칸 <small>21:9</small></label>" +
+      (wide ? " checked" : "") + "> 와이드 <small>2칸</small></label>" +
       "</div>"
     );
   }
