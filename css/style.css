@@ -35,12 +35,11 @@
      (모바일 640px 이하는 바가 56px 로 낮아져 92px — 아래 미디어 쿼리에서 조정) */
   --media-chrome: 100px;
 
-  /* 레퍼런스(submarine9.co.kr)처럼 담백한 시스템 고딕 계열:
-     본문은 Verdana·Helvetica·Arial, 제목은 맑은 고딕 계열, 자간은 기본값 */
-  --font-display: "Malgun Gothic", "Apple SD Gothic Neo", Verdana, Helvetica, Arial,
-    Dotum, "Pretendard Variable", Pretendard, sans-serif;
-  --font: Verdana, Helvetica, Arial, "Apple SD Gothic Neo", "Malgun Gothic", Dotum,
-    "Pretendard Variable", Pretendard, sans-serif;
+  /* Swiss Neo-Grotesk (BASIC® 상단 메뉴 느낌) — 영문 Inter, 한글은 Inter 기반으로 설계된 Pretendard.
+     한·영이 섞여도 높이·자간·굵기가 어우러집니다. */
+  --font-sans: "Inter", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-sans);
+  --font: var(--font-sans);
 }
 
 /* ---------------- 기본 ---------------- */
@@ -273,8 +272,10 @@ img.is-broken {
 }
 
 .brand-role {
-  font-size: 12px;
-  letter-spacing: 0.01em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -294,8 +295,10 @@ img.is-broken {
 
 .site-nav a {
   position: relative;
-  font-size: 15px;
-  letter-spacing: normal;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
   transition: color 0.3s var(--ease);
 }
@@ -499,9 +502,10 @@ html.is-intro .site-nav a:nth-child(3) {
 
 .page-title {
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: 0;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text);
 }
 
@@ -689,8 +693,10 @@ html.is-intro .site-nav a:nth-child(3) {
 
 .filter {
   position: relative;
-  font-size: 14px;
-  letter-spacing: 0.01em;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--dim);
   padding: 3px 0;
   transition: color 0.25s var(--ease);
@@ -1029,7 +1035,7 @@ html.is-intro .site-nav a:nth-child(3) {
   margin: 0 0 clamp(14px, 1.6vw, 20px);
   font-family: var(--font-display);
   font-size: clamp(11.5px, 0.92vw, 12.5px);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.56);
@@ -1092,8 +1098,10 @@ html.is-intro .site-nav a:nth-child(3) {
 }
 
 .about-list dt {
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--dim);
   margin-bottom: 12px;
 }
@@ -1110,6 +1118,7 @@ html.is-intro .site-nav a:nth-child(3) {
    좁은 화면에서는 항목 단위로 자연스럽게 줄바꿈됩니다. */
 .about-list--tools dt {
   font-size: 10px;
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0.16em;
   color: rgba(255, 255, 255, 0.28);
@@ -1144,7 +1153,7 @@ html.is-intro .site-nav a:nth-child(3) {
   font-size: clamp(21px, 4.2vw, 46px);
   font-weight: 400;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--text);
   padding-bottom: 6px;
   border-bottom: 1px solid transparent;
@@ -1199,8 +1208,10 @@ html.is-intro .site-nav a:nth-child(3) {
 }
 
 .link-label {
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--dim);
 }
 
@@ -1232,8 +1243,10 @@ html.is-intro .site-nav a:nth-child(3) {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  font-size: 13px;
-  letter-spacing: 0.01em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--dim);
 }
 
@@ -1257,8 +1270,10 @@ html.is-intro .site-nav a:nth-child(3) {
 
 .footer-top {
   margin-left: auto;
-  font-size: 12px;
-  letter-spacing: 0.01em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--dim);
   transition: color 0.25s var(--ease);
 }
@@ -1401,8 +1416,10 @@ html.is-intro .site-nav a:nth-child(3) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  letter-spacing: 0.01em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
   transition: color 0.25s var(--ease);
 }
@@ -1413,7 +1430,9 @@ html.is-intro .site-nav a:nth-child(3) {
 
 .project-count {
   font-size: 12px;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
   color: var(--dim);
 }
 
@@ -1436,7 +1455,9 @@ html.is-intro .site-nav a:nth-child(3) {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  letter-spacing: 0.03em;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--dim);
   margin-bottom: 8px;
 }
@@ -1449,7 +1470,7 @@ html.is-intro .site-nav a:nth-child(3) {
   font-family: var(--font-display);
   font-size: 20px;
   line-height: 1.35;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
   font-weight: 600;
   /* 로고의 시그니처 가운데 색(슬레이트 블루) — 검은 배경 위에서 로고와 톤을 이어 줍니다.
      검은 배경에 묻히지 않도록 같은 색감에서 명도만 한 단계 올린 값(#9db8c4)을 씁니다.
@@ -1743,8 +1764,9 @@ html.is-intro .site-nav a:nth-child(3) {
   display: inline-block;
   text-decoration: none;
   font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: rgba(255, 255, 255, 0.42);
   transition: color 0.25s var(--ease);
 }
@@ -1846,9 +1868,10 @@ html.is-intro .site-nav a:nth-child(3) {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--dim);
   margin-bottom: 12px;
 }
@@ -1933,7 +1956,9 @@ html.is-intro .site-nav a:nth-child(3) {
   position: absolute;
   bottom: 14px;
   font-size: 11px;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: rgba(255, 255, 255, 0.7);
   pointer-events: none;
 }
@@ -2178,8 +2203,10 @@ html.is-intro .site-nav a:nth-child(3) {
 }
 
 .pn-label {
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--dim);
 }
 
@@ -2469,7 +2496,7 @@ html.is-intro .site-nav a:nth-child(3) {
 
   .site-nav a {
     padding: 15px 0;
-    font-size: 15px;
+    font-size: 14px;
     border-bottom: 1px solid var(--line-soft);
   }
 
