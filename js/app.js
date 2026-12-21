@@ -99,10 +99,13 @@
       var yq = "rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&iv_load_policy=3&vq=hd1080";
       if (start > 0) yq += "&start=" + start;
 
+      // 표준 www.youtube.com 임베드를 씁니다.
+      // youtube-nocookie.com 은 쿠키·로그인 세션을 차단해, 모바일 통신사 IP·iOS(ITP) 에서
+      // 유튜브가 「로그인하여 봇이 아님을 확인하세요」 화면을 띄우는 일이 있습니다.
       return {
         provider: "youtube",
         id: yid,
-        embed: "https://www.youtube-nocookie.com/embed/" + yid + "?" + yq,
+        embed: "https://www.youtube.com/embed/" + yid + "?" + yq,
         source: s
       };
     }
@@ -2042,7 +2045,7 @@
       };
       try {
         ytPlayer = new YT.Player(iframe, {
-          host: "https://www.youtube-nocookie.com",
+          host: "https://www.youtube.com",
           events: {
             onReady: function () {
               reschedule();
@@ -2119,6 +2122,17 @@
     frame.innerHTML =
       '<iframe id="video-iframe" src="' + esc(src) + '" title="' + esc(videoTitle) + '"' +
       ' allow="' + ALLOW_EMBED + '; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+
+    // 임베드가 막히는 환경(통신사 IP·VPN·사내망 등)을 위한 탈출구 — 원본 영상 주소를 새 탭으로.
+    var srcLink = $("#video-modal-source");
+    if (srcLink) {
+      var sourceHref = txt(v.source);
+      if (sourceHref && !/^https?:\/\//i.test(sourceHref)) sourceHref = "https://" + sourceHref.replace(/^\/+/, "");
+      srcLink.textContent = (v.provider === "vimeo" ? "Watch on Vimeo" : "Watch on YouTube") + " ↗";
+      if (sourceHref) srcLink.href = sourceHref;
+      srcLink.hidden = !sourceHref;
+    }
+
     void box.offsetWidth; // 닫힘 상태 스타일을 먼저 반영해야 열림 페이드·스케일 전환이 보입니다.
     box.classList.add("is-open");
     box.setAttribute("aria-hidden", "false");
