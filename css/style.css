@@ -261,26 +261,8 @@ img.is-broken {
   min-width: 0;
 }
 
-/* 이름 옆 픽셀 심볼 — 1번 로고(Cloud Dancer Editorial)의 세가지 색 계단 블록 */
-.brand-mark {
-  display: block;
-  /* 텍스트 기준선 정렬에서 빠져 텍스트 줄의 세로 가운데에 놓입니다. */
-  align-self: center;
-  height: 15px;
-  width: auto;
-  flex: none;
-  pointer-events: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-user-drag: none;
-  transition: opacity 0.35s var(--ease);
-}
-
-/* EC 로고 호버처럼 마크만 은은하게 밝기를 낮춥니다 */
-.brand:hover .brand-mark {
-  opacity: 0.6;
-}
-
+/* 상단 헤더는 2026-12-21 요청으로 로고 아이콘(.brand-mark) 없이 Colorist · Seong Minwoo 텍스트만 씁니다.
+   (브라우저 탭용 favicon.svg·apple-touch-icon.png는 그대로 유지) */
 .brand-name {
   margin-left: 2px;
   font-family: var(--font);
@@ -297,8 +279,7 @@ img.is-broken {
   white-space: nowrap;
 }
 
-/* 기준선을 맞춘 뒤 세 요소가 한 줄에 착 달라붙도록 줄 높이를 정리합니다. */
-.brand-mark,
+/* 기준선을 맞춘 뒤 두 요소가 한 줄에 착 달라붙도록 줄 높이를 정리합니다. */
 .brand-role,
 .brand-name {
   line-height: 1;
@@ -1499,20 +1480,18 @@ html.is-intro .site-nav a:nth-child(3) {
   margin: 0 auto;
 }
 
-/* 스틸 대표 8색 컬러바 — 스틸과 영상(또는 프로젝트명) 사이 정중앙.
+/* 스틸 대표 8색 컬러바 — 스틸과 영상(또는 프로젝트명) 사이.
    높이 6px 고정(이미지 로드·추출 전에도 레이아웃이 흔들리지 않음), 8개 세그먼트가 빈틈없이 flex 1:1 연결.
-   위쪽 간격(스틸 숫자 글자 하단↔컬러바 상단)은 DOM 19px(모바일 12px)이지만 숫자 버튼(20px) 안쪽
-   글자 아래 여백이 약 7.5px 더해져 실제 눈에 보이는 검은 여백은 약 26.5px(모바일 약 19.4px)입니다.
-   아래쪽(컬러바↔임베드 동영상)이 그 실제 렌더링 여백과 똑같아 보이도록 margin-bottom에
-   위쪽 간격 + 글자 아래 여백(8px)을 더했습니다(1440px에서 27px, 모바일 19.5px).
-   (유튜브가 없는 작업물의 .project-head는 그 안쪽 kicker 줄 위 여백이 약 5.5px이라
-   아래 .has-colorbar-tail 규칙에서 +2px로 같은 기준을 맞춤: 1440px 24px·모바일 13px) */
+   위쪽 간격 A = 스틸 이미지(.still-stage) 하단 끝 ↔ 컬러바 상단 끝 = 슬라이드 넘버 줄 전체
+   (.slider-foot margin-top 10px + 높이 20px = 30px, 모바일 8px + 20px = 28px) + .still-carousel margin-bottom.
+   아래쪽 간격 B = 컬러바 하단 끝 ↔ 임베드 영상(.project-video / .video-carousel) 상단 끝을
+   A와 같은 픽셀로 맞춥니다(1440px: 30 + 19 = 49px, 모바일 390: 28 + 12 = 40px). */
 .still-colorbar {
   display: flex;
   width: 100%;
   max-width: 900px;
   height: 6px;
-  margin: 0 auto calc((clamp(28px, 3.6vw, 44px) - 6px) / 2 + 8px);
+  margin: 0 auto calc((clamp(28px, 3.6vw, 44px) - 6px) / 2 + 30px);
   border-radius: 0;
   overflow: hidden;
   background: #0f0f11;
@@ -2560,7 +2539,8 @@ html.is-intro .site-nav a:nth-child(3) {
   }
 
   .still-colorbar {
-    margin-bottom: 19.5px;
+    /* 위 A = .slider-foot margin-top 8px + 높이 20px + .still-carousel margin-bottom 12px = 40px */
+    margin-bottom: calc((30px - 6px) / 2 + 28px);
   }
 
   .project-media.has-colorbar-tail .still-carousel {
