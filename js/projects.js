@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 20:23
+   ★ 저장 시각: 2026-12-21 20:28
    ========================================================= */
 
 window.PROJECTS = [
@@ -631,6 +631,36 @@ window.PROJECTS = [
     ]
   },
   {
+    "id": "glo-x",
+    "title": "Glo | 글로 X 카더가든 뮤지션, 그 이상",
+    "published": true,
+    "category": "Commercial",
+    "year": 2024,
+    "cover": "images/glo-x/still-7-mxw4kgsf.jpg",
+    "director": "김하민",
+    "dp": "박상규",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/glo-x/still-1-mxw4kgsf.jpg",
+      "images/glo-x/still-2-mxw4kgsf.jpg",
+      "images/glo-x/still-3-mxw4kgsf.jpg",
+      "images/glo-x/still-4-mxw4kgsf.jpg",
+      "images/glo-x/still-5-mxw4kgsf.jpg",
+      "images/glo-x/still-6-mxw4kgsf.jpg",
+      "images/glo-x/still-7-mxw4kgsf.jpg",
+      "images/glo-x/still-8-mxw4kgsf.jpg",
+      "images/glo-x/still-9-mxw4kgsf.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=MVHS3g9hQeE",
+        "poster": "images/glo-x/still-3-mxw4kgsf.jpg"
+      }
+    ]
+  },
+  {
     "id": "glo-x02",
     "title": "Glo | 글로 X 킬드런 아티스트, 그 이상",
     "published": true,
@@ -662,42 +692,12 @@ window.PROJECTS = [
     ]
   },
   {
-    "id": "glo-x",
-    "title": "Glo | 글로 X 카더가든 뮤지션, 그 이상",
-    "published": true,
-    "category": "Commercial",
-    "year": 2024,
-    "cover": "images/glo-x/still-7-mxw4kgsf.jpg",
-    "director": "김하민",
-    "dp": "박상규",
-    "di": "SUBMARINE9",
-    "colorist": "성민우",
-    "shotBy": "Alexa Mini LF",
-    "stills": [
-      "images/glo-x/still-1-mxw4kgsf.jpg",
-      "images/glo-x/still-2-mxw4kgsf.jpg",
-      "images/glo-x/still-3-mxw4kgsf.jpg",
-      "images/glo-x/still-4-mxw4kgsf.jpg",
-      "images/glo-x/still-5-mxw4kgsf.jpg",
-      "images/glo-x/still-6-mxw4kgsf.jpg",
-      "images/glo-x/still-7-mxw4kgsf.jpg",
-      "images/glo-x/still-8-mxw4kgsf.jpg",
-      "images/glo-x/still-9-mxw4kgsf.jpg"
-    ],
-    "videos": [
-      {
-        "url": "https://www.youtube.com/watch?v=MVHS3g9hQeE",
-        "poster": "images/glo-x/still-3-mxw4kgsf.jpg"
-      }
-    ]
-  },
-  {
     "id": "bumjin-mv",
     "title": "범진 - 이별이라도 잘해주려고 M/V",
     "published": true,
     "category": "M/V",
     "year": 2024,
-    "cover": "images/bumjin-mv/still-3-mxw4kgsf.jpg",
+    "cover": "images/bumjin-mv/still-11-mxw4kgsf.jpg",
     "director": "김기원",
     "dp": "김홍기",
     "di": "SUBMARINE9",
@@ -719,7 +719,7 @@ window.PROJECTS = [
     "videos": [
       {
         "url": "https://www.youtube.com/watch?v=g1wiz0nAzFQ",
-        "poster": "images/bumjin-mv/still-11-mxw4kgsf.jpg"
+        "poster": "images/bumjin-mv/still-3-mxw4kgsf.jpg"
       }
     ]
   },
