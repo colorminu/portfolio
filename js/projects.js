@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 05:33
+   ★ 저장 시각: 2026-12-21 09:47
    ========================================================= */
 
 window.PROJECTS = [
@@ -74,6 +74,7 @@ window.PROJECTS = [
     "category": "Commercial",
     "year": 2025,
     "cover": "images/zinus/still-1-mxw8aehx.jpg",
+    "production": "키노플로우",
     "director": "정재욱",
     "dp": "이혁",
     "di": "SUBMARINE9",
@@ -112,6 +113,7 @@ window.PROJECTS = [
     "category": "Commercial",
     "year": 2024,
     "cover": "images/brookesia-x/still-7-mxw72f34.jpg",
+    "production": "매스메스에이지",
     "director": "유대얼",
     "dp": "이혁",
     "di": "SUBMARINE9",
@@ -170,6 +172,7 @@ window.PROJECTS = [
     "category": "Film",
     "year": 2024,
     "cover": "images/bh-sx/still-1-mxw655vx.jpg",
+    "production": "CJ 4DFlex",
     "director": "오윤동 · 김하민",
     "dp": "김산",
     "di": "SUBMARINE9",
@@ -238,6 +241,7 @@ window.PROJECTS = [
     "category": "Commercial",
     "year": 2024,
     "cover": "images/daangn/still-8-mxw56usn.jpg",
+    "production": "MDR creative",
     "director": "서지훈",
     "dp": "이진혁",
     "di": "SUBMARINE9",
@@ -560,6 +564,7 @@ window.PROJECTS = [
     "category": "Commercial",
     "year": 2022,
     "cover": "images/adobe/still-1-mxw1yu05.jpg",
+    "production": "온앤온",
     "director": "김나연",
     "dp": "류재환",
     "di": "SUBMARINE9",
