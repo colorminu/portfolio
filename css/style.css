@@ -2013,6 +2013,44 @@ html.is-intro .site-nav a:nth-child(3) {
   opacity: 1;
 }
 
+/* ---------------- 스틸·라이트박스 이미지 핀치 줌 (인스타 피드 스타일) ----------------
+   두 손가락 핀치 제스처만 앱이 직접 처리하고(pinch-zoom 제외), 한 손가락 가로 스와이프·
+   세로 페이지 스크롤은 브라우저 기본 동작 그대로 둡니다. */
+.still-track,
+.lb-figure {
+  touch-action: pan-x pan-y;
+}
+
+.still-slide img.is-pinch-zooming,
+.still-slide img.is-pinch-returning {
+  position: relative;
+  z-index: 3;
+  will-change: transform;
+}
+
+.lb-figure img.is-pinch-zooming,
+.lb-figure img.is-pinch-returning {
+  position: relative;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* 확대 중인 스틸이 슬라이드·트랙 경계 밖으로 떠올라 다른 요소 위에 보이도록
+   (상단 Close 바 z-index 5 보다는 아래에 둡니다). */
+.still-carousel.is-pinch-active {
+  z-index: 4;
+}
+
+.still-carousel.is-pinch-active .still-stage,
+.still-carousel.is-pinch-active .still-track,
+.still-carousel.is-pinch-active .still-slide {
+  overflow: visible;
+}
+
+.still-carousel.is-pinch-active .still-track {
+  scroll-snap-type: none;
+}
+
 .slider-foot {
   display: flex;
   align-items: center;
@@ -2601,7 +2639,7 @@ html.is-intro .site-nav a:nth-child(3) {
     transform: none !important;
   }
 
-  .lightbox .lb-figure img {
+  .lightbox .lb-figure img:not(.is-pinch-zooming):not(.is-pinch-returning) {
     opacity: 1 !important;
     transform: none !important;
   }

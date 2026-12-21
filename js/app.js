@@ -1272,6 +1272,7 @@
       }
       var still = t.closest("[data-still]");
       if (still) {
+        if (Date.now() - pinchGuardAt < 450) return; // 핀치로 손을 떼며 생긴 클릭은 무시
         state.gallery = projectStills(PROJECTS[state.index] || {});
         openLightbox(parseInt(still.getAttribute("data-still"), 10));
         return;
@@ -1298,6 +1299,205 @@
     }
   }
 
+  /* ---------------- 10-0. 스틸·라이트박스 이미지 핀치 줌 (인스타 피드 스타일) ----------------
+     · 두 손가락이 닿아 벌리거나 오므리면 터치 중심점을 기준으로 1.0x ~ 3.5x 확대되고,
+       두 손가락 중심이 움직이는 만큼 이미지도 따라 이동(pan)합니다.
+     · 손가락을 떼는 순간 320ms expo-out(cubic-bezier(0.16, 1, 0.3, 1))으로
+       scale(1) · translate(0, 0) 로 스르륵 복귀합니다.
+     · 한 손가락 스와이프·스크롤·탭은 건드리지 않습니다. (터치가 정확히 2개일 때만 개입) */
+
+  var PINCH_MIN_SCALE = 1;
+  var PINCH_MAX_SCALE = 3.5;
+  var PINCH_RETURN_MS = 320;
+  var PINCH_RETURN_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+  var pinchGuardAt = 0; // 핀치로 손을 뗀 직후 뒤따르는 click(스틸 탭 → 라이트박스, 배경 탭 → 닫기) 무시용
+
+  function pinchDistance(t1, t2) {
+    var dx = t2.clientX - t1.clientX;
+    var dy = t2.clientY - t1.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function pinchMidpoint(t1, t2) {
+    return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+  }
+
+  function findTouchById(touches, id) {
+    for (var i = 0; i < touches.length; i++) {
+      if (touches[i].identifier === id) return touches[i];
+    }
+    return null;
+  }
+
+  /* container 안에서 두 손가락 핀치를 감지해 opts.resolve(...) 가 가리키는 이미지에만 변형을 적용합니다.
+     opts.resolve(touches, target)   → 핀치할 <img> (없으면 null)
+     opts.onStart(active)            → 핀치 시작 시 호출(반환값은 onDone 으로 전달)
+     opts.onRelease(active)          → 손가락을 떼어 복귀가 시작될 때 호출
+     opts.onDone(active, cancelled)  → 복귀(또는 취소) 완료 후 호출 */
+  function createPinchZoom(container, opts) {
+    opts = opts || {};
+    var active = null; // 진행 중인 핀치
+    var returning = null; // 손을 뗀 뒤 원래 크기로 복귀하는 중
+
+    function setTransform(img, scale, tx, ty) {
+      img.style.transform =
+        "translate3d(" + tx.toFixed(2) + "px, " + ty.toFixed(2) + "px, 0) scale(" + scale.toFixed(4) + ")";
+    }
+
+    function clearImg(img) {
+      if (!img) return;
+      img.classList.remove("is-pinch-zooming", "is-pinch-returning");
+      img.style.transition = "";
+      img.style.transform = "";
+    }
+
+    function finishReturn(rec, cancelled) {
+      if (!rec || returning !== rec) return;
+      returning = null;
+      if (rec.timer) {
+        window.clearTimeout(rec.timer);
+        rec.timer = 0;
+      }
+      if (rec.handler) rec.img.removeEventListener("transitionend", rec.handler);
+      clearImg(rec.img);
+      if (opts.onDone) opts.onDone(rec.active, !!cancelled);
+    }
+
+    function begin(e) {
+      if (active) return;
+      if (!e.touches || e.touches.length !== 2) return;
+      var img = opts.resolve ? opts.resolve(e.touches, e.target) : null;
+      if (!img) return;
+      if (returning) finishReturn(returning, true);
+
+      var t1 = e.touches[0];
+      var t2 = e.touches[1];
+      var d0 = pinchDistance(t1, t2);
+      if (!d0 || d0 < 8) return;
+      var m0 = pinchMidpoint(t1, t2);
+      var rect = img.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+
+      var a = {
+        img: img,
+        id0: t1.identifier,
+        id1: t2.identifier,
+        d0: d0,
+        w: img.offsetWidth || rect.width || 1,
+        h: img.offsetHeight || rect.height || 1,
+        cx: cx,
+        cy: cy,
+        qx: m0.x - cx, // 처음 터치 중심이 이미지 중심에서 떨어진 위치(로컬 좌표)
+        qy: m0.y - cy,
+        scale: 1,
+        tx: 0,
+        ty: 0,
+        saved: null
+      };
+      active = a;
+      img.style.transition = "none";
+      img.classList.remove("is-pinch-returning");
+      img.classList.add("is-pinch-zooming");
+      a.saved = opts.onStart ? opts.onStart(a) : null;
+    }
+
+    function move(e) {
+      if (!active) {
+        // touchstart 를 놓친 경우(두 손가락이 이미 닿은 상태)를 보완
+        if (e.touches && e.touches.length === 2) begin(e);
+        return;
+      }
+      var a = active;
+      var t1 = findTouchById(e.touches, a.id0);
+      var t2 = findTouchById(e.touches, a.id1);
+      if (!t1 || !t2) return;
+      // 핀치 중에는 브라우저 기본 핀치 확대·스크롤·슬라이더 스와이프를 막습니다.
+      if (e.cancelable) e.preventDefault();
+
+      var scale = pinchDistance(t1, t2) / a.d0;
+      if (scale < PINCH_MIN_SCALE) scale = PINCH_MIN_SCALE;
+      else if (scale > PINCH_MAX_SCALE) scale = PINCH_MAX_SCALE;
+
+      var m = pinchMidpoint(t1, t2);
+      var tx = m.x - a.cx - scale * a.qx;
+      var ty = m.y - a.cy - scale * a.qy;
+
+      // 확대된 이미지가 원래 프레임 밖으로 완전히 빠져나가지 않도록 이동 범위만 제한합니다.
+      var maxTx = (a.w * (scale - 1)) / 2;
+      var maxTy = (a.h * (scale - 1)) / 2;
+      if (tx > maxTx) tx = maxTx;
+      else if (tx < -maxTx) tx = -maxTx;
+      if (ty > maxTy) ty = maxTy;
+      else if (ty < -maxTy) ty = -maxTy;
+
+      a.scale = scale;
+      a.tx = tx;
+      a.ty = ty;
+      setTransform(a.img, scale, tx, ty);
+    }
+
+    function end(e) {
+      if (!active) return;
+      if (e && e.type !== "touchcancel" && e.touches && e.touches.length >= 2) return;
+      var a = active;
+      active = null;
+      pinchGuardAt = Date.now();
+
+      var img = a.img;
+      img.classList.remove("is-pinch-zooming");
+      img.classList.add("is-pinch-returning");
+      img.style.transition = "transform " + PINCH_RETURN_MS + "ms " + PINCH_RETURN_EASE;
+      setTransform(img, 1, 0, 0);
+
+      var rec = { active: a, img: img, timer: 0, handler: null };
+      returning = rec;
+      rec.handler = function (ev) {
+        if (!ev || ev.target !== img) return;
+        if (ev.propertyName && ev.propertyName !== "transform") return;
+        finishReturn(rec, false);
+      };
+      img.addEventListener("transitionend", rec.handler);
+      rec.timer = window.setTimeout(function () {
+        finishReturn(rec, false);
+      }, PINCH_RETURN_MS + 90);
+      if (opts.onRelease) opts.onRelease(a);
+    }
+
+    /* iOS Safari 의 페이지 핀치 확대(GestureEvent)도 막아 앱 핀치 줌만 동작하게 합니다. */
+    function onGesture(e) {
+      if (e.cancelable) e.preventDefault();
+    }
+
+    container.addEventListener(
+      "touchstart",
+      function (e) {
+        if (e.touches && e.touches.length === 2) begin(e);
+      },
+      { passive: true }
+    );
+    container.addEventListener("touchmove", move, { passive: false });
+    container.addEventListener("touchend", end, { passive: true });
+    container.addEventListener("touchcancel", end, { passive: true });
+    container.addEventListener("gesturestart", onGesture, { passive: false });
+    container.addEventListener("gesturechange", onGesture, { passive: false });
+
+    return {
+      cancel: function () {
+        if (active) {
+          var a = active;
+          active = null;
+          clearImg(a.img);
+          if (opts.onDone) opts.onDone(a, true);
+        }
+        if (returning) finishReturn(returning, true);
+      },
+      isActive: function () {
+        return !!active;
+      }
+    };
+  }
+
   /* ---------------- 10-1. 스틸 가로 슬라이드 ---------------- */
 
   var SLIDER_AUTO_MS = 4000; // 스틸 한 장당 머무는 시간(4초)
@@ -1316,7 +1516,62 @@
     var count = box.querySelector("#slider-cur");
     var thumbs = $$(".still-num", box);
 
-    if (!track || slides.length < 2) return;
+    if (!track || !slides.length) return;
+
+    /* 핀치 줌 — 스틸이 1장뿐이어도 동작해야 하므로 자동 넘김(2장 이상) 설정보다 먼저 연결합니다.
+       확대 중에는 트랙의 overflow 를 잠시 풀어(overflow: visible) 이미지가 다른 요소 위로 떠오르게 하고,
+       overflow 를 푸는 순간 스크롤 위치가 0 으로 보이는 만큼 -scrollLeft 를 translate 로 보정합니다.
+       손을 떼고 원래 크기로 복귀가 끝나면 클래스를 되돌리고 스크롤 위치를 복원합니다. */
+    var multi = slides.length >= 2;
+    var pinching = false;
+    var pinchSavedLeft = 0;
+    var stillPinch = createPinchZoom(track, {
+      resolve: function (touches, target) {
+        var slide = target && target.closest ? target.closest(".still-slide") : null;
+        if (slide && box.contains(slide)) return slide.querySelector("img");
+        // 슬라이드 버튼 바깥(검은 여백)을 눌렀으면 두 손가락 중심과 가장 가까운 슬라이드를 고릅니다.
+        var m = pinchMidpoint(touches[0], touches[1]);
+        var best = null;
+        var bestGap = Infinity;
+        slides.forEach(function (s) {
+          var r = s.getBoundingClientRect();
+          var gap = m.x < r.left ? r.left - m.x : m.x > r.right ? m.x - r.right : 0;
+          if (gap < bestGap) {
+            bestGap = gap;
+            best = s;
+          }
+        });
+        return best ? best.querySelector("img") : null;
+      },
+      onStart: function () {
+        pinching = true;
+        if (multi) {
+          stopAuto();
+          stopSettle();
+        }
+        pinchSavedLeft = track.scrollLeft || 0;
+        box.classList.add("is-pinch-active");
+        track.style.transform = "translate3d(" + -pinchSavedLeft + "px, 0, 0)";
+      },
+      onDone: function (a, cancelled) {
+        pinching = false;
+        track.style.transform = "";
+        box.classList.remove("is-pinch-active");
+        if (multi) {
+          var prevBehavior = track.style.scrollBehavior;
+          track.style.scrollBehavior = "auto";
+          track.scrollLeft = pinchSavedLeft;
+          track.style.scrollBehavior = prevBehavior;
+        }
+        if (multi && !cancelled) {
+          paint(current);
+          // 복귀가 끝난 시점부터 기존 규칙(1초 대기 후 4초 카운트)으로 자동 넘김을 다시 시작합니다.
+          if (!holding) bumpMotion();
+        }
+      }
+    });
+
+    if (!multi) return;
 
     var total = slides.length;
     var reduce =
@@ -1427,6 +1682,8 @@
 
     function syncFromScroll() {
       raf = 0;
+      // 핀치 중에는 overflow 전환·스크롤 위치 복원으로 생기는 스크롤을 슬라이드 이동으로 보지 않습니다.
+      if (pinching) return;
       var w = track.clientWidth || 1;
       var i = clamp(Math.round(track.scrollLeft / w));
       if (i !== current) paint(i);
@@ -1495,6 +1752,7 @@
       holding = false;
       stopAuto();
       stopSettle();
+      if (stillPinch) stillPinch.cancel();
       window.removeEventListener("pointerup", endHold);
       window.removeEventListener("pointercancel", endHold);
     };
@@ -1740,6 +1998,7 @@
   /* ---------------- 11. 라이트박스 ---------------- */
 
   var lbSwipeAt = 0; // 방금 스와이프로 넘겼는지(뒤따르는 click 으로 닫히지 않게)
+  var lbPinch = null; // 라이트박스 이미지 핀치 줌 컨트롤러
 
   function bindLightbox() {
     var lb = $("#lightbox");
@@ -1787,9 +2046,20 @@
       { passive: true }
     );
 
+    // 라이트박스 이미지도 두 손가락으로 확대하고 손을 떼면 원래 크기로 복귀합니다.
+    var lbFigure = lb.querySelector(".lb-figure");
+    if (lbFigure) {
+      lbPinch = createPinchZoom(lbFigure, {
+        resolve: function () {
+          return isLightboxOpen() ? $("#lb-img") : null;
+        }
+      });
+    }
+
     // 이미지 바깥(어두운 배경)을 누르면 닫힙니다. 이미지 자체를 누를 때는 닫지 않습니다.
     lb.addEventListener("click", function (e) {
       if (Date.now() - lbSwipeAt < 500) return;
+      if (Date.now() - pinchGuardAt < 450) return; // 핀치 후 뒤따르는 클릭으로 닫히지 않게
       var t = e.target;
       if (!t || !t.closest) return;
       if (t.closest("button")) return;
@@ -1854,6 +2124,7 @@
     var item = state.gallery[state.gIndex];
     if (!item) return;
 
+    if (lbPinch) lbPinch.cancel(); // 이전 이미지에 적용된 핀치 확대 상태를 정리
     var img = $("#lb-img");
     if (img) {
       img.src = item.src;
@@ -1881,6 +2152,7 @@
   function closeLightbox() {
     var lb = $("#lightbox");
     if (!lb) return;
+    if (lbPinch) lbPinch.cancel();
     lb.classList.remove("is-open");
     lb.setAttribute("aria-hidden", "true");
     if (!isProjectOpen()) document.body.classList.remove("is-locked");
