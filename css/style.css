@@ -1067,8 +1067,9 @@ html.is-intro .site-nav a:nth-child(3) {
 .about-bio p {
   font-size: clamp(14px, 1.1vw, 15px);
   line-height: 1.8;
-  /* 블랙+그레인 위에서 눈이 편하면서 또렷하게 읽히는 뉴트럴 라이트 톤 — 한·영 문단 공통 */
-  color: #d8d6d0;
+  /* 블랙+그레인 위에서 차분하고 눈이 편한 뉴트럴 그레이 톤 — 한·영 6개 문단 공통
+     (#d8d6d0 보다 한 단계 낮춰, 이전 2·3문단 var(--muted) #a9a7a2 계열에 맞춘 명도) */
+  color: #a6a49e;
   margin-bottom: 15px;
 }
 
