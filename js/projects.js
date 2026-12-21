@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 18:24
+   ★ 저장 시각: 2026-12-21 18:25
    ========================================================= */
 
 window.PROJECTS = [
@@ -425,7 +425,7 @@ window.PROJECTS = [
     "published": true,
     "category": "Film",
     "year": 2024,
-    "cover": "images/bh-sx/still-1-mxw655vx.jpg",
+    "cover": "images/bh-sx/still-4-mxw655vx.jpg",
     "production": "CJ 4DFlex",
     "director": "오윤동 · 김하민",
     "dp": "김산",
