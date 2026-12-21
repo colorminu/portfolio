@@ -1778,14 +1778,13 @@
 
   function renderAbout() {
     var c = S.cfg || {};
-    var hero = c.hero || {};
     var about = c.about || {};
 
     body.innerHTML =
       '<div class="adm-page adm-page--form">' +
       '<div class="adm-page-head" style="margin-bottom:10px">' +
       '<div><h1 class="adm-h1">내 정보</h1>' +
-      '<p class="adm-lead">이름·첫 화면·소개·연락처입니다. 저장하면 공개 사이트의 About·Contact 이 바뀝니다.</p>' +
+      '<p class="adm-lead">이름·소개·연락처입니다. 저장하면 공개 사이트의 About·Contact 이 바뀝니다.</p>' +
       repoLineHTML() + "</div></div>" +
       '<form id="adm-about-form" autocomplete="off" novalidate>' +
       sectionHTML(
@@ -1795,20 +1794,6 @@
         fieldHTML({ label: "직함", name: "role", value: c.role, placeholder: "Colorist" }) +
         fieldHTML({ label: "지역", name: "location", value: c.location, placeholder: "Seoul, Korea" }) +
         fieldHTML({ label: "이메일", name: "email", value: c.email, placeholder: "hello@example.com", hint: "Contact 영역에 크게 표시됩니다." }) +
-        "</div>"
-      ) +
-      sectionHTML(
-        "첫 화면 (Hero)",
-        '<div class="adm-form-grid">' +
-        fieldHTML({ label: "작은 문구", name: "hero.eyebrow", value: hero.eyebrow, placeholder: "Colorist · Seoul" }) +
-        fieldHTML({ label: "가용 문구", name: "hero.availability", value: hero.availability, placeholder: "Available for work", hint: "비우면 사라집니다." }) +
-        "</div>" +
-        '<div class="adm-form-grid adm-form-grid--full" style="margin-top:14px">' +
-        fieldHTML({ label: "한 줄 소개", name: "hero.line", value: hero.line, multiline: true, placeholder: "영화, 드라마, 광고, 뮤직비디오의 색을 설계합니다." }) +
-        fieldHTML({ label: "사용 툴", name: "hero.tools", value: linesText(hero.tools), multiline: true, placeholder: "DaVinci Resolve\nBaselight", hint: "한 줄에 하나씩 적습니다." }) +
-        "</div>" +
-        '<div style="margin-top:14px"><label class="adm-label">첫 화면 배경 스틸</label>' +
-        imageBlockHTML("hero", S.aboutImages.hero, { hint: "21:9 · 2100×900 권장. 없으면 이미지 영역이 사라집니다." }) +
         "</div>"
       ) +
       sectionHTML(
@@ -1864,13 +1849,9 @@
     next.location = txt(v("location"));
     next.email = txt(v("email"));
 
-    var hero = Object.assign({}, next.hero || {});
-    hero.eyebrow = txt(v("hero.eyebrow"));
-    hero.line = v("hero.line").replace(/\s+$/, "");
-    hero.availability = txt(v("hero.availability"));
-    hero.tools = splitLines(v("hero.tools"));
-    hero.image = txt(S.aboutImages.hero);
-    next.hero = hero;
+    /* 첫 화면 (Hero) 블록은 공개 화면에서 제거됐습니다.
+       site-config.js 의 hero 값은 예전 데이터 그대로 보존하고,
+       #admin 저장 시 빈 값으로 덮어쓰지 않도록 여기서 건드리지 않습니다. */
 
     var about = Object.assign({}, next.about || {});
     about.gallery = (Array.isArray(S.aboutGallery) ? S.aboutGallery : [])

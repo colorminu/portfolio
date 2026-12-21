@@ -296,7 +296,6 @@
     state.view = readStoredView();
 
     bindSiteText();
-    renderHero();
     renderShowreel();
     renderFilters();
     renderWork();
@@ -341,33 +340,7 @@
     });
   }
 
-  /* ---------------- 5. Hero ---------------- */
-
-  function renderHero() {
-    var hero = SITE.hero || {};
-
-    var tools = $("#hero-tools");
-    if (tools) {
-      tools.innerHTML = (Array.isArray(hero.tools) ? hero.tools : [])
-        .filter(has)
-        .map(function (t) {
-          return "<li>" + esc(t) + "</li>";
-        })
-        .join("");
-    }
-
-    var fig = $("#hero-still");
-    var img = $("#hero-still img");
-    if (fig && img) {
-      if (has(hero.image)) {
-        img.src = hero.image;
-      } else {
-        fig.hidden = true;
-      }
-    }
-  }
-
-  /* ---------------- 6. Showreel ---------------- */
+  /* ---------------- 5. Showreel ---------------- */
 
   function renderShowreel() {
     var box = $("#showreel-frame");
@@ -2338,7 +2311,7 @@
 
   // 공개 화면에서 이미지를 감싸는 영역 (우클릭·드래그 차단 대상)
   var IMAGE_WRAPPER_SEL =
-    ".hero-still, .card-media, .about-gallery, .project-lead, .still-slide, .ba, .lb-figure, .reel-poster, .reel-placeholder, .video-poster, .video-poster-frame";
+    ".card-media, .about-gallery, .project-lead, .still-slide, .ba, .lb-figure, .reel-poster, .reel-placeholder, .video-poster, .video-poster-frame";
 
   function isProtectedImageTarget(target) {
     if (!target || target.nodeType !== 1) return false;

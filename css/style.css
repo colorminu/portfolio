@@ -98,7 +98,6 @@ img {
 /* 공개 화면의 이미지는 길게 눌러 저장(iOS) · 우클릭 · 드래그를 막습니다.
    ※ #admin 관리자 화면의 업로드·미리보기는 아래 예외 규칙으로 기존 동작을 유지합니다. */
 img,
-.hero-still,
 .card-media,
 .about-gallery,
 .project-lead,
@@ -186,6 +185,19 @@ h3 {
 .skip-link:focus {
   left: 12px;
   top: 12px;
+}
+
+/* 화면에는 보이지 않고 스크린리더에만 읽히는 제목 (About 의 h1 등) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 img.is-broken {
@@ -442,7 +454,7 @@ html.is-intro .site-nav a:nth-child(3) {
   z-index: 200;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-14");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-15");
   background-repeat: repeat;
   background-size: 128px 128px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
@@ -459,11 +471,6 @@ html.is-intro .site-nav a:nth-child(3) {
       각 페이지의 첫 요소들에 적용. --in 은 요소별 지연, --intro-offset 은 첫 진입 커튼 뒤에만 더해졌습니다. */
 .page.is-entering .work-bar,
 .page.is-entering .contact-bar,
-.page.is-entering .about-hero .eyebrow,
-.page.is-entering .about-hero .hero-line,
-.page.is-entering .about-hero .hero-tools,
-.page.is-entering .about-hero .hero-foot,
-.page.is-entering .hero-still,
 .page.is-entering .about-section .about-grid,
 .page.is-entering .page-contact .footer-mail,
 .page.is-entering .page-contact .footer-links,
@@ -473,34 +480,9 @@ html.is-intro .site-nav a:nth-child(3) {
 }
 
 .page.is-entering .work-bar,
-.page.is-entering .contact-bar {
-  --in: 40ms;
-}
-
-.page.is-entering .about-hero .eyebrow {
-  --in: 60ms;
-}
-
-.page.is-entering .hero-still {
-  --in: 160ms;
-  animation-name: ecStillIn;
-  animation-duration: 1.25s;
-}
-
-.page.is-entering .about-hero .hero-line {
-  --in: 210ms;
-}
-
-.page.is-entering .about-hero .hero-tools {
-  --in: 270ms;
-}
-
-.page.is-entering .about-hero .hero-foot {
-  --in: 330ms;
-}
-
+.page.is-entering .contact-bar,
 .page.is-entering .about-section .about-grid {
-  --in: 390ms;
+  --in: 40ms;
 }
 
 .page.is-entering .page-contact .footer-mail {
@@ -515,12 +497,6 @@ html.is-intro .site-nav a:nth-child(3) {
   --in: 300ms;
 }
 
-/* About 의 큰 이름은 EC 히어로 h1 처럼 위에서 내려오며 clip-path 로 아래로 드리워집니다 */
-.page.is-entering .hero-name {
-  animation: ecTitleIn 1.15s var(--ease-out) both;
-  animation-delay: calc(100ms + var(--intro-offset));
-}
-
 @keyframes ecRise {
   from {
     opacity: 0;
@@ -529,28 +505,6 @@ html.is-intro .site-nav a:nth-child(3) {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes ecStillIn {
-  from {
-    opacity: 0;
-    transform: scale(1.035);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes ecTitleIn {
-  from {
-    transform: translateY(-24px);
-    clip-path: inset(-0.25em -0.08em 110% -0.08em);
-  }
-  to {
-    transform: none;
-    clip-path: inset(-0.25em -0.08em -0.25em -0.08em);
   }
 }
 
@@ -588,114 +542,15 @@ html.is-intro .site-nav a:nth-child(3) {
   gap: 10px 26px;
 }
 
-/* ---------------- ABOUT : 히어로 + 소개 ---------------- */
-
-.page-about .page-inner {
-  padding-top: calc(var(--header-h) + clamp(30px, 6vh, 80px));
-}
-
-.about-hero {
-  display: block;
-  overflow: hidden;
-}
-
-.about-hero .hero-text {
-  padding-bottom: clamp(26px, 4.6vh, 58px);
-}
-
-.page-about .hero-name {
-  font-size: clamp(2.4rem, 7vw, 5.8rem);
-}
+/* ---------------- ABOUT : 소개 ----------------
+   옛 Hero 블록은 제거했습니다. 상단 여백은 .page-inner 기본값을 그대로 써서
+   Work·Contact 탭과 같은 호흡으로 About 사진·소개가 바로 시작됩니다. */
 
 .about-section {
-  padding-top: clamp(42px, 5.6vw, 88px);
+  padding-top: 0;
 }
 
-.hero-text {
-  align-self: end;
-  width: 100%;
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding-bottom: clamp(28px, 5vh, 64px);
-}
-
-.eyebrow {
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  color: var(--dim);
-  margin-bottom: clamp(18px, 2.6vh, 32px);
-}
-
-.hero-name {
-  font-family: var(--font-display);
-  font-size: clamp(2.7rem, 8.6vw, 7.6rem);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  font-weight: 400;
-  margin: 0;
-  text-wrap: balance;
-}
-
-.hero-line {
-  margin-top: clamp(20px, 3vh, 34px);
-  font-size: clamp(13.5px, 1.15vw, 17px);
-  line-height: 1.65;
-  color: var(--muted);
-  max-width: 40ch;
-  white-space: pre-line;
-}
-
-.hero-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  list-style: none;
-  padding: 0;
-  margin-top: clamp(18px, 2.6vh, 30px);
-  font-size: 13px;
-  letter-spacing: 0.01em;
-  color: var(--dim);
-}
-
-.hero-still {
-  margin: 0 calc(var(--pad) * -1) 0;
-  height: clamp(170px, 30vh, 380px);
-  overflow: hidden;
-  position: relative;
-}
-
-.hero-still img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.5;
-  transition: opacity 0.9s var(--ease-out);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 55%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 55%, #000 100%);
-}
-
-.img-fade .hero-still img {
-  opacity: 0;
-}
-
-.img-fade .hero-still img.is-loaded {
-  opacity: 0.5;
-}
-
-.hero-foot {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 2.4vw, 34px);
-  padding: 16px 0 22px;
-  font-size: 13px;
-  letter-spacing: 0.01em;
-  color: var(--dim);
-}
-
-.hero-foot-loc {
-  margin-right: auto;
-}
-
+/* Contact 의 'Available for work' 표시 (About Hero 제거 후에도 Contact 에서 사용) */
 .hero-foot-avail {
   display: inline-flex;
   align-items: center;
@@ -709,26 +564,6 @@ html.is-intro .site-nav a:nth-child(3) {
   border-radius: 50%;
   background: #9db39c;
   opacity: 0.85;
-}
-
-.hero-foot-scroll {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  transition: color 0.25s var(--ease);
-}
-
-.hero-foot-scroll .arrow {
-  transition: transform 0.35s var(--ease);
-}
-
-.hero-foot-scroll:hover {
-  color: var(--text);
-}
-
-.hero-foot-scroll:hover .arrow {
-  transform: translateX(3px);
 }
 
 /* ---------------- SHOWREEL ---------------- */
@@ -1144,7 +979,8 @@ html.is-intro .site-nav a:nth-child(3) {
   display: grid;
   grid-template-columns: minmax(220px, 340px) 1fr;
   gap: clamp(30px, 5.2vw, 92px);
-  align-items: start;
+  /* PC 2단: 왼쪽 사진을 오른쪽 글(소개 전체) 높이의 세로 중앙에 배치 */
+  align-items: center;
 }
 
 /* About 사진 — 자르거나 늘이지 않고 원본 비율 그대로 세로로 이어 보입니다. */
@@ -1185,19 +1021,20 @@ html.is-intro .site-nav a:nth-child(3) {
   opacity: 0.94;
 }
 
-/* About 직함 라인 — 로고·상세 제목과 같은 슬레이트 블루(#9db8c4) 포인트 */
+/* About 직함 라인 — 'Colorist at SUBMARINE9' 의 SUBMARINE9 는
+   레퍼런스(IMG_7368) 'DATACINE COLOR CORRECTION' 시안 글자 중심부에서 뽑은 픽셀 컬러(#51b0d1). */
 .about-role {
-  margin: 0 0 clamp(18px, 2.2vw, 26px);
+  margin: 0 0 clamp(14px, 1.6vw, 20px);
   font-family: var(--font-display);
   font-size: clamp(11.5px, 0.92vw, 12.5px);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.2;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.56);
 }
 
 .about-role-company {
-  color: #9db8c4;
+  color: #51b0d1;
   font-weight: 600;
   letter-spacing: 0.16em;
 }
@@ -1210,7 +1047,7 @@ html.is-intro .site-nav a:nth-child(3) {
   font-size: clamp(14px, 1.1vw, 15px);
   line-height: 1.8;
   color: var(--muted);
-  margin-bottom: 18px;
+  margin-bottom: 15px;
 }
 
 /* 한국어 문단 — 차분한 줄간격과 어절 단위 줄바꿈으로 읽기 흐름을 정돈 */
@@ -1219,7 +1056,7 @@ html.is-intro .site-nav a:nth-child(3) {
   letter-spacing: -0.006em;
   word-break: keep-all;
   overflow-wrap: break-word;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 /* 첫 문단(한국어 리드) */
@@ -1229,7 +1066,7 @@ html.is-intro .site-nav a:nth-child(3) {
   font-weight: 400;
   line-height: 1.68;
   color: var(--text);
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   letter-spacing: -0.01em;
 }
 
@@ -1239,23 +1076,23 @@ html.is-intro .site-nav a:nth-child(3) {
   line-height: 1.78;
   letter-spacing: 0.006em;
   color: #9b9993;
-  margin-bottom: 17px;
+  margin-bottom: 15px;
 }
 
 .about-bio p.is-lang-en.is-lang-start {
-  margin-top: clamp(34px, 4.2vw, 50px);
-  padding-top: clamp(22px, 2.6vw, 30px);
+  margin-top: clamp(22px, 2.4vw, 30px);
+  padding-top: clamp(16px, 1.8vw, 22px);
   border-top: 1px solid var(--line-soft);
   font-size: clamp(15px, 1.24vw, 17px);
   line-height: 1.72;
   color: var(--text);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   max-width: 56ch;
 }
 
 /* 서명 — About 본문 맨 아래, Cormorant Garamond Italic */
 .about-bio .about-sign {
-  margin: clamp(36px, 4.6vw, 54px) 0 0;
+  margin: clamp(22px, 2.6vw, 32px) 0 0;
   font-family: "Cormorant Garamond", "Times New Roman", Georgia, serif;
   font-style: italic;
   font-weight: 400;
@@ -1269,16 +1106,16 @@ html.is-intro .site-nav a:nth-child(3) {
 
 .about-lists {
   display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
+  grid-template-columns: 1fr 1.5fr;
   gap: 28px;
-  margin-top: clamp(30px, 4vw, 54px);
-  padding-top: 24px;
+  margin-top: clamp(24px, 2.8vw, 36px);
+  padding-top: 20px;
   border-top: 1px solid var(--line-soft);
 }
 
-/* Career 숨김(about.showCareer === false) 시 2열 배치 */
+/* Career 숨김(about.showCareer === false) 시 Tools 한 칸만 */
 .about-lists.is-career-hidden {
-  grid-template-columns: 1fr 1.5fr;
+  grid-template-columns: 1fr;
 }
 
 .about-list dt {
@@ -2483,6 +2320,8 @@ html.is-intro .site-nav a:nth-child(3) {
 @media (max-width: 1000px) {
   .about-grid {
     grid-template-columns: 1fr;
+    /* 1열(모바일·태블릿 세로)에서는 사진을 맨 위에 자연스럽게 */
+    align-items: start;
   }
 
   .about-gallery {
@@ -2493,16 +2332,8 @@ html.is-intro .site-nav a:nth-child(3) {
     grid-template-columns: 1fr 1fr;
   }
 
-  .about-lists .about-list:last-child {
-    grid-column: span 2;
-  }
-
   .about-lists.is-career-hidden {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .about-lists.is-career-hidden .about-list:last-child {
-    grid-column: auto;
+    grid-template-columns: 1fr;
   }
 }
 
@@ -2558,19 +2389,6 @@ html.is-intro .site-nav a:nth-child(3) {
 
   .site-nav a:last-child {
     border-bottom: 0;
-  }
-
-  .hero-name {
-    font-size: clamp(2.5rem, 11.5vw, 4.6rem);
-  }
-
-  .page-about .hero-name {
-    font-size: clamp(2.3rem, 10vw, 3.8rem);
-  }
-
-  .hero-foot {
-    flex-wrap: wrap;
-    gap: 10px 20px;
   }
 
   .project-title {
@@ -2668,10 +2486,6 @@ html.is-intro .site-nav a:nth-child(3) {
     grid-template-columns: 1fr;
   }
 
-  .about-lists .about-list:last-child {
-    grid-column: auto;
-  }
-
   .project-nav {
     flex-direction: column;
     gap: 18px;
@@ -2732,14 +2546,8 @@ html.is-intro .site-nav a:nth-child(3) {
   html.is-intro .brand,
   html.is-intro .site-nav a,
   .page.is-entering .ec-title,
-  .page.is-entering .hero-name,
   .page.is-entering .work-bar,
   .page.is-entering .contact-bar,
-  .page.is-entering .eyebrow,
-  .page.is-entering .hero-line,
-  .page.is-entering .hero-tools,
-  .page.is-entering .hero-foot,
-  .page.is-entering .hero-still,
   .page.is-entering .about-grid,
   .page.is-entering .footer-mail,
   .page.is-entering .footer-links,
@@ -2793,7 +2601,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-14");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-15");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2802,7 +2610,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-14");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-15");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
