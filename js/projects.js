@@ -4,43 +4,10 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 15:47
+   ★ 저장 시각: 2026-12-21 15:55
    ========================================================= */
 
 window.PROJECTS = [
-  {
-    "id": "canva",
-    "title": "Canva | 뭐든지 만든다, 신입사원의 캔바",
-    "published": true,
-    "category": "Commercial",
-    "year": 2025,
-    "cover": "images/canva/still-4-mxwwwr3h.jpg",
-    "production": "꾸욱꾸욱",
-    "director": "정재욱",
-    "dp": "강한빛",
-    "di": "SUBMARINE9",
-    "colorist": "성민우",
-    "shotBy": "Alexa Mini LF",
-    "stills": [
-      "images/canva/still-1-mxwwwr3h.jpg",
-      "images/canva/still-2-mxwwwr3h.jpg",
-      "images/canva/still-3-mxwwwr3h.jpg",
-      "images/canva/still-4-mxwwwr3h.jpg",
-      "images/canva/still-5-mxwwwr3h.jpg",
-      "images/canva/still-6-mxwwwr3h.jpg",
-      "images/canva/still-7-mxwwwr3h.jpg",
-      "images/canva/still-8-mxwwwr3h.jpg",
-      "images/canva/still-9-mxwwwr3h.jpg",
-      "images/canva/still-10-mxwwwr3h.jpg",
-      "images/canva/still-11-mxwwwr3h.jpg"
-    ],
-    "videos": [
-      {
-        "url": "https://youtu.be/nk6XYRBQYHs?si=3f0-QAtVnLjQHxdl",
-        "poster": "images/canva/still-5-mxwwwr3h.jpg"
-      }
-    ]
-  },
   {
     "id": "better-x2",
     "title": "BETTER | 배러텐션 x 장원영",
@@ -97,6 +64,73 @@ window.PROJECTS = [
       {
         "url": "https://youtu.be/QFb2fEypdJc?si=tgIehYoa6dcivUgt",
         "poster": ""
+      }
+    ]
+  },
+  {
+    "id": "canva02",
+    "title": "Canva | 뭐든지 만든다, 워킹맘의 캔바",
+    "published": true,
+    "category": "Commercial",
+    "year": 2025,
+    "cover": "images/canva02/still-11-mxwx6r6i.jpg",
+    "production": "꾸욱꾸욱",
+    "director": "정재욱",
+    "dp": "강한빛",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/canva02/still-1-mxwx6r6i.jpg",
+      "images/canva02/still-2-mxwx6r6i.jpg",
+      "images/canva02/still-3-mxwx6r6i.jpg",
+      "images/canva02/still-4-mxwx6r6i.jpg",
+      "images/canva02/still-5-mxwx6r6i.jpg",
+      "images/canva02/still-6-mxwx6r6i.jpg",
+      "images/canva02/still-7-mxwx6r6i.jpg",
+      "images/canva02/still-8-mxwx6r6i.jpg",
+      "images/canva02/still-9-mxwx6r6i.jpg",
+      "images/canva02/still-10-mxwx6r6i.jpg",
+      "images/canva02/still-11-mxwx6r6i.jpg",
+      "images/canva02/still-12-mxwx6r6i.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/y7Hy_LIRzzo?si=yByA_XF3zoRjPf7V",
+        "poster": "images/canva02/still-1-mxwx6r6i.jpg"
+      }
+    ]
+  },
+  {
+    "id": "canva",
+    "title": "Canva | 뭐든지 만든다, 신입사원의 캔바",
+    "published": true,
+    "category": "Commercial",
+    "year": 2025,
+    "cover": "images/canva/still-4-mxwwwr3h.jpg",
+    "production": "꾸욱꾸욱",
+    "director": "정재욱",
+    "dp": "강한빛",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/canva/still-1-mxwwwr3h.jpg",
+      "images/canva/still-2-mxwwwr3h.jpg",
+      "images/canva/still-3-mxwwwr3h.jpg",
+      "images/canva/still-4-mxwwwr3h.jpg",
+      "images/canva/still-5-mxwwwr3h.jpg",
+      "images/canva/still-6-mxwwwr3h.jpg",
+      "images/canva/still-7-mxwwwr3h.jpg",
+      "images/canva/still-8-mxwwwr3h.jpg",
+      "images/canva/still-9-mxwwwr3h.jpg",
+      "images/canva/still-10-mxwwwr3h.jpg",
+      "images/canva/still-11-mxwwwr3h.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/nk6XYRBQYHs?si=3f0-QAtVnLjQHxdl",
+        "poster": "images/canva/still-5-mxwwwr3h.jpg"
       }
     ]
   },
