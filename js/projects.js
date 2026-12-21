@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-22 00:58
+   ★ 저장 시각: 2026-12-22 00:59
    ========================================================= */
 
 window.PROJECTS = [
@@ -739,7 +739,6 @@ window.PROJECTS = [
       "images/work-saok/still-3-mxw37ij8.jpg",
       "images/work-saok/still-4-mxw37ij8.jpg",
       "images/work-saok/still-5-mxw37ij8.jpg",
-      "images/work-saok/still-6-mxw37ij8.jpg",
       "images/work-saok/still-7-mxw37ij8.jpg",
       "images/work-saok/still-8-mxw37ij8.jpg",
       "images/work-saok/still-9-mxw37ij8.jpg",
@@ -751,14 +750,11 @@ window.PROJECTS = [
       "images/work-saok/still-15-mxw37ij8.jpg",
       "images/work-saok/still-16-mxw37ij8.jpg",
       "images/work-saok/still-17-mxw37ij8.jpg",
-      "images/work-saok/still-18-mxw37ij8.jpg",
       "images/work-saok/still-19-mxw37ij8.jpg",
       "images/work-saok/still-20-mxw37ij8.jpg",
       "images/work-saok/still-21-mxw37ij8.jpg",
       "images/work-saok/still-22-mxw37ij8.jpg",
-      "images/work-saok/still-23-mxw37ij8.jpg",
-      "images/work-saok/still-24-mxw37ij8.jpg",
-      "images/work-saok/still-25-mxw37ij8.jpg"
+      "images/work-saok/still-23-mxw37ij8.jpg"
     ],
     "note": "🏆 Presented at CanneSeries / JIMFF / CAFF\n\n• 한국종합예술학교 전문사 고급WS 장편영화"
   },
