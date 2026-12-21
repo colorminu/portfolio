@@ -4,10 +4,39 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 15:55
+   ★ 저장 시각: 2026-12-21 16:02
    ========================================================= */
 
 window.PROJECTS = [
+  {
+    "id": "sk-broadband-sk-btv",
+    "title": "SK Broadband | SK Btv 무빙",
+    "published": true,
+    "category": "Commercial",
+    "year": 2025,
+    "cover": "images/sk-broadband-sk-btv/still-1-mxwxgs6y.jpg",
+    "production": "썸",
+    "director": "정재욱",
+    "dp": "강현구",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35",
+    "stills": [
+      "images/sk-broadband-sk-btv/still-1-mxwxgs6y.jpg",
+      "images/sk-broadband-sk-btv/still-2-mxwxgs6y.jpg",
+      "images/sk-broadband-sk-btv/still-3-mxwxgs6y.jpg",
+      "images/sk-broadband-sk-btv/still-4-mxwxgs6y.jpg",
+      "images/sk-broadband-sk-btv/still-5-mxwxgs6y.jpg",
+      "images/sk-broadband-sk-btv/still-6-mxwxgs6y.jpg",
+      "images/sk-broadband-sk-btv/still-7-mxwxgs6y.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/ivUtxjEAihw?si=9PM2_rC8v2VP9CUK",
+        "poster": "images/sk-broadband-sk-btv/still-2-mxwxgs6y.jpg"
+      }
+    ]
+  },
   {
     "id": "better-x2",
     "title": "BETTER | 배러텐션 x 장원영",
