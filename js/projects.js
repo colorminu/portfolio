@@ -4,10 +4,52 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 16:31
+   ★ 저장 시각: 2026-12-21 17:31
    ========================================================= */
 
 window.PROJECTS = [
+  {
+    "id": "work-md3z",
+    "title": "에스트라",
+    "published": true,
+    "category": "Commercial",
+    "year": 2026,
+    "cover": "images/work-md3z/still-1-mxx0m197.jpg",
+    "production": "열셋까지세다",
+    "director": "김두만",
+    "dp": "한재광",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/work-md3z/still-1-mxx0m197.jpg",
+      "images/work-md3z/still-2-mxx0m197.jpg",
+      "images/work-md3z/still-3-mxx0m197.jpg",
+      "images/work-md3z/still-4-mxx0m197.jpg",
+      "images/work-md3z/still-5-mxx0m197.jpg",
+      "images/work-md3z/still-6-mxx0m197.jpg",
+      "images/work-md3z/still-7-mxx0m197.jpg",
+      "images/work-md3z/still-8-mxx0m197.jpg",
+      "images/work-md3z/still-9-mxx0m197.jpg",
+      "images/work-md3z/still-10-mxx0m197.jpg",
+      "images/work-md3z/still-11-mxx0m197.jpg",
+      "images/work-md3z/still-12-mxx0m197.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=rvl9NRqVv0o",
+        "poster": "images/work-md3z/still-3-mxx0m197.jpg"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=bjDGKv5ZXZ4",
+        "poster": "images/work-md3z/still-6-mxx0m197.jpg"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=3yH9eEPe5bg",
+        "poster": "images/work-md3z/still-9-mxx0m197.jpg"
+      }
+    ]
+  },
   {
     "id": "maxim-mochagold",
     "title": "Maxim | 맥심 모카골드",
