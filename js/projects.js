@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 10:05
+   ★ 저장 시각: 2026-12-21 12:50
    ========================================================= */
 
 window.PROJECTS = [
@@ -69,7 +69,7 @@ window.PROJECTS = [
   },
   {
     "id": "zinus",
-    "title": "Zinus",
+    "title": "ZINUS | 침대를 바라보는 지누스의 열린 생각",
     "published": true,
     "category": "Commercial",
     "year": 2025,
@@ -101,7 +101,7 @@ window.PROJECTS = [
     ],
     "videos": [
       {
-        "url": "https://www.youtube.com/watch?v=YXzMpmt6kco&list=PLZ0Xihji20_6r3-lX3GpxE3iP06k6wrlz&index=22",
+        "url": "https://www.youtube.com/watch?v=U_5y9j_mOVM",
         "poster": "images/zinus/still-9-mxw8aehx.jpg"
       }
     ]
@@ -471,7 +471,7 @@ window.PROJECTS = [
   },
   {
     "id": "lecoq-sportif",
-    "title": "Lecoq Sportif",
+    "title": "Lecoq Sportif | 르꼬끄 숏폼",
     "published": true,
     "category": "Commercial",
     "year": 2023,
