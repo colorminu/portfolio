@@ -1125,6 +1125,88 @@
   margin-top: 0;
 }
 
+/* About 사진 갤러리 */
+
+.adm-gallery {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.adm-gallery-item {
+  position: relative;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--bg-soft);
+  padding: 7px;
+  display: grid;
+  gap: 7px;
+}
+
+.adm-gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 18px;
+}
+
+.adm-gallery-actions {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.adm-gallery-actions .adm-icon-btn {
+  width: 27px;
+  height: 27px;
+  font-size: 11px;
+}
+
+.adm-gallery-thumb {
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 1px;
+  background: #000000;
+}
+
+.adm-gallery-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  /* 미리보기에서도 원본 비율 그대로 (자르지 않고 contain) */
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.adm-gallery-foot {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.adm-gallery-foot .adm-btn {
+  font-size: 11px;
+  padding: 6px 9px;
+}
+
+.adm-gallery-empty {
+  border: 1px dashed var(--line);
+  border-radius: 2px;
+  padding: 18px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--dim);
+  text-align: center;
+}
+
 /* 스틸 갤러리 */
 
 .adm-stills {

@@ -908,14 +908,25 @@
     var clients = $("#about-clients");
     if (clients) clients.innerHTML = listHTML(about.clients);
 
-    var img = $("#about-portrait");
-    var wrap = $("#about-portrait-wrap");
-    if (img && wrap) {
-      if (has(about.portrait)) {
-        img.src = about.portrait;
-      } else {
-        wrap.hidden = true;
-      }
+    var gallery = $("#about-gallery");
+    if (gallery) {
+      var shots = (Array.isArray(about.gallery) ? about.gallery : []).filter(has);
+      /* 예전 단일 프로필 사진(about.portrait)만 남아 있는 설정도 그대로 보여 줍니다. */
+      if (!shots.length && has(about.portrait)) shots = [about.portrait];
+      gallery.innerHTML = shots
+        .map(function (src, i) {
+          return (
+            '<figure class="about-shot"><img src="' +
+            esc(src) +
+            '" alt="About 사진 ' +
+            (i + 1) +
+            '" loading="lazy" draggable="false"></figure>'
+          );
+        })
+        .join("");
+      gallery.hidden = !shots.length;
+      var aboutGrid = gallery.closest ? gallery.closest(".about-grid") : null;
+      if (aboutGrid) aboutGrid.classList.toggle("is-gallery-empty", !shots.length);
     }
   }
 
@@ -2327,7 +2338,7 @@
 
   // 공개 화면에서 이미지를 감싸는 영역 (우클릭·드래그 차단 대상)
   var IMAGE_WRAPPER_SEL =
-    ".hero-still, .card-media, .about-portrait, .project-lead, .still-slide, .ba, .lb-figure, .reel-poster, .reel-placeholder, .video-poster, .video-poster-frame";
+    ".hero-still, .card-media, .about-gallery, .project-lead, .still-slide, .ba, .lb-figure, .reel-poster, .reel-placeholder, .video-poster, .video-poster-frame";
 
   function isProtectedImageTarget(target) {
     if (!target || target.nodeType !== 1) return false;

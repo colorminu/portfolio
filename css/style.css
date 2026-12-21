@@ -100,7 +100,7 @@ img {
 img,
 .hero-still,
 .card-media,
-.about-portrait,
+.about-gallery,
 .project-lead,
 .still-slide,
 .ba,
@@ -442,7 +442,7 @@ html.is-intro .site-nav a:nth-child(3) {
   z-index: 200;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-13");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-14");
   background-repeat: repeat;
   background-size: 128px 128px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
@@ -1142,31 +1142,47 @@ html.is-intro .site-nav a:nth-child(3) {
 
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(200px, 300px) 1fr;
-  gap: clamp(28px, 5vw, 88px);
+  grid-template-columns: minmax(220px, 340px) 1fr;
+  gap: clamp(30px, 5.2vw, 92px);
   align-items: start;
 }
 
-.about-portrait {
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  background: #000000;
+/* About 사진 — 자르거나 늘이지 않고 원본 비율 그대로 세로로 이어 보입니다. */
+.about-gallery {
+  display: grid;
+  gap: clamp(14px, 1.8vw, 22px);
+  max-width: 420px;
+  margin: 0;
 }
 
-.about-portrait img {
+.about-gallery[hidden] {
+  display: none;
+}
+
+.about-grid.is-gallery-empty {
+  grid-template-columns: 1fr;
+}
+
+.about-shot {
+  margin: 0;
+  overflow: hidden;
+  background: #050505;
+}
+
+.about-shot img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0.92;
+  height: auto;
+  opacity: 0.94;
   transition: opacity 0.9s var(--ease-out);
 }
 
-.img-fade .about-portrait img {
+.img-fade .about-shot img {
   opacity: 0;
 }
 
-.img-fade .about-portrait img.is-loaded {
-  opacity: 0.92;
+.img-fade .about-shot img.is-loaded {
+  opacity: 0.94;
 }
 
 /* About 직함 라인 — 로고·상세 제목과 같은 슬레이트 블루(#9db8c4) 포인트 */
@@ -2469,8 +2485,8 @@ html.is-intro .site-nav a:nth-child(3) {
     grid-template-columns: 1fr;
   }
 
-  .about-portrait {
-    max-width: 300px;
+  .about-gallery {
+    max-width: 400px;
   }
 
   .about-lists {
@@ -2777,7 +2793,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-13");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-14");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2786,7 +2802,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-13");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-14");
   background-repeat: repeat;
   background-size: 128px 128px;
 }

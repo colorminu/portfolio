@@ -401,11 +401,13 @@
     var about = (cfg && cfg.about) || {};
 
     add(hero.image, "images/hero/hero-" + stamp + "." + extForFile(files && files[hero.image]), "site");
-    add(
-      about.portrait,
-      "images/hero/portrait-" + stamp + "." + extForFile(files && files[about.portrait]),
-      "site"
-    );
+    (Array.isArray(about.gallery) ? about.gallery : []).forEach(function (src, i) {
+      add(
+        src,
+        "images/about/about-" + (i + 1) + "-" + stamp + "." + extForFile(files && files[src]),
+        "site"
+      );
+    });
 
     (projects || []).forEach(function (p) {
       var id = txt(p.id) || "etc";
@@ -499,7 +501,8 @@
     projects: [],
     files: {}, // blob URL → File
     editing: null, // { isNew, index, draft, suffix, idTouched }
-    aboutImages: { hero: "", portrait: "" },
+    aboutImages: { hero: "" },
+    aboutGallery: [],
     linksDraft: [],
     dirty: { projects: false, site: false },
     busy: false,
@@ -1220,6 +1223,51 @@
     );
   }
 
+  /* About 사진 갤러리 편집기 — 업로드·교체·삭제·순서 변경 */
+  function galleryBlockHTML(list) {
+    list = Array.isArray(list) ? list : [];
+    var items = list
+      .map(function (src, i) {
+        return (
+          '<li class="adm-gallery-item" data-gallery-index="' + i + '">' +
+          '<div class="adm-gallery-head">' +
+          '<span class="adm-still-num" aria-hidden="true">' + (i + 1) + "</span>" +
+          '<div class="adm-gallery-actions">' +
+          '<button type="button" class="adm-icon-btn" data-act="gallery-up" data-i="' + i + '" aria-label="앞으로"' +
+          (i === 0 ? " disabled" : "") + ">↑</button>" +
+          '<button type="button" class="adm-icon-btn" data-act="gallery-down" data-i="' + i + '" aria-label="뒤로"' +
+          (i === list.length - 1 ? " disabled" : "") + ">↓</button>" +
+          '<button type="button" class="adm-icon-btn adm-icon-btn--del" data-act="gallery-del" data-i="' + i + '" aria-label="삭제">✕</button>' +
+          "</div>" +
+          "</div>" +
+          '<div class="adm-gallery-thumb"><img src="' + esc(src) + '" alt="" draggable="false"></div>' +
+          '<div class="adm-gallery-foot">' +
+          '<label class="adm-btn adm-btn-file">다른 파일로 바꾸기' +
+          '<input type="file" accept="image/*" data-file="gallery-replace" data-i="' + i + '" hidden></label>' +
+          '<p class="adm-hint">' + esc(fileNote(src)) + "</p>" +
+          "</div>" +
+          "</li>"
+        );
+      })
+      .join("");
+    return (
+      '<div id="adm-gallery-block">' +
+      (list.length
+        ? '<ul class="adm-gallery" id="adm-gallery">' + items + "</ul>"
+        : '<div class="adm-gallery-empty">아직 About 사진이 없습니다. 아래에서 사진을 올리면 About 화면 왼쪽에 나타납니다.</div>') +
+      '<div class="adm-btn-row"><label class="adm-btn adm-btn-file">사진 추가' +
+      '<input type="file" accept="image/*" multiple data-file="gallery-add" hidden></label></div>' +
+      '<p class="adm-hint" style="margin-top:8px">About 화면 왼쪽에 <b>원본 비율 그대로</b> 세로로 보입니다. 여러 장이면 위에서부터 차례로 이어지고, ↑ ↓ 로 순서를 바꿀 수 있습니다. 사진을 비우면 About 화면은 본문만 넓게 보입니다.</p>' +
+      "</div>"
+    );
+  }
+
+  function refreshGallery() {
+    var box = el("adm-gallery-block");
+    if (!box) return;
+    box.outerHTML = galleryBlockHTML(S.aboutGallery);
+  }
+
   /* 이 스틸 경로를 쓰고 있는 스틸이 남아 있는지 (업로드 목록 정리용) */
   function stillsUseSrc(stills, src) {
     if (!src) return false;
@@ -1765,10 +1813,10 @@
       ) +
       sectionHTML(
         "About",
-        '<div><label class="adm-label">프로필 사진</label>' +
-        imageBlockHTML("portrait", S.aboutImages.portrait, { tall: true, hint: "4:5 · 1000×1250 권장." }) +
+        '<div><label class="adm-label">About 사진</label>' +
+        galleryBlockHTML(S.aboutGallery) +
         "</div>" +
-        '<div class="adm-form-grid adm-form-grid--full" style="margin-top:16px">' +
+        '<div class="adm-form-grid adm-form-grid--full" style="margin-top:18px">' +
         fieldHTML({ label: "소개 문단", name: "about.bio", value: (about.bio || []).join("\n\n"), multiline: true, placeholder: "색보정은 장면에 감정을 입히는 일이라고 생각합니다.", hint: "문단은 빈 줄로 구분합니다." }) +
         fieldHTML({ label: "툴", name: "about.tools", value: linesText(about.tools), multiline: true, hint: "한 줄에 하나씩." }) +
         fieldHTML({ label: "경력", name: "about.career", value: linesText(about.career), multiline: true, hint: "한 줄에 하나씩. 예: 2023 – 현재  프리랜서 컬러리스트" }) +
@@ -1793,12 +1841,10 @@
 
   function setAboutImage(kind, src) {
     if (kind === "hero") S.aboutImages.hero = src;
-    else S.aboutImages.portrait = src;
     var box = document.querySelector('[data-image="' + kind + '"]');
     if (box) {
       box.outerHTML = imageBlockHTML(kind, src, {
-        tall: kind === "portrait",
-        hint: kind === "portrait" ? "4:5 · 1000×1250 권장." : "21:9 · 2100×900 권장. 없으면 이미지 영역이 사라집니다."
+        hint: "21:9 · 2100×900 권장. 없으면 이미지 영역이 사라집니다."
       });
     }
   }
@@ -1827,7 +1873,12 @@
     next.hero = hero;
 
     var about = Object.assign({}, next.about || {});
-    about.portrait = txt(S.aboutImages.portrait);
+    about.gallery = (Array.isArray(S.aboutGallery) ? S.aboutGallery : [])
+      .map(txt)
+      .filter(function (s) {
+        return !!s;
+      });
+    delete about.portrait;
     about.bio = splitParas(v("about.bio"));
     about.tools = splitLines(v("about.tools"));
     about.career = splitLines(v("about.career"));
@@ -1938,6 +1989,16 @@
     }
   }
 
+  /* About 사진 목록 — about.gallery 배열을 읽고, 예전 단일 portrait 설정도 호환합니다. */
+  function aboutGalleryFrom(cfg) {
+    var a = (cfg && cfg.about) || {};
+    var g = Array.isArray(a.gallery)
+      ? a.gallery.map(txt).filter(function (s) { return !!s; })
+      : [];
+    if (!g.length && txt(a.portrait)) g = [txt(a.portrait)];
+    return g;
+  }
+
   async function loadRemote(initial) {
     // 404(파일 없음)만 빈 목록으로 넘기고, 권한·네트워크 오류는 그대로 알립니다.
     var pf = await ghGetFile("js/projects.js");
@@ -1976,10 +2037,8 @@
     S.files = {};
     S.dirty = { projects: false, site: false };
     S.editing = null;
-    S.aboutImages = {
-      hero: txt((S.cfg.hero || {}).image),
-      portrait: txt((S.cfg.about || {}).portrait)
-    };
+    S.aboutImages = { hero: txt((S.cfg.hero || {}).image) };
+    S.aboutGallery = aboutGalleryFrom(S.cfg);
     S.linksDraft = clone((S.cfg.links || []).filter(function (l) { return l && (l.href || l.label); }));
 
     if (!initial) status("저장소에서 최신 내용을 다시 불러왔습니다.", "ok");
@@ -2025,7 +2084,7 @@
       }
       var map = applyUploadPlan(S.cfg, S.projects, plan);
       if (map[S.aboutImages.hero]) S.aboutImages.hero = map[S.aboutImages.hero];
-      if (map[S.aboutImages.portrait]) S.aboutImages.portrait = map[S.aboutImages.portrait];
+      S.aboutGallery = aboutGalleryFrom(S.cfg);
       plan.forEach(function (u) {
         delete S.files[u.ref];
       });
@@ -2088,10 +2147,8 @@
       );
       S.files = {};
       S.dirty = { projects: false, site: false };
-      S.aboutImages = {
-        hero: txt((S.cfg.hero || {}).image),
-        portrait: txt((S.cfg.about || {}).portrait)
-      };
+      S.aboutImages = { hero: txt((S.cfg.hero || {}).image) };
+      S.aboutGallery = aboutGalleryFrom(S.cfg);
       S.linksDraft = clone(S.cfg.links || []);
       status("미리보기 내용을 처음 상태로 되돌렸습니다.");
       render();
@@ -2660,10 +2717,8 @@
 
   function gotoView(view) {
     if (view === "about") {
-      S.aboutImages = {
-        hero: txt((S.cfg.hero || {}).image),
-        portrait: txt((S.cfg.about || {}).portrait)
-      };
+      S.aboutImages = { hero: txt((S.cfg.hero || {}).image) };
+      S.aboutGallery = aboutGalleryFrom(S.cfg);
       S.linksDraft = clone((S.cfg.links || []).filter(function (l) { return l && (l.href || l.label); }));
       S.view = "about";
     } else {
@@ -2709,10 +2764,8 @@
     S.files = {};
     S.dirty = { projects: false, site: false };
     S.editing = null;
-    S.aboutImages = {
-      hero: txt((S.cfg.hero || {}).image),
-      portrait: txt((S.cfg.about || {}).portrait)
-    };
+    S.aboutImages = { hero: txt((S.cfg.hero || {}).image) };
+    S.aboutGallery = aboutGalleryFrom(S.cfg);
     S.linksDraft = clone(S.cfg.links || []);
     S.view = "work";
     status("미리보기 모드 — 자유롭게 눌러보세요. 저장은 되지 않습니다.");
@@ -2743,16 +2796,35 @@
      16. 이벤트
      ========================================================= */
 
-  function handleFiles(files, kind) {
+  function handleFiles(files, kind, index) {
     if (!files || !files.length) return;
 
     if (!S.editing) {
       // 내 정보 탭의 이미지
+      if (kind === "gallery-add") {
+        Array.prototype.slice.call(files).forEach(function (file) {
+          var u = URL.createObjectURL(file);
+          S.files[u] = file;
+          S.aboutGallery.push(u);
+        });
+        refreshGallery();
+        return;
+      }
       var file = files[0];
       var url = URL.createObjectURL(file);
+      if (kind === "gallery-replace") {
+        if (index >= 0 && index < S.aboutGallery.length) {
+          var oldG = S.aboutGallery[index];
+          if (oldG && S.files[oldG]) delete S.files[oldG];
+          S.files[url] = file;
+          S.aboutGallery[index] = url;
+        }
+        refreshGallery();
+        return;
+      }
       S.files[url] = file;
-      if (kind === "hero" || kind === "portrait") {
-        var prev = kind === "hero" ? S.aboutImages.hero : S.aboutImages.portrait;
+      if (kind === "hero") {
+        var prev = S.aboutImages.hero;
         if (prev && S.files[prev]) delete S.files[prev];
         setAboutImage(kind, url);
       }
@@ -2950,9 +3022,30 @@
         if (old && S.files[old] && !(kind === "cover" && stillsUseSrc(S.editing.draft.stills, old))) delete S.files[old];
         setImage(kind, "");
       } else {
-        var cur = kind === "hero" ? S.aboutImages.hero : S.aboutImages.portrait;
+        var cur = S.aboutImages.hero;
         if (cur && S.files[cur]) delete S.files[cur];
         setAboutImage(kind, "");
+      }
+      return;
+    }
+    if (act === "gallery-up" || act === "gallery-down") {
+      e.preventDefault();
+      var gDelta = act === "gallery-up" ? -1 : 1;
+      var gj = i + gDelta;
+      if (i >= 0 && gj >= 0 && gj < S.aboutGallery.length) {
+        var gTmp = S.aboutGallery[i];
+        S.aboutGallery[i] = S.aboutGallery[gj];
+        S.aboutGallery[gj] = gTmp;
+        refreshGallery();
+      }
+      return;
+    }
+    if (act === "gallery-del") {
+      e.preventDefault();
+      if (i >= 0 && i < S.aboutGallery.length) {
+        var gRemoved = S.aboutGallery.splice(i, 1)[0];
+        if (gRemoved && S.files[gRemoved]) delete S.files[gRemoved];
+        refreshGallery();
       }
       return;
     }
@@ -3037,7 +3130,8 @@
     if (!t) return;
     if (t.matches && t.matches('input[type="file"][data-file]')) {
       var kind = t.getAttribute("data-file");
-      handleFiles(t.files, kind);
+      var fileIndex = parseInt(t.getAttribute("data-i"), 10);
+      handleFiles(t.files, kind, isNaN(fileIndex) ? -1 : fileIndex);
       t.value = "";
       return;
     }
