@@ -4,10 +4,35 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 19:07
+   ★ 저장 시각: 2026-12-21 19:14
    ========================================================= */
 
 window.PROJECTS = [
+  {
+    "id": "cowaymega-brand-film",
+    "title": "Cowaymega | Brand Film",
+    "published": true,
+    "category": "Commercial",
+    "year": 2026,
+    "cover": "images/cowaymega-brand-film/still-1-mxx4blp8.jpg",
+    "production": "프라이머리 컬러스 · 매트",
+    "director": "류웅",
+    "dp": "진민규",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35 · Alexa Mini LF · FX6",
+    "stills": [
+      "images/cowaymega-brand-film/still-1-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-2-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-3-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-4-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-5-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-6-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-7-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-8-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-9-mxx4blp8.jpg"
+    ]
+  },
   {
     "id": "work-md3z",
     "title": "에스트라",
