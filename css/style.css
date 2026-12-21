@@ -472,6 +472,7 @@ html.is-intro .site-nav a:nth-child(3) {
 .page.is-entering .work-bar,
 .page.is-entering .contact-bar,
 .page.is-entering .about-section .about-grid,
+.page.is-entering .about-section .about-lists,
 .page.is-entering .page-contact .footer-mail,
 .page.is-entering .page-contact .footer-links,
 .page.is-entering .page-contact .contact-note {
@@ -481,7 +482,8 @@ html.is-intro .site-nav a:nth-child(3) {
 
 .page.is-entering .work-bar,
 .page.is-entering .contact-bar,
-.page.is-entering .about-section .about-grid {
+.page.is-entering .about-section .about-grid,
+.page.is-entering .about-section .about-lists {
   --in: 40ms;
 }
 
@@ -547,7 +549,20 @@ html.is-intro .site-nav a:nth-child(3) {
    Work·Contact 탭과 같은 호흡으로 About 사진·소개가 바로 시작됩니다. */
 
 .about-section {
+  /* About 2단 그리드의 컬럼 폭·간격을 .about-grid 와 .about-lists 가 함께 씁니다.
+     .about-grid(사진 + 직함·본문·서명)와 .about-lists(Tools·Career)가 형제여서
+     사진은 본문·서명 높이의 세로 중앙에, Tools 는 우측 컬럼 아래에 놓입니다. */
+  --about-side: minmax(220px, 340px);
+  --about-gap: clamp(30px, 5.2vw, 92px);
+  display: grid;
+  grid-template-columns: var(--about-side) 1fr;
+  column-gap: var(--about-gap);
   padding-top: 0;
+}
+
+/* 사진이 없어 1열로 접힐 때는 하단 목록도 전체 폭으로 */
+.about-section:has(.about-grid.is-gallery-empty) {
+  grid-template-columns: 1fr;
 }
 
 /* Contact 의 'Available for work' 표시 (About Hero 제거 후에도 Contact 에서 사용) */
@@ -976,10 +991,12 @@ html.is-intro .site-nav a:nth-child(3) {
 /* ---------------- ABOUT ---------------- */
 
 .about-grid {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(220px, 340px) 1fr;
-  gap: clamp(30px, 5.2vw, 92px);
-  /* PC 2단: 왼쪽 사진을 오른쪽 글(소개 전체) 높이의 세로 중앙에 배치 */
+  grid-template-columns: var(--about-side) 1fr;
+  column-gap: var(--about-gap);
+  /* PC 2단: 왼쪽 사진을 오른쪽 자기소개(직함·본문·서명) 높이의 세로 중앙에 배치.
+     Tools·Career(.about-lists)는 .about-grid 밖에 있어 이 중심 계산에 끼지 않습니다. */
   align-items: center;
 }
 
@@ -997,6 +1014,10 @@ html.is-intro .site-nav a:nth-child(3) {
 
 .about-grid.is-gallery-empty {
   grid-template-columns: 1fr;
+}
+
+.about-grid.is-gallery-empty + .about-lists {
+  grid-column: 1;
 }
 
 .about-shot {
@@ -1104,8 +1125,9 @@ html.is-intro .site-nav a:nth-child(3) {
   word-break: normal;
 }
 
-/* 자기소개·서명 아래로 한 템포 쉬었다가 조용히 내려앉는 하단 블록 */
+/* 자기소개·서명 아래로 한 템포 쉬었다가 조용히 내려앉는 하단 블록 — 데스크톱에서는 우측 컬럼 위치 */
 .about-lists {
+  grid-column: 2;
   display: grid;
   grid-template-columns: 1fr 1.5fr;
   gap: 28px;
@@ -2344,10 +2366,19 @@ html.is-intro .site-nav a:nth-child(3) {
 }
 
 @media (max-width: 1000px) {
+  .about-section {
+    grid-template-columns: 1fr;
+  }
+
   .about-grid {
     grid-template-columns: 1fr;
-    /* 1열(모바일·태블릿 세로)에서는 사진을 맨 위에 자연스럽게 */
+    /* 1열(모바일·태블릿 세로)에서는 사진을 맨 위에 자연스럽게 — 사진과 본문 사이 세로 간격 */
+    row-gap: var(--about-gap);
     align-items: start;
+  }
+
+  .about-lists {
+    grid-column: 1;
   }
 
   .about-gallery {
@@ -2575,6 +2606,7 @@ html.is-intro .site-nav a:nth-child(3) {
   .page.is-entering .work-bar,
   .page.is-entering .contact-bar,
   .page.is-entering .about-grid,
+  .page.is-entering .about-lists,
   .page.is-entering .footer-mail,
   .page.is-entering .footer-links,
   .page.is-entering .contact-note {
