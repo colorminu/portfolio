@@ -1499,6 +1499,47 @@ html.is-intro .site-nav a:nth-child(3) {
   margin: 0 auto;
 }
 
+/* 스틸 대표 10색 초슬림 컬러바 — 스틸과 영상(또는 프로젝트명) 사이 정중앙.
+   높이 4px 고정(이미지 로드·추출 전에도 레이아웃이 흔들리지 않음), 10개 세그먼트가 빈틈없이 flex 1:1 연결. */
+.still-colorbar {
+  display: flex;
+  width: 100%;
+  max-width: 900px;
+  height: 4px;
+  margin: 0 auto calc((clamp(28px, 3.6vw, 44px) - 4px) / 2);
+  border-radius: 0;
+  overflow: hidden;
+  background: #0f0f11;
+  pointer-events: none;
+}
+
+.still-colorbar-seg {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  border-radius: 0;
+  background-color: #141416;
+  transition: background-color 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 컬러바가 있는 작업물: 스틸 아래 여백을 기존 간격(−4px)의 절반씩 나눠
+   스틸 ↔ 컬러바 ↔ 다음 블록(영상 또는 프로젝트명)의 위·아래 여백을 정확히 대칭으로 만듭니다. */
+.project-media.has-colorbar .still-carousel {
+  margin-bottom: calc((clamp(28px, 3.6vw, 44px) - 4px) / 2);
+}
+
+.project-media.has-colorbar-tail {
+  margin-bottom: 0;
+}
+
+.project-media.has-colorbar-tail .still-carousel {
+  margin-bottom: calc((clamp(30px, 3.8vw, 50px) - 4px) / 2);
+}
+
+.project-media.has-colorbar-tail .still-colorbar {
+  margin-bottom: calc((clamp(30px, 3.8vw, 50px) - 4px) / 2);
+}
+
 .project-video,
 .project-lead {
   margin: 0 0 clamp(22px, 3.2vw, 42px);
@@ -2051,6 +2092,14 @@ html.is-intro .site-nav a:nth-child(3) {
   scroll-snap-type: none;
 }
 
+/* 핀치 시작부터 복귀가 끝날 때까지 확대 중인 현재 슬라이드만 남기고,
+   overflow: visible 이 된 트랙 좌우로 이전·다음 슬라이드가 비쳐 보이지 않게 숨깁니다. */
+.still-carousel.is-pinch-active .still-slide:not(.is-pinch-current) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .slider-foot {
   display: flex;
   align-items: center;
@@ -2498,6 +2547,22 @@ html.is-intro .site-nav a:nth-child(3) {
 
   .project-media .still-carousel:last-child {
     margin-bottom: 0;
+  }
+
+  .project-media.has-colorbar .still-carousel {
+    margin-bottom: calc((30px - 4px) / 2);
+  }
+
+  .still-colorbar {
+    margin-bottom: calc((30px - 4px) / 2);
+  }
+
+  .project-media.has-colorbar-tail .still-carousel {
+    margin-bottom: calc((28px - 4px) / 2);
+  }
+
+  .project-media.has-colorbar-tail .still-colorbar {
+    margin-bottom: calc((28px - 4px) / 2);
   }
 
   .work-grid {

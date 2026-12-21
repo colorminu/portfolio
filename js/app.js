@@ -1092,6 +1092,14 @@
         "</div>" +
         "</div>"
       );
+
+      // 스틸 대표 10색 초슬림 컬러바 — 스틸 아래, 영상(또는 프로젝트명) 위 정가운데.
+      // 스틸이 0장인 작업물에는 그리지 않습니다.
+      media.push(
+        '<div class="still-colorbar" id="still-colorbar" aria-hidden="true">' +
+        new Array(STILL_COLOR_COUNT + 1).join('<span class="still-colorbar-seg"></span>') +
+        "</div>"
+      );
     } else if (has(p.cover)) {
       media.push(
         '<figure class="project-lead"><img src="' + esc(p.cover) + '" alt="' +
@@ -1158,7 +1166,13 @@
     }
 
     if (media.length) {
-      parts.push('<div class="project-media">' + media.join("") + "</div>");
+      // 스틸이 있으면 컬러바가 함께 들어가고, 영상이 없으면 컬러바가 마지막 요소가 됩니다.
+      var mediaClass = "project-media";
+      if (stills.length) {
+        mediaClass += " has-colorbar";
+        if (!videos.length) mediaClass += " has-colorbar-tail";
+      }
+      parts.push('<div class="' + mediaClass + '">' + media.join("") + "</div>");
     }
 
     if (hasBA) {
@@ -1498,6 +1512,225 @@
     };
   }
 
+  /* ---------------- 10-0-1. 스틸 대표 10색 추출 (실시간 컬러바) ----------------
+     활성 스틸을 120×68 이하 오프스크린 캔버스로 줄여 픽셀을 모은 뒤,
+     CIELAB 공간에서 가중 k-means(k=10)로 대표색 10개를 뽑아 밝기 오름차순으로 정렬합니다.
+     · 5비트 RGB 상자로 묶어 상자별 log(픽셀 수) 가중 → 큰 단색 영역이 팔레트를 독차지하지 않게
+     · 아주 어두운 픽셀(레터박스·암부 노이즈)은 건너뛰고, 채도 높은 색에 약간의 가중
+     · 같은 이미지 src 는 Map 캐시에 보관해 자동 넘김·재방문 때 재계산하지 않음 */
+  var STILL_COLOR_COUNT = 10;
+  var STILL_PALETTE_MAX_W = 120;
+  var STILL_PALETTE_MAX_H = 68;
+  var stillPaletteCache = new Map();
+
+  function stillToHex(n) {
+    var s = Math.max(0, Math.min(255, Math.round(n))).toString(16);
+    return s.length < 2 ? "0" + s : s;
+  }
+
+  function stillLinear(c) {
+    c /= 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+
+  function stillRgbToLab(r, g, b) {
+    var lr = stillLinear(r), lg = stillLinear(g), lb = stillLinear(b);
+    var x = (0.4124564 * lr + 0.3575761 * lg + 0.1804375 * lb) / 0.95047;
+    var y = 0.2126729 * lr + 0.7151522 * lg + 0.072175 * lb;
+    var z = (0.0193339 * lr + 0.119192 * lg + 0.9503041 * lb) / 1.08883;
+    function f(t) {
+      return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    }
+    var fx = f(x), fy = f(y), fz = f(z);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  }
+
+  function stillLabToHex(L, a, b) {
+    var fy = (L + 16) / 116;
+    var fx = fy + a / 500;
+    var fz = fy - b / 200;
+    function inv(t) {
+      return t * t * t > 0.008856 ? t * t * t : (t - 16 / 116) / 7.787;
+    }
+    var x = 0.95047 * inv(fx);
+    var y = inv(fy);
+    var z = 1.08883 * inv(fz);
+    var lr = 3.2404542 * x - 1.5371385 * y - 0.4985314 * z;
+    var lg = -0.969266 * x + 1.8760108 * y + 0.041556 * z;
+    var lb = 0.0556434 * x - 0.2040259 * y + 1.0572252 * z;
+    function gamma(c) {
+      c = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+      return Math.max(0, Math.min(1, c)) * 255;
+    }
+    return "#" + stillToHex(gamma(lr)) + stillToHex(gamma(lg)) + stillToHex(gamma(lb));
+  }
+
+  // 같은 이미지에서는 항상 같은 팔레트가 나오도록 고정 시드 난수
+  function stillRng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function stillPickWeighted(weights, rnd) {
+    var sum = 0;
+    for (var i = 0; i < weights.length; i++) sum += weights[i];
+    if (!(sum > 0)) return 0;
+    var t = rnd() * sum;
+    for (i = 0; i < weights.length; i++) {
+      t -= weights[i];
+      if (t <= 0) return i;
+    }
+    return weights.length - 1;
+  }
+
+  function extractStillPalette(img) {
+    var w0 = img.naturalWidth || img.width || 0;
+    var h0 = img.naturalHeight || img.height || 0;
+    if (!w0 || !h0) return null;
+
+    var scale = Math.min(STILL_PALETTE_MAX_W / w0, STILL_PALETTE_MAX_H / h0);
+    var cw = Math.max(1, Math.round(w0 * scale));
+    var ch = Math.max(1, Math.round(h0 * scale));
+    var canvas = document.createElement("canvas");
+    canvas.width = cw;
+    canvas.height = ch;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, cw, ch);
+    var data;
+    try {
+      data = ctx.getImageData(0, 0, cw, ch).data;
+    } catch (e) {
+      return null; // 다른 출처 이미지로 캔버스가 오염된 경우
+    }
+
+    // 1) 픽셀 → 5비트 RGB 상자별 평균 색 (아주 어두운 픽셀은 제외)
+    function collect(skipDark) {
+      var bins = Object.create(null);
+      var keys = [];
+      for (var i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 128) continue;
+        var r = data[i], g = data[i + 1], b = data[i + 2];
+        if (skipDark && Math.max(r, g, b) <= 8) continue; // 레터박스·완전 암부 노이즈
+        var key = (r >> 3) + "," + (g >> 3) + "," + (b >> 3);
+        var bin = bins[key];
+        if (!bin) {
+          bin = bins[key] = { n: 0, r: 0, g: 0, b: 0 };
+          keys.push(key);
+        }
+        bin.n++;
+        bin.r += r;
+        bin.g += g;
+        bin.b += b;
+      }
+      return { bins: bins, keys: keys };
+    }
+    var grouped = collect(true);
+    if (!grouped.keys.length) grouped = collect(false); // 전부 아주 어두운 이미지
+    if (!grouped.keys.length) return null;
+
+    var pts = grouped.keys.map(function (key) {
+      var bin = grouped.bins[key];
+      var lab = stillRgbToLab(bin.r / bin.n, bin.g / bin.n, bin.b / bin.n);
+      var chroma = Math.sqrt(lab[1] * lab[1] + lab[2] * lab[2]);
+      // 큰 단색 영역이 전체를 독차지하지 않도록 log 가중 + 채도가 높은 색에 약간의 보너스
+      var w = Math.log(1 + bin.n) * (1 + Math.min(chroma / 60, 1) * 0.3);
+      return { L: lab[0], a: lab[1], b: lab[2], w: w };
+    });
+
+    var k = Math.min(STILL_COLOR_COUNT, pts.length);
+    var rnd = stillRng(0x51c0105);
+
+    // 2) 가중 k-means++ 초기 중심
+    var centers = [pts[stillPickWeighted(pts.map(function (p) { return p.w; }), rnd)]];
+    while (centers.length < k) {
+      var weights = pts.map(function (p) {
+        var minD = Infinity;
+        for (var c = 0; c < centers.length; c++) {
+          var dl = p.L - centers[c].L, da = p.a - centers[c].a, db = p.b - centers[c].b;
+          var d = dl * dl + da * da + db * db;
+          if (d < minD) minD = d;
+        }
+        return minD * p.w;
+      });
+      centers.push(pts[stillPickWeighted(weights, rnd)]);
+    }
+    centers = centers.map(function (c) { return { L: c.L, a: c.a, b: c.b }; });
+
+    // 3) Lloyd 반복 (CIELAB 유클리드 거리, 상자 가중치)
+    var assign = new Array(pts.length);
+    for (var iter = 0; iter < 28; iter++) {
+      var sums = centers.map(function () { return { L: 0, a: 0, b: 0, w: 0 }; });
+      var moved = false;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i], bestC = 0, bestD = Infinity;
+        for (var ci = 0; ci < centers.length; ci++) {
+          var c2 = centers[ci];
+          var dl2 = p.L - c2.L, da2 = p.a - c2.a, db2 = p.b - c2.b;
+          var d2 = dl2 * dl2 + da2 * da2 + db2 * db2;
+          if (d2 < bestD) { bestD = d2; bestC = ci; }
+        }
+        if (assign[i] !== bestC) moved = true;
+        assign[i] = bestC;
+        sums[bestC].L += p.L * p.w;
+        sums[bestC].a += p.a * p.w;
+        sums[bestC].b += p.b * p.w;
+        sums[bestC].w += p.w;
+      }
+      for (ci = 0; ci < centers.length; ci++) {
+        if (sums[ci].w > 0) {
+          centers[ci] = { L: sums[ci].L / sums[ci].w, a: sums[ci].a / sums[ci].w, b: sums[ci].b / sums[ci].w };
+        } else {
+          // 빈 클러스터는 가장 먼 점으로 다시 심음
+          var far = 0, farD = -1;
+          for (i = 0; i < pts.length; i++) {
+            var md = Infinity;
+            for (var cj = 0; cj < centers.length; cj++) {
+              if (cj === ci) continue;
+              var xl = pts[i].L - centers[cj].L, xa = pts[i].a - centers[cj].a, xb = pts[i].b - centers[cj].b;
+              var xd = xl * xl + xa * xa + xb * xb;
+              if (xd < md) md = xd;
+            }
+            if (md > farD) { farD = md; far = i; }
+          }
+          centers[ci] = { L: pts[far].L, a: pts[far].a, b: pts[far].b };
+        }
+      }
+      if (!moved && iter > 0) break;
+    }
+
+    // 4) 밝기(L) 오름차순 → 어두운 톤에서 밝은 톤으로
+    centers.sort(function (x, y) { return x.L - y.L; });
+    var out = centers.map(function (c) { return stillLabToHex(c.L, c.a, c.b); });
+    while (out.length < STILL_COLOR_COUNT) out.push(out[out.length % centers.length]);
+    return out;
+  }
+
+  function stillPaletteFor(img) {
+    if (!img) return null;
+    var src = img.getAttribute("src") || img.src || "";
+    if (!src) return null;
+    if (stillPaletteCache.has(src)) return stillPaletteCache.get(src);
+    if (!img.complete || !img.naturalWidth) return null;
+    var pal = extractStillPalette(img);
+    stillPaletteCache.set(src, pal || null);
+    return pal;
+  }
+
+  function setStillColorbarPalette(bar, palette) {
+    if (!bar || !palette || !palette.length) return;
+    var segs = bar.children;
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].style.backgroundColor = palette[i % palette.length];
+    }
+    bar.setAttribute("data-palette", palette.join(","));
+  }
+
   /* ---------------- 10-1. 스틸 가로 슬라이드 ---------------- */
 
   var SLIDER_AUTO_MS = 4000; // 스틸 한 장당 머무는 시간(4초)
@@ -1517,6 +1750,29 @@
     var thumbs = $$(".still-num", box);
 
     if (!track || !slides.length) return;
+
+    /* 실시간 컬러바 — 현재 활성 스틸의 대표 10색을 반영합니다.
+       아직 로드되지 않은 스틸이면 load 리스너가 그 스틸이 활성일 때만 다시 계산합니다. */
+    var colorbar = root.querySelector(".still-colorbar");
+    var activeStill = 0;
+
+    function updateColorbar(i) {
+      activeStill = i;
+      if (!colorbar) return;
+      var slide = slides[i];
+      var img = slide ? slide.querySelector("img") : null;
+      if (!img) return;
+      var pal = stillPaletteFor(img);
+      if (pal) setStillColorbarPalette(colorbar, pal);
+    }
+
+    slides.forEach(function (s, si) {
+      var im = s.querySelector("img");
+      if (!im) return;
+      im.addEventListener("load", function () {
+        if (si === activeStill) updateColorbar(si);
+      });
+    });
 
     /* 핀치 줌 — 스틸이 1장뿐이어도 동작해야 하므로 자동 넘김(2장 이상) 설정보다 먼저 연결합니다.
        확대 중에는 트랙의 overflow 를 잠시 풀어(overflow: visible) 이미지가 다른 요소 위로 떠오르게 하고,
@@ -1543,8 +1799,11 @@
         });
         return best ? best.querySelector("img") : null;
       },
-      onStart: function () {
+      onStart: function (a) {
         pinching = true;
+        // 핀치 중에는 이 슬라이드만 남기고 이전·다음 슬라이드가 좌우로 비치지 않게 숨깁니다.
+        var pinchSlide = a && a.img ? a.img.closest(".still-slide") : null;
+        if (pinchSlide) pinchSlide.classList.add("is-pinch-current");
         if (multi) {
           stopAuto();
           stopSettle();
@@ -1555,6 +1814,9 @@
       },
       onDone: function (a, cancelled) {
         pinching = false;
+        // 원위치 복귀가 완전히 끝난 뒤에만 is-pinch-current 제거 (is-pinch-active 와 같은 시점)
+        var pinchSlide = a && a.img ? a.img.closest(".still-slide") : null;
+        if (pinchSlide) pinchSlide.classList.remove("is-pinch-current");
         track.style.transform = "";
         box.classList.remove("is-pinch-active");
         if (multi) {
@@ -1571,6 +1833,7 @@
       }
     });
 
+    updateColorbar(0); // 스틸이 1장이어도(자동 넘김 없음) 그 스틸의 10색을 바로 반영
     if (!multi) return;
 
     var total = slides.length;
@@ -1598,6 +1861,7 @@
         t.classList.toggle("is-active", on);
         t.setAttribute("aria-current", on ? "true" : "false");
       });
+      updateColorbar(i);
     }
 
     function scrollToIndex(i, smooth, instant) {
