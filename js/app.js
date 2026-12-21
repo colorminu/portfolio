@@ -859,10 +859,6 @@
           return "<p class=\"" + cls + "\" lang=\"" + (ko ? "ko" : "en") + "\">" + esc(t) + "</p>";
         })
         .join("");
-      if (has(SITE.name)) {
-        bioHTML +=
-          '<p class="about-sign" lang="en">— ' + esc(SITE.name) + "</p>";
-      }
       bio.innerHTML = bioHTML;
     }
 
