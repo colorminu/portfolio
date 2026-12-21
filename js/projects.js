@@ -4,106 +4,38 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 19:22
+   ★ 저장 시각: 2026-12-21 20:21
    ========================================================= */
 
 window.PROJECTS = [
   {
-    "id": "cowaymega-new-mighty",
-    "title": "Cowaymega | New Mighty",
+    "id": "better-x2",
+    "title": "BETTER | 배러텐션 x 장원영",
     "published": true,
+    "pinned": true,
     "category": "Commercial",
-    "year": 2026,
-    "cover": "images/cowaymega-new-mighty/still-9-mxx4ltnd.jpg",
-    "production": "프라이머리 컬러스 · 매트",
-    "director": "류웅",
-    "dp": "진민규",
+    "year": 2025,
+    "cover": "images/better-x2/still-1-mxw7yyvf.jpg",
+    "production": "매트",
+    "director": "유광굉",
+    "dp": "최문용",
     "di": "SUBMARINE9",
     "colorist": "성민우",
-    "shotBy": "Alexa 35 · Alexa Mini LF · FX6",
+    "shotBy": "Alexa 35",
     "stills": [
-      "images/cowaymega-new-mighty/still-1-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-2-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-3-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-4-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-5-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-6-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-7-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-8-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-9-mxx4ltnd.jpg",
-      "images/cowaymega-new-mighty/still-10-mxx4ltnd.jpg"
+      "images/better-x2/still-1-mxw7yyvf.jpg",
+      "images/better-x2/still-2-mxw7yyvf.jpg",
+      "images/better-x2/still-3-mxw7yyvf.jpg",
+      "images/better-x2/still-4-mxw7yyvf.jpg",
+      "images/better-x2/still-5-mxw7yyvf.jpg",
+      "images/better-x2/still-6-mxw7yyvf.jpg",
+      "images/better-x2/still-7-mxw7yyvf.jpg",
+      "images/better-x2/still-8-mxw7yyvf.jpg"
     ],
     "videos": [
       {
-        "url": "https://www.youtube.com/watch?v=Oq0bkpMZH1M",
-        "poster": "images/cowaymega-new-mighty/still-8-mxx4ltnd.jpg"
-      }
-    ]
-  },
-  {
-    "id": "cowaymega-brand-film",
-    "title": "Cowaymega | Brand Film",
-    "published": true,
-    "category": "Commercial",
-    "year": 2026,
-    "cover": "images/cowaymega-brand-film/still-1-mxx4blp8.jpg",
-    "production": "프라이머리 컬러스 · 매트",
-    "director": "류웅",
-    "dp": "진민규",
-    "di": "SUBMARINE9",
-    "colorist": "성민우",
-    "shotBy": "Alexa 35 · Alexa Mini LF · FX6",
-    "stills": [
-      "images/cowaymega-brand-film/still-1-mxx4blp8.jpg",
-      "images/cowaymega-brand-film/still-2-mxx4blp8.jpg",
-      "images/cowaymega-brand-film/still-3-mxx4blp8.jpg",
-      "images/cowaymega-brand-film/still-4-mxx4blp8.jpg",
-      "images/cowaymega-brand-film/still-5-mxx4blp8.jpg",
-      "images/cowaymega-brand-film/still-6-mxx4blp8.jpg",
-      "images/cowaymega-brand-film/still-7-mxx4blp8.jpg",
-      "images/cowaymega-brand-film/still-8-mxx4blp8.jpg",
-      "images/cowaymega-brand-film/still-9-mxx4blp8.jpg"
-    ]
-  },
-  {
-    "id": "work-md3z",
-    "title": "에스트라",
-    "published": true,
-    "category": "Commercial",
-    "year": 2026,
-    "cover": "images/work-md3z/still-1-mxx0m197.jpg",
-    "production": "열셋까지세다",
-    "director": "김두만",
-    "dp": "한재광",
-    "di": "SUBMARINE9",
-    "colorist": "성민우",
-    "shotBy": "Alexa Mini LF",
-    "stills": [
-      "images/work-md3z/still-1-mxx0m197.jpg",
-      "images/work-md3z/still-2-mxx0m197.jpg",
-      "images/work-md3z/still-3-mxx0m197.jpg",
-      "images/work-md3z/still-4-mxx0m197.jpg",
-      "images/work-md3z/still-5-mxx0m197.jpg",
-      "images/work-md3z/still-6-mxx0m197.jpg",
-      "images/work-md3z/still-7-mxx0m197.jpg",
-      "images/work-md3z/still-8-mxx0m197.jpg",
-      "images/work-md3z/still-9-mxx0m197.jpg",
-      "images/work-md3z/still-10-mxx0m197.jpg",
-      "images/work-md3z/still-11-mxx0m197.jpg",
-      "images/work-md3z/still-12-mxx0m197.jpg"
-    ],
-    "videos": [
-      {
-        "url": "https://www.youtube.com/watch?v=rvl9NRqVv0o",
-        "poster": "images/work-md3z/still-3-mxx0m197.jpg"
-      },
-      {
-        "url": "https://www.youtube.com/watch?v=bjDGKv5ZXZ4",
-        "poster": "images/work-md3z/still-6-mxx0m197.jpg"
-      },
-      {
-        "url": "https://www.youtube.com/watch?v=3yH9eEPe5bg",
-        "poster": "images/work-md3z/still-9-mxx0m197.jpg"
+        "url": "https://www.youtube.com/watch?v=bSTsQcVTBRA&list=PLZ0Xihji20_6r3-lX3GpxE3iP06k6wrlz&index=8",
+        "poster": "images/better-x2/still-8-mxw7yyvf.jpg"
       }
     ]
   },
@@ -111,6 +43,7 @@ window.PROJECTS = [
     "id": "2pm",
     "title": "2PM 콘서트 '더 리턴' 인 시네마",
     "published": true,
+    "pinned": true,
     "category": "Film",
     "year": 2026,
     "cover": "images/2pm/still-22-mxx2gjln.jpg",
@@ -163,6 +96,106 @@ window.PROJECTS = [
       "images/2pm/still-39-mxx2gjln.jpg",
       "images/2pm/still-40-mxx2gjln.jpg",
       "images/2pm/still-41-mxx2gjln.jpg"
+    ]
+  },
+  {
+    "id": "cowaymega-brand-film",
+    "title": "Cowaymega | Brand Film",
+    "published": true,
+    "pinned": true,
+    "category": "Commercial",
+    "year": 2026,
+    "cover": "images/cowaymega-brand-film/still-1-mxx4blp8.jpg",
+    "production": "프라이머리 컬러스 · 매트",
+    "director": "류웅",
+    "dp": "진민규",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35 · Alexa Mini LF · FX6",
+    "stills": [
+      "images/cowaymega-brand-film/still-1-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-2-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-3-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-4-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-5-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-6-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-7-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-8-mxx4blp8.jpg",
+      "images/cowaymega-brand-film/still-9-mxx4blp8.jpg"
+    ]
+  },
+  {
+    "id": "cowaymega-new-mighty",
+    "title": "Cowaymega | New Mighty",
+    "published": true,
+    "category": "Commercial",
+    "year": 2026,
+    "cover": "images/cowaymega-new-mighty/still-9-mxx4ltnd.jpg",
+    "production": "프라이머리 컬러스 · 매트",
+    "director": "류웅",
+    "dp": "진민규",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35 · Alexa Mini LF · FX6",
+    "stills": [
+      "images/cowaymega-new-mighty/still-1-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-2-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-3-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-4-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-5-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-6-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-7-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-8-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-9-mxx4ltnd.jpg",
+      "images/cowaymega-new-mighty/still-10-mxx4ltnd.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=Oq0bkpMZH1M",
+        "poster": "images/cowaymega-new-mighty/still-8-mxx4ltnd.jpg"
+      }
+    ]
+  },
+  {
+    "id": "work-md3z",
+    "title": "에스트라",
+    "published": true,
+    "category": "Commercial",
+    "year": 2026,
+    "cover": "images/work-md3z/still-1-mxx0m197.jpg",
+    "production": "열셋까지세다",
+    "director": "김두만",
+    "dp": "한재광",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa Mini LF",
+    "stills": [
+      "images/work-md3z/still-1-mxx0m197.jpg",
+      "images/work-md3z/still-2-mxx0m197.jpg",
+      "images/work-md3z/still-3-mxx0m197.jpg",
+      "images/work-md3z/still-4-mxx0m197.jpg",
+      "images/work-md3z/still-5-mxx0m197.jpg",
+      "images/work-md3z/still-6-mxx0m197.jpg",
+      "images/work-md3z/still-7-mxx0m197.jpg",
+      "images/work-md3z/still-8-mxx0m197.jpg",
+      "images/work-md3z/still-9-mxx0m197.jpg",
+      "images/work-md3z/still-10-mxx0m197.jpg",
+      "images/work-md3z/still-11-mxx0m197.jpg",
+      "images/work-md3z/still-12-mxx0m197.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=rvl9NRqVv0o",
+        "poster": "images/work-md3z/still-3-mxx0m197.jpg"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=bjDGKv5ZXZ4",
+        "poster": "images/work-md3z/still-6-mxx0m197.jpg"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=3yH9eEPe5bg",
+        "poster": "images/work-md3z/still-9-mxx0m197.jpg"
+      }
     ]
   },
   {
@@ -280,36 +313,6 @@ window.PROJECTS = [
       {
         "url": "https://youtu.be/ivUtxjEAihw?si=9PM2_rC8v2VP9CUK",
         "poster": "images/sk-broadband-sk-btv/still-2-mxwxgs6y.jpg"
-      }
-    ]
-  },
-  {
-    "id": "better-x2",
-    "title": "BETTER | 배러텐션 x 장원영",
-    "published": true,
-    "category": "Commercial",
-    "year": 2025,
-    "cover": "images/better-x2/still-1-mxw7yyvf.jpg",
-    "production": "매트",
-    "director": "유광굉",
-    "dp": "최문용",
-    "di": "SUBMARINE9",
-    "colorist": "성민우",
-    "shotBy": "Alexa 35",
-    "stills": [
-      "images/better-x2/still-1-mxw7yyvf.jpg",
-      "images/better-x2/still-2-mxw7yyvf.jpg",
-      "images/better-x2/still-3-mxw7yyvf.jpg",
-      "images/better-x2/still-4-mxw7yyvf.jpg",
-      "images/better-x2/still-5-mxw7yyvf.jpg",
-      "images/better-x2/still-6-mxw7yyvf.jpg",
-      "images/better-x2/still-7-mxw7yyvf.jpg",
-      "images/better-x2/still-8-mxw7yyvf.jpg"
-    ],
-    "videos": [
-      {
-        "url": "https://www.youtube.com/watch?v=bSTsQcVTBRA&list=PLZ0Xihji20_6r3-lX3GpxE3iP06k6wrlz&index=8",
-        "poster": "images/better-x2/still-8-mxw7yyvf.jpg"
       }
     ]
   },
