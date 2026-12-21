@@ -1070,12 +1070,8 @@
     return out;
   }
 
-  function defaultColorist() {
-    return txt((S.cfg && S.cfg.name) || (window.SITE && window.SITE.name)) || "Seong Minwoo";
-  }
-
   /* 새 작업물을 추가할 때 「컬러리스트」 입력칸에 미리 채워 두는 기본값 (한글 이름).
-     기존 작업물을 수정할 때는 저장된 colorist 값을 그대로 불러옵니다. */
+     기존 작업물을 수정할 때는 저장된 colorist 값을 그대로 불러오며, 비워 저장한 칸은 빈 칸으로 유지합니다. */
   var NEW_PROJECT_COLORIST = "성민우";
 
   /* 새 작업물을 추가할 때 「DI」 입력칸에 미리 채워 두는 기본값. 기존 작업물을 수정할 때는 저장된 di 값을 그대로 불러옵니다. */
@@ -2152,7 +2148,7 @@
     var isNew = index < 0;
     var draft = isNew ? emptyDraft() : normalizeProject(S.projects[index]);
     draft.videos = draftVideos(draft.videos);
-    if (!isNew && !txt(draft.colorist)) draft.colorist = defaultColorist();
+    // 기존 작업물은 저장된 값(비워 둔 칸은 빈 문자열)을 그대로 불러옵니다. 기본값을 다시 채우지 않습니다.
     if (!isNew) {
       draft.stills = (S.projects[index].stills || []).map(function (s) {
         return typeof s === "string" ? { src: s, caption: "" } : { src: txt(s.src), caption: txt(s.caption) };
