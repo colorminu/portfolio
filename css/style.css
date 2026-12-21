@@ -260,15 +260,28 @@ img.is-broken {
   min-width: 0;
 }
 
-/* 상단 헤더는 2026-12-21 요청으로 로고 아이콘(.brand-mark) 없이 Colorist · Seong Minwoo 텍스트만 씁니다.
+/* 상단 헤더는 2026-12-21 요청으로 로고 아이콘(.brand-mark) 없이 Colorist · Minwoo© 텍스트만 씁니다.
+   Minwoo© 워드마크는 Archivo Black(400) — BASIC® 처럼 © 를 M 캡 상단선에 올립니다.
    (브라우저 탭용 favicon.svg·apple-touch-icon.png는 그대로 유지) */
 .brand-name {
   margin-left: 2px;
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 700;
+  font-family: "Archivo Black", var(--font-sans);
+  font-size: 21px;
+  font-weight: 400;
   letter-spacing: 0.02em;
+  line-height: 1;
+  color: #f3f2ee;
   white-space: nowrap;
+}
+
+/* 워드마크 오른쪽 위첨자 © — M 캡 상단선에 윗변을 맞춥니다. */
+.brand-copy {
+  font-size: 0.42em;
+  font-weight: inherit;
+  letter-spacing: 0;
+  position: relative;
+  top: -0.96em;
+  margin-left: 0.10em;
 }
 
 .brand-role {
