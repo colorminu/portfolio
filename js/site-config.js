@@ -38,8 +38,12 @@ window.SITE = {
   "about": {
     "portrait": "images/hero/portrait.svg",
     "bio": [
-      "색보정은 장면에 감정을 입히는 일이라고 생각합니다. 촬영된 소스를 그대로 살리면서, 인물과 공간이 의도한 온도로 보이도록 다듬습니다.",
-      "광고, 뮤직비디오, 영화, 드라마까지 장르를 가리지 않고 작업하며, 촬영 전 룩 개발부터 최종 납품(DCP·마스터링)까지 함께합니다."
+      "같은 장면도 빛이 머무는 자리와 그림자의 깊이, 피부 위에 얹히는 미세한 온도에 따라 전혀 다른 공기를 품게 됩니다. 저는 그 작은 차이를 오래 들여다보고 조율하는 일을 합니다.",
+      "색을 다룬다는 것은 무언가를 과하게 덧입히기보다, 현장에서 쌓아 올린 빛과 질감이 흔들리지 않고 의도한 감정까지 온전히 닿도록 다듬는 과정이라고 믿습니다. 눈에 띄게 앞서가는 색보다, 장면이 품은 정서와 긴장감을 끝까지 붙잡아 주는 밀도를 가장 중요하게 봅니다.",
+      "매체의 형식이나 크기와 상관없이, 함께 작업하는 이들의 시선을 끝까지 존중하며 한 편의 작품이 가장 설득력 있는 온도로 남을 수 있도록 마지막까지 고민합니다.",
+      "Even within the same frame, the air of a moment shifts with how light settles, the depth held in the shadows, and the quiet warmth across skin. My work begins by sitting closely with those subtle differences.",
+      "To shape color is not to force something artificial onto the image, but to protect the light and texture built on set so the intended emotion arrives intact. More than color that announces itself, I care about a density that holds the emotional weight and tension of a scene through to the end.",
+      "Regardless of format or scale, I stay close to the perspective of the people behind each project, working carefully through the final details until the piece settles into its truest temperature."
     ],
     "tools": [
       "Baselight",
