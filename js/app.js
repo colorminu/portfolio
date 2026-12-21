@@ -460,14 +460,17 @@
 
   /* ---------------- 8. Work : 그리드 ---------------- */
 
-  /* 목록 카드에는 글자 없이 스틸 이미지만 보입니다. (제목은 aria-label·alt 로 남김) */
+  /* 목록 카드에는 평소 글자 없이 스틸 이미지만 보입니다. (제목은 aria-label·alt 로 남기고,
+     호버 기기(@media (hover: hover))에서만 카드 위에 프로젝트명이 떠오릅니다 — CSS .card-title) */
   function cardHTML(p, i) {
     var wide = txt(p.size).toLowerCase() === "wide";
     return (
       '<article class="card' + (wide ? " card--wide" : "") + '" data-reveal>' +
       '<button class="card-btn" type="button" data-index="' + i + '" aria-label="' + esc(p.title) + ' 프로젝트 열기">' +
       '<span class="card-media"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) +
-      ' 스틸" loading="lazy" decoding="async" draggable="false"></span>' +
+      ' 스틸" loading="lazy" decoding="async" draggable="false">' +
+      '<span class="card-title" aria-hidden="true">' + esc(p.title) + "</span>" +
+      "</span>" +
       "</button>" +
       "</article>"
     );

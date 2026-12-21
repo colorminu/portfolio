@@ -442,7 +442,7 @@ html.is-intro .site-nav a:nth-child(3) {
   z-index: 200;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-11");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-12");
   background-repeat: repeat;
   background-size: 128px 128px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
@@ -1025,6 +1025,92 @@ html.is-intro .site-nav a:nth-child(3) {
 .card:hover .card-media img.is-loaded,
 .card-btn:focus-visible .card-media img.is-loaded {
   transform: scale(1.03);
+}
+
+/* ── 카드 호버 시 프로젝트명 (레퍼런스: crayonfactory.co.kr) ──
+   크레용팩토리는 호버하면 검은 오버레이(0.8)를 깔고 가운데에 흰 제목을 띄웁니다.
+   여기서는 스틸 색감을 살리기 위해 전체를 덮지 않고, 하단에만 은은한 그라데이션을 깔아
+   밝은 스틸 위에서도 흰 제목이 읽히도록 합니다. 평소(비호버)에는 opacity 0 으로 글자 없이 깔끔합니다. */
+.card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.66) 0%,
+    rgba(0, 0, 0, 0.34) 26%,
+    rgba(0, 0, 0, 0.1) 46%,
+    rgba(0, 0, 0, 0) 62%
+  );
+  transition: opacity 0.7s var(--ease-out);
+}
+
+.card-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding: clamp(14px, 1.5vw, 24px) clamp(16px, 1.7vw, 26px);
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.25vw, 18px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-align: left;
+  color: #ffffff;
+  /* 밝은 스틸 위에서도 읽히도록 아주 은은한 그림자만 */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 2px 14px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out), transform 0.9s var(--ease-out);
+  will-change: opacity, transform;
+}
+
+/* 열이 많을수록 카드가 좁아지므로 제목·여백을 함께 줄입니다. */
+.work-grid[data-cols="1"] .card-title {
+  font-size: clamp(15px, 1.5vw, 20px);
+}
+
+.work-grid[data-cols="3"] .card-title {
+  padding: clamp(12px, 1.2vw, 18px) clamp(12px, 1.2vw, 18px);
+  font-size: clamp(13px, 1vw, 15px);
+}
+
+.work-grid[data-cols="4"] .card-title {
+  padding: clamp(10px, 1vw, 15px) clamp(10px, 1vw, 15px);
+  font-size: clamp(11px, 0.85vw, 13px);
+}
+
+/* 호버 기기에서만 — 기존 호버 효과(밝아짐 + scale(1.03)) 위에 제목이 Expo-out 으로 떠오릅니다. */
+@media (hover: hover) {
+  .card:hover .card-media::after,
+  .card-btn:focus-visible .card-media::after {
+    opacity: 1;
+  }
+
+  .card:hover .card-title,
+  .card-btn:focus-visible .card-title {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.08s;
+  }
+}
+
+/* 터치 기기(hover: none)는 호버가 없으므로 제목·그라데이션을 아예 표시하지 않습니다. */
+@media (hover: none) {
+  .card-media::after,
+  .card-title {
+    display: none;
+  }
 }
 
 .work-empty {
@@ -2592,6 +2678,11 @@ html.is-intro .site-nav a:nth-child(3) {
     transform: none !important;
   }
 
+  .card:hover .card-title,
+  .card-btn:focus-visible .card-title {
+    transform: none !important;
+  }
+
   .project-modal.is-open .project > *,
   .project-modal.is-open .project-bar {
     opacity: 1 !important;
@@ -2625,7 +2716,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-11");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-12");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2634,7 +2725,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-11");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-12");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
