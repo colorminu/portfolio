@@ -4,10 +4,33 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 16:02
+   ★ 저장 시각: 2026-12-21 16:08
    ========================================================= */
 
 window.PROJECTS = [
+  {
+    "id": "hadalabo",
+    "title": "HADALABO",
+    "published": true,
+    "category": "Commercial",
+    "year": 2026,
+    "cover": "images/hadalabo/still-5-mxwxob13.jpg",
+    "di": "SUBMARINE9",
+    "shotBy": "Alexa 35",
+    "stills": [
+      "images/hadalabo/still-1-mxwxob13.jpg",
+      "images/hadalabo/still-2-mxwxob13.jpg",
+      "images/hadalabo/still-3-mxwxob13.jpg",
+      "images/hadalabo/still-4-mxwxob13.jpg",
+      "images/hadalabo/still-5-mxwxob13.jpg",
+      "images/hadalabo/still-6-mxwxob13.jpg",
+      "images/hadalabo/still-7-mxwxob13.jpg",
+      "images/hadalabo/still-8-mxwxob13.jpg",
+      "images/hadalabo/still-9-mxwxob13.jpg",
+      "images/hadalabo/still-10-mxwxob13.jpg",
+      "images/hadalabo/still-11-mxwxob13.jpg"
+    ]
+  },
   {
     "id": "sk-broadband-sk-btv",
     "title": "SK Broadband | SK Btv 무빙",
