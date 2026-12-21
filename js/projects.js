@@ -599,9 +599,7 @@ window.PROJECTS = [
       "images/glo-x/still-3-mxw4kgsf.jpg",
       "images/glo-x/still-4-mxw4kgsf.jpg",
       "images/glo-x/still-5-mxw4kgsf.jpg",
-      "images/glo-x/still-6-mxw4kgsf.jpg",
       "images/glo-x/still-7-mxw4kgsf.jpg",
-      "images/glo-x/still-8-mxw4kgsf.jpg",
       "images/glo-x/still-9-mxw4kgsf.jpg"
     ],
     "videos": [
