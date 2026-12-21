@@ -454,7 +454,7 @@ html.is-intro .site-nav a:nth-child(3) {
   z-index: 200;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-15");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-16");
   background-repeat: repeat;
   background-size: 128px 128px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
@@ -1104,11 +1104,12 @@ html.is-intro .site-nav a:nth-child(3) {
   word-break: normal;
 }
 
+/* 자기소개·서명 아래로 한 템포 쉬었다가 조용히 내려앉는 하단 블록 */
 .about-lists {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
   gap: 28px;
-  margin-top: clamp(24px, 2.8vw, 36px);
+  margin-top: clamp(52px, 6.5vw, 80px);
   padding-top: 20px;
   border-top: 1px solid var(--line-soft);
 }
@@ -1131,6 +1132,31 @@ html.is-intro .site-nav a:nth-child(3) {
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--muted);
+}
+
+/* Tools — 보일 듯 말 듯 작고 은은한 한 줄 가로 나열.
+   좁은 화면에서는 항목 단위로 자연스럽게 줄바꿈됩니다. */
+.about-list--tools dt {
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.28);
+  margin-bottom: 11px;
+}
+
+.about-list--tools dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: 0.045em;
+  color: rgba(255, 255, 255, 0.40);
+}
+
+.about-list--tools dd > span {
+  white-space: nowrap;
 }
 
 /* ---------------- FOOTER / CONTACT ---------------- */
@@ -2601,7 +2627,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-15");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-16");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
@@ -2610,7 +2636,7 @@ body::before {
    Work 화면과 질감이 이어지게 합니다. 스틸·영상 영역은 각자 #000 배경/이미지가 덮습니다. */
 .project-modal {
   background-color: #000000;
-  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-15");
+  background-image: url("../images/bg/film-grain-35mm.png?v=20261221-16");
   background-repeat: repeat;
   background-size: 128px 128px;
 }
