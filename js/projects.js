@@ -4,10 +4,45 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 16:08
+   ★ 저장 시각: 2026-12-21 16:31
    ========================================================= */
 
 window.PROJECTS = [
+  {
+    "id": "maxim-mochagold",
+    "title": "Maxim | 맥심 모카골드",
+    "published": true,
+    "category": "Commercial",
+    "year": 2026,
+    "cover": "images/maxim-mochagold/still-11-mxwyhf33.jpg",
+    "production": "키노플로우",
+    "director": "이현지",
+    "dp": "강한빛",
+    "di": "SUBMARINE9",
+    "colorist": "성민우",
+    "shotBy": "Alexa 35",
+    "stills": [
+      "images/maxim-mochagold/still-1-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-2-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-3-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-4-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-5-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-6-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-7-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-8-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-9-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-10-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-11-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-12-mxwyhf33.jpg",
+      "images/maxim-mochagold/still-13-mxwyhf33.jpg"
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/enTWJkrhsEI?si=ry73--ORQ5kSlGJx",
+        "poster": "images/maxim-mochagold/still-1-mxwyhf33.jpg"
+      }
+    ]
+  },
   {
     "id": "hadalabo",
     "title": "HADALABO",
