@@ -5,7 +5,7 @@
    ★ 항목 이름: name 이름 · role 직함 · location 지역 · email 메일
      links 연락처 목록 · hero 첫 화면 · about 소개
      categories Work 필터 순서 · github 관리자 연결 정보(토큰은 저장되지 않음)
-   ★ 저장 시각: 2026-12-21 18:53
+   ★ 저장 시각: 2026-12-21 19:29
    ========================================================= */
 
 window.SITE = {
@@ -54,7 +54,7 @@ window.SITE = {
       "Photoshop",
       "Lightroom",
       "Premiere",
-      "FCP 7 & Pro",
+      "FCP",
       "ETC…"
     ],
     "career": [
