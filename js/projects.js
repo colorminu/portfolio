@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-21 20:21
+   ★ 저장 시각: 2026-12-21 20:23
    ========================================================= */
 
 window.PROJECTS = [
@@ -46,7 +46,7 @@ window.PROJECTS = [
     "pinned": true,
     "category": "Film",
     "year": 2026,
-    "cover": "images/2pm/still-22-mxx2gjln.jpg",
+    "cover": "images/2pm/still-3-mxx2gjln.jpg",
     "production": "CJ 4DFlex",
     "director": "오윤동",
     "dp": "김덕중",
@@ -69,8 +69,8 @@ window.PROJECTS = [
       "images/2pm/still-12-mxx2gjln.jpg",
       "images/2pm/still-13-mxx2gjln.jpg",
       "images/2pm/still-14-mxx2gjln.jpg",
-      "images/2pm/still-15-mxx2gjln.jpg",
       "images/2pm/still-16-mxx2gjln.jpg",
+      "images/2pm/still-15-mxx2gjln.jpg",
       "images/2pm/still-17-mxx2gjln.jpg",
       "images/2pm/still-18-mxx2gjln.jpg",
       "images/2pm/still-19-mxx2gjln.jpg",
@@ -93,7 +93,6 @@ window.PROJECTS = [
       "images/2pm/still-36-mxx2gjln.jpg",
       "images/2pm/still-37-mxx2gjln.jpg",
       "images/2pm/still-38-mxx2gjln.jpg",
-      "images/2pm/still-39-mxx2gjln.jpg",
       "images/2pm/still-40-mxx2gjln.jpg",
       "images/2pm/still-41-mxx2gjln.jpg"
     ]
