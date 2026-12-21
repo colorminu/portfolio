@@ -58,8 +58,8 @@ window.SITE = {
       "ETC…"
     ],
     "career": [
-      "2021 – 현재  SUBMARINE9",
-      "2020 – 2021  The Remade"
+      "2021 – 현재  SUBMARINE9 / Colorist",
+      "2020 – 2021  The Remade / Assistant Colorist"
     ],
     "showCareer": false,
     "clients": [
