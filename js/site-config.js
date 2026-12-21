@@ -5,7 +5,7 @@
    ★ 항목 이름: name 이름 · role 직함 · location 지역 · email 메일
      links 연락처 목록 · hero 첫 화면 · about 소개
      categories Work 필터 순서 · github 관리자 연결 정보(토큰은 저장되지 않음)
-   ★ 저장 시각: 2026-12-18 18:17
+   ★ 저장 시각: 2026-12-21 18:53
    ========================================================= */
 
 window.SITE = {
@@ -50,14 +50,17 @@ window.SITE = {
     "tools": [
       "Baselight",
       "DaVinci Resolve",
+      "Arri Color Tool",
+      "Photoshop",
       "Lightroom",
+      "Premiere",
+      "FCP 7 & Pro",
       "ETC…"
     ],
     "career": [
       "2021 – 현재  SUBMARINE9",
       "2020 – 2021  The Remade"
     ],
-    // false 이면 공개 화면 About 에서 Career 를 숨깁니다. 다시 공개하려면 true 로 바꾸면 됩니다.
     "showCareer": false,
     "clients": [
       "-"
