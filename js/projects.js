@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-22 00:59
+   ★ 저장 시각: 2026-12-22 01:00
    ========================================================= */
 
 window.PROJECTS = [
@@ -629,7 +629,6 @@ window.PROJECTS = [
       "images/glo-x02/still-5-mxw4kgsf.jpg",
       "images/glo-x02/still-6-mxw4kgsf.jpg",
       "images/glo-x02/still-7-mxw4kgsf.jpg",
-      "images/glo-x02/still-8-mxw4kgsf.jpg",
       "images/glo-x02/still-9-mxw4kgsf.jpg",
       "images/glo-x02/still-10-mxw4kgsf.jpg"
     ],
