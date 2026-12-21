@@ -1500,13 +1500,19 @@ html.is-intro .site-nav a:nth-child(3) {
 }
 
 /* 스틸 대표 8색 컬러바 — 스틸과 영상(또는 프로젝트명) 사이 정중앙.
-   높이 6px 고정(이미지 로드·추출 전에도 레이아웃이 흔들리지 않음), 8개 세그먼트가 빈틈없이 flex 1:1 연결. */
+   높이 6px 고정(이미지 로드·추출 전에도 레이아웃이 흔들리지 않음), 8개 세그먼트가 빈틈없이 flex 1:1 연결.
+   위쪽 간격(스틸 숫자 글자 하단↔컬러바 상단)은 DOM 19px(모바일 12px)이지만 숫자 버튼(20px) 안쪽
+   글자 아래 여백이 약 7.5px 더해져 실제 눈에 보이는 검은 여백은 약 26.5px(모바일 약 19.4px)입니다.
+   아래쪽(컬러바↔임베드 동영상)이 그 실제 렌더링 여백과 똑같아 보이도록 margin-bottom에
+   위쪽 간격 + 글자 아래 여백(8px)을 더했습니다(1440px에서 27px, 모바일 19.5px).
+   (유튜브가 없는 작업물의 .project-head는 그 안쪽 kicker 줄 위 여백이 약 5.5px이라
+   아래 .has-colorbar-tail 규칙에서 +2px로 같은 기준을 맞춤: 1440px 24px·모바일 13px) */
 .still-colorbar {
   display: flex;
   width: 100%;
   max-width: 900px;
   height: 6px;
-  margin: 0 auto calc((clamp(28px, 3.6vw, 44px) - 6px) / 2);
+  margin: 0 auto calc((clamp(28px, 3.6vw, 44px) - 6px) / 2 + 8px);
   border-radius: 0;
   overflow: hidden;
   background: #0f0f11;
@@ -1537,7 +1543,7 @@ html.is-intro .site-nav a:nth-child(3) {
 }
 
 .project-media.has-colorbar-tail .still-colorbar {
-  margin-bottom: calc((clamp(30px, 3.8vw, 50px) - 6px) / 2);
+  margin-bottom: calc((clamp(30px, 3.8vw, 50px) - 6px) / 2 + 2px);
 }
 
 .project-video,
@@ -2554,7 +2560,7 @@ html.is-intro .site-nav a:nth-child(3) {
   }
 
   .still-colorbar {
-    margin-bottom: calc((30px - 6px) / 2);
+    margin-bottom: 19.5px;
   }
 
   .project-media.has-colorbar-tail .still-carousel {
@@ -2562,7 +2568,7 @@ html.is-intro .site-nav a:nth-child(3) {
   }
 
   .project-media.has-colorbar-tail .still-colorbar {
-    margin-bottom: calc((28px - 6px) / 2);
+    margin-bottom: 13px;
   }
 
   .work-grid {
