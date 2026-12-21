@@ -1093,7 +1093,7 @@
         "</div>"
       );
 
-      // 스틸 대표 10색 초슬림 컬러바 — 스틸 아래, 영상(또는 프로젝트명) 위 정가운데.
+      // 스틸 대표 8색 컬러바 — 스틸 아래, 영상(또는 프로젝트명) 위 정가운데.
       // 스틸이 0장인 작업물에는 그리지 않습니다.
       media.push(
         '<div class="still-colorbar" id="still-colorbar" aria-hidden="true">' +
@@ -1512,13 +1512,20 @@
     };
   }
 
-  /* ---------------- 10-0-1. 스틸 대표 10색 추출 (실시간 컬러바) ----------------
+  /* ---------------- 10-0-1. 스틸 대표 8색 추출 (실시간 컬러바) ----------------
      활성 스틸을 120×68 이하 오프스크린 캔버스로 줄여 픽셀을 모은 뒤,
-     CIELAB 공간에서 가중 k-means(k=10)로 대표색 10개를 뽑아 밝기 오름차순으로 정렬합니다.
+     CIELAB 공간에서 가중 k-means(k=8)로 대표색 8개를 뽑아 아래 순서로 정렬합니다.
+       ① 무채색/저채도 톤(블랙·그레이·화이트 계열)을 앞쪽에, Lum 올림차순
+       ② 유채색은 Hue(0°=빨강 → 주 → 노 → 초 → 청록 → 파 → 보라 → 분홍/마젠타) 24° 밴드 순
+       ③ 같은 Hue 밴드 안에서는 Lum(Rec.709 휘도) 올림차순
      · 5비트 RGB 상자로 묶어 상자별 log(픽셀 수) 가중 → 큰 단색 영역이 팔레트를 독차지하지 않게
-     · 아주 어두운 픽셀(레터박스·암부 노이즈)은 건너뛰고, 채도 높은 색에 약간의 가중
+     · 아주 어두운 픽셀(레터박스·암부 노이즈)은 건너뛰고, 채도(C*) 높은 키 컬러에 최대 2배 가중
      · 같은 이미지 src 는 Map 캐시에 보관해 자동 넘김·재방문 때 재계산하지 않음 */
-  var STILL_COLOR_COUNT = 10;
+  var STILL_COLOR_COUNT = 8;
+  var STILL_HUE_BAND = 24; // 색상환 24° 밴드(빨강 0°~ → 분홍/마젠타 ...~360°)
+  var STILL_NEUTRAL_CHROMA = 8; // Lab C* 이하 = 무채색 계열
+  var STILL_NEUTRAL_RANGE = 12; // RGB max-min 이하 = 무채색 계열
+  var STILL_NEUTRAL_SAT = 0.14; // HSL 채도 이하 = 무채색 계열
   var STILL_PALETTE_MAX_W = 120;
   var STILL_PALETTE_MAX_H = 68;
   var stillPaletteCache = new Map();
@@ -1638,8 +1645,8 @@
       var bin = grouped.bins[key];
       var lab = stillRgbToLab(bin.r / bin.n, bin.g / bin.n, bin.b / bin.n);
       var chroma = Math.sqrt(lab[1] * lab[1] + lab[2] * lab[2]);
-      // 큰 단색 영역이 전체를 독차지하지 않도록 log 가중 + 채도가 높은 색에 약간의 보너스
-      var w = Math.log(1 + bin.n) * (1 + Math.min(chroma / 60, 1) * 0.3);
+      // 큰 단색 영역(배경·암부)이 전체를 독차지하지 않도록 log 가중 + 채도(C*) 높은 키 컬러에 최대 2배 가중
+      var w = Math.log(1 + bin.n) * (1 + Math.min(chroma / 80, 1) * 1.0);
       return { L: lab[0], a: lab[1], b: lab[2], w: w };
     });
 
@@ -1704,11 +1711,48 @@
       if (!moved && iter > 0) break;
     }
 
-    // 4) 밝기(L) 오름차순 → 어두운 톤에서 밝은 톤으로
-    centers.sort(function (x, y) { return x.L - y.L; });
-    var out = centers.map(function (c) { return stillLabToHex(c.L, c.a, c.b); });
+    // 4) 정렬: 무채색/저채도 톤 → Hue 스펙트럼, 같은 Hue 밴드 안에서는 Lum 오름차순
+    var out = stillSortPalette(centers);
     while (out.length < STILL_COLOR_COUNT) out.push(out[out.length % centers.length]);
     return out;
+  }
+
+  /* 대표색 정렬 — 색을 뽑는 클러스터링은 그대로 두고 배열 순서만 바꿉니다.
+     · 무채색/저채도(HSL 채도 ≤ 14% 또는 max-min ≤ 12 또는 Lab C* ≤ 8)는 앞쪽, Lum 올림차순
+     · 유채색은 Hue 를 24° 밴드로 묶어 0°(빨강)→…→330°(분홍/마젠타) 순, 밴드 안은 Lum 올림차순
+     · Lum 은 Rec.709 휘도 0.2126·R + 0.7152·G + 0.0722·B (8비트 RGB 기준) */
+  function stillSortPalette(centers) {
+    var items = centers.map(function (c) {
+      var hex = stillLabToHex(c.L, c.a, c.b);
+      var r = parseInt(hex.slice(1, 3), 16);
+      var g = parseInt(hex.slice(3, 5), 16);
+      var b = parseInt(hex.slice(5, 7), 16);
+      var lab = stillRgbToLab(r, g, b);
+      var chroma = Math.sqrt(lab[1] * lab[1] + lab[2] * lab[2]);
+      var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      var light = (max + min) / 510;
+      var sat = d === 0 ? 0 : d / 255 / (1 - Math.abs(2 * light - 1));
+      var hue = 0;
+      if (d > 0) {
+        if (max === r) hue = 60 * (((g - b) / d + 6) % 6);
+        else if (max === g) hue = 60 * ((b - r) / d + 2);
+        else hue = 60 * ((r - g) / d + 4);
+      }
+      var neutral = chroma <= STILL_NEUTRAL_CHROMA || d <= STILL_NEUTRAL_RANGE || sat <= STILL_NEUTRAL_SAT;
+      return {
+        hex: hex,
+        lum: lum,
+        neutral: neutral,
+        band: neutral ? -1 : Math.floor(hue / STILL_HUE_BAND)
+      };
+    });
+    items.sort(function (x, y) {
+      if (x.neutral !== y.neutral) return x.neutral ? -1 : 1;
+      if (!x.neutral && x.band !== y.band) return x.band - y.band;
+      return x.lum - y.lum;
+    });
+    return items.map(function (it) { return it.hex; });
   }
 
   function stillPaletteFor(img) {
@@ -1751,7 +1795,7 @@
 
     if (!track || !slides.length) return;
 
-    /* 실시간 컬러바 — 현재 활성 스틸의 대표 10색을 반영합니다.
+    /* 실시간 컬러바 — 현재 활성 스틸의 대표 8색을 반영합니다.
        아직 로드되지 않은 스틸이면 load 리스너가 그 스틸이 활성일 때만 다시 계산합니다. */
     var colorbar = root.querySelector(".still-colorbar");
     var activeStill = 0;
@@ -1833,7 +1877,7 @@
       }
     });
 
-    updateColorbar(0); // 스틸이 1장이어도(자동 넘김 없음) 그 스틸의 10색을 바로 반영
+    updateColorbar(0); // 스틸이 1장이어도(자동 넘김 없음) 그 스틸의 8색을 바로 반영
     if (!multi) return;
 
     var total = slides.length;
