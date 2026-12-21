@@ -1067,7 +1067,8 @@ html.is-intro .site-nav a:nth-child(3) {
 .about-bio p {
   font-size: clamp(14px, 1.1vw, 15px);
   line-height: 1.8;
-  color: var(--muted);
+  /* 블랙+그레인 위에서 눈이 편하면서 또렷하게 읽히는 뉴트럴 라이트 톤 — 한·영 문단 공통 */
+  color: #d8d6d0;
   margin-bottom: 15px;
 }
 
@@ -1080,35 +1081,16 @@ html.is-intro .site-nav a:nth-child(3) {
   margin-bottom: 16px;
 }
 
-/* 첫 문단(한국어 리드) */
-.about-bio p:first-child {
-  font-family: var(--font-display);
-  font-size: clamp(16px, 1.5vw, 20px);
-  font-weight: 400;
-  line-height: 1.68;
-  color: var(--text);
-  margin-bottom: 20px;
-  letter-spacing: -0.01em;
-}
-
-/* 영문 3단락 — 한국어 블록과 한 호흡 띄우고, 얇은 구분선과 톤·자간 차이로 에디토리얼하게 구분 */
+/* 영문 문단 — 한국어와 같은 폰트·크기·색상, 영문에 맞는 자간만 미세 조정 */
 .about-bio p.is-lang-en {
-  font-size: clamp(13.5px, 1.02vw, 14.5px);
-  line-height: 1.78;
   letter-spacing: 0.006em;
-  color: #9b9993;
-  margin-bottom: 15px;
 }
 
-.about-bio p.is-lang-en.is-lang-start {
+/* 한·영 경계 — 문단 사이 여백과 얇은 구분선만 유지 */
+.about-bio p.is-lang-start {
   margin-top: clamp(22px, 2.4vw, 30px);
   padding-top: clamp(16px, 1.8vw, 22px);
   border-top: 1px solid var(--line-soft);
-  font-size: clamp(15px, 1.24vw, 17px);
-  line-height: 1.72;
-  color: var(--text);
-  margin-bottom: 16px;
-  max-width: 56ch;
 }
 
 /* 자기소개 아래로 한 템포 쉬었다가 조용히 내려앉는 하단 블록 — 데스크톱에서는 우측 컬럼 위치 */
