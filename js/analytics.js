@@ -94,7 +94,9 @@
   }
 
   function send(events) {
-    if (disabled || !events || !events.length) return;
+    if (disabled || !events) return;
+    if (!Array.isArray(events)) events = [events];
+    if (!events.length) return;
     var payload = JSON.stringify(events.length === 1 ? events[0] : { events: events });
     try {
       if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT + "/collect", payload)) return;
