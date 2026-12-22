@@ -1771,6 +1771,104 @@
   color: var(--dim);
 }
 
+/* 연락 · 링크 클릭 (이메일 · 인스타그램) */
+
+.adm-click-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.adm-click-card {
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.015);
+  padding: 13px 14px 13px;
+  min-width: 0;
+}
+
+.adm-click-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.adm-click-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.adm-click-value {
+  font-size: clamp(20px, 2.8vw, 26px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-click-pages {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.adm-click-page {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.adm-click-page-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.adm-click-page-track {
+  display: block;
+  height: 5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.adm-click-page-fill {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.adm-click-page-num {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.adm-click-page--none {
+  display: block;
+  color: var(--dim);
+  font-size: 11.5px;
+}
+
+.adm-clicks-empty .adm-ins-note {
+  margin: 0;
+  line-height: 1.6;
+}
+
 /* 방문 추이 막대 그래프 */
 
 .adm-chart {
@@ -2086,6 +2184,10 @@
 
 @media (max-width: 760px) {
   .adm-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-click-grid {
     grid-template-columns: 1fr;
   }
 

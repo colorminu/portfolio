@@ -7,6 +7,9 @@
    ★ 개인정보 없음 — 브라우저가 만든 익명 vid(랜덤)만 씁니다.
    ★ 4초 자동 넘김(auto) / 손으로 넘기거나 멈춰 본 시간(manual) /
      확대 보기(lightbox) 를 구분해 스틸 체류 ms 를 보냅니다.
+   ★ 이메일(mailto:) · 인스타그램(instagram.com) 링크 클릭은
+     document 캡처링 클릭 위임으로 contact_click 이벤트를 보냅니다.
+     (js/app.js 는 건드리지 않습니다 — 링크 어디에 있든 자동으로 잡힙니다)
    ========================================================= */
 (function () {
   "use strict";
@@ -230,6 +233,56 @@
     state.segStart = 0;
   }
 
+  /* ---------------- 연락 링크 클릭 (이메일 · 인스타그램) ----------------
+     · href 가 mailto: → "email", instagram.com 포함 → "instagram"
+     · page: .site-footer 안이면 "footer", 아니면 지금 화면(about/contact/work/other)
+     · capture 단계에서 전송하므로 mailto: 실행·외부 탭 이동 직전에도 유실되지 않습니다.
+     ----------------------------------------------------------------- */
+
+  function contactTargetOf(a) {
+    var href = "";
+    try {
+      href = String(a.getAttribute("href") || "").trim();
+    } catch (e) {
+      href = "";
+    }
+    if (!href) return "";
+    if (/^mailto:/i.test(href)) return "email";
+    if (/instagram\.com/i.test(href)) return "instagram";
+    return "";
+  }
+
+  function contactPageOf(a) {
+    try {
+      if (a.closest && a.closest(".site-footer")) return "footer";
+    } catch (e) {
+      /* 무시 */
+    }
+    var p = "";
+    try {
+      p = String(document.body.getAttribute("data-page") || "").toLowerCase();
+    } catch (e) {
+      p = "";
+    }
+    if (p === "about" || p === "contact" || p === "work") return p;
+    var h = currentPath().toLowerCase();
+    if (h === "about") return "about";
+    if (h === "contact") return "contact";
+    if (!h || h.indexOf("work") === 0) return "work";
+    return "other";
+  }
+
+  function onClickCapture(e) {
+    if (disabled || isAdminHash()) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var a = t.closest("a");
+    if (!a) return;
+    var target = contactTargetOf(a);
+    if (!target) return;
+    send({ type: "contact_click", vid: vid, target: target, page: contactPageOf(a) });
+  }
+
   /* ---------------- 시작 ---------------- */
 
   function shutdownForAdmin() {
@@ -296,6 +349,8 @@
     window.addEventListener("hashchange", function () {
       if (isAdminHash()) shutdownForAdmin();
     });
+
+    document.addEventListener("click", onClickCapture, true);
   }
 
   window.PortfolioAnalytics = {

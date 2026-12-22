@@ -1194,9 +1194,26 @@
 
   function insightsBodyHTML(d) {
     var k = d.kpis || {};
-    if (!k.visitors && !k.views && !k.dwellRecords) return insightsEmptyHTML(d);
+    var c = d.clicks || {};
+    var hasVisits = !!(k.visitors || k.views || k.dwellRecords);
+    var clickTotal = Number(c.total);
+    if (!isFinite(clickTotal)) clickTotal = (Number(c.email) || 0) + (Number(c.instagram) || 0);
+    // 방문은 아직 없어도 클릭이 있으면 클릭 섹션은 빈 상태에 묻히지 않게 보여 줍니다.
+    if (!hasVisits && !clickTotal) return insightsEmptyHTML(d);
+    if (!hasVisits) {
+      return (
+        insightsClicksHTML(d) +
+        '<section class="adm-ins-section adm-clicks-empty">' +
+        '<p class="adm-ins-note">' +
+        esc(insightRangeLabel(d.range)) +
+        "에는 방문 기록이 아직 없어요. 홈페이지에 방문이 들어오면 방문 추이·유입 경로·인기 게시물이 여기에 표시됩니다.</p>" +
+        "</section>" +
+        insightsFootHTML(d)
+      );
+    }
     return (
       insightsKpiHTML(d) +
+      insightsClicksHTML(d) +
       insightsChartHTML(d) +
       insightsSourcesHTML(d) +
       insightsProjectsHTML(d) +
@@ -1249,6 +1266,81 @@
         })
         .join("") +
       "</div>"
+    );
+  }
+
+  var CLICK_PAGE_LABELS = { about: "About", contact: "Contact", footer: "Footer", work: "Work", other: "기타" };
+
+  function clickPagesOf(c, target) {
+    var out = [];
+    var by = c && c.byPage && typeof c.byPage === "object" ? c.byPage : {};
+    Object.keys(by).forEach(function (pg) {
+      var row = by[pg] || {};
+      var n = Number(row[target]) || 0;
+      if (n > 0) out.push({ page: pg, label: CLICK_PAGE_LABELS[pg] || pg, count: n });
+    });
+    out.sort(function (a, b) {
+      return b.count - a.count;
+    });
+    return out;
+  }
+
+  function clickCardHTML(c, target, label) {
+    var total = Number(c && c[target]) || 0;
+    var pages = clickPagesOf(c, target);
+    var max = pages.length ? pages[0].count : 1;
+    var rows = pages.length
+      ? pages
+          .map(function (p) {
+            var w = Math.max(4, Math.round((p.count / max) * 100));
+            return (
+              '<li class="adm-click-page">' +
+              '<span class="adm-click-page-label">' +
+              esc(p.label) +
+              "</span>" +
+              '<span class="adm-click-page-track"><span class="adm-click-page-fill" style="width:' +
+              w +
+              '%"></span></span>' +
+              '<span class="adm-click-page-num">' +
+              fmtInt(p.count) +
+              "회</span>" +
+              "</li>"
+            );
+          })
+          .join("")
+      : '<li class="adm-click-page adm-click-page--none">아직 클릭 기록이 없습니다.</li>';
+    return (
+      '<div class="adm-click-card">' +
+      '<div class="adm-click-top">' +
+      '<span class="adm-click-label">' +
+      esc(label) +
+      "</span>" +
+      '<span class="adm-click-value">' +
+      fmtInt(total) +
+      '<span class="adm-kpi-unit">회</span></span>' +
+      "</div>" +
+      '<ul class="adm-click-pages">' +
+      rows +
+      "</ul>" +
+      "</div>"
+    );
+  }
+
+  function insightsClicksHTML(d) {
+    var c = d.clicks || {};
+    var total = Number(c.total);
+    if (!isFinite(total)) total = (Number(c.email) || 0) + (Number(c.instagram) || 0);
+    return (
+      '<section class="adm-ins-section adm-clicks">' +
+      '<div class="adm-ins-head"><h2 class="adm-ins-h2">연락 · 링크 클릭</h2>' +
+      '<p class="adm-ins-note">이메일 · 인스타그램 링크를 누른 횟수 · 합계 ' +
+      fmtInt(total) +
+      "회</p></div>" +
+      '<div class="adm-click-grid">' +
+      clickCardHTML(c, "email", "이메일") +
+      clickCardHTML(c, "instagram", "인스타그램") +
+      "</div>" +
+      "</section>"
     );
   }
 
