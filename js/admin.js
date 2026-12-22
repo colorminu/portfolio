@@ -18,6 +18,12 @@
 
   var API = "https://api.github.com";
   var STORE_KEY = "colorist.admin.conn";
+  /* 인사이트 탭 — Cloudflare Worker (비공개 방문자 통계). GET /stats 는 GitHub @colorminu 토큰으로만 열립니다. */
+  var ANALYTICS_ENDPOINT = "https://colorminu-analytics.color-minu.workers.dev";
+
+  function emptyInsights() {
+    return { range: "7d", data: null, loading: false, error: "", errorKind: "", openProject: "", reqId: 0 };
+  }
 
   function txt(v) {
     return v === null || v === undefined ? "" : String(v).trim();
@@ -493,7 +499,7 @@
 
   var S = {
     open: false,
-    view: "login", // login | work | about | project
+    view: "login", // login | work | about | project | insights
     demo: false,
     conn: null,
     shas: {},
@@ -513,7 +519,8 @@
     lastLogin: null,
     scrollY: 0,
     autoTried: false,
-    lastPageHash: "#work" // 관리자를 닫을 때 돌아갈 페이지 해시(#work / #about / #contact)
+    lastPageHash: "#work", // 관리자를 닫을 때 돌아갈 페이지 해시(#work / #about / #contact)
+    insights: emptyInsights() // 인사이트 탭 상태 (기간·데이터·펼친 작업물)
   };
 
   var root = null;
@@ -739,6 +746,7 @@
 
   function currentTab() {
     if (S.view === "about") return "about";
+    if (S.view === "insights") return "insights";
     return "work";
   }
 
@@ -750,7 +758,7 @@
     var mode = S.demo ? "미리보기" : S.conn ? "GitHub 연결됨" : "관리자";
 
     var tabs = signedIn
-      ? '<div class="adm-tabs" role="tablist">' + tabButton("work", "작업물") + tabButton("about", "내 정보") + "</div>"
+      ? '<div class="adm-tabs" role="tablist">' + tabButton("work", "작업물") + tabButton("about", "내 정보") + tabButton("insights", "인사이트") + "</div>"
       : "";
 
     var right = "";
@@ -797,6 +805,7 @@
     if (S.view === "login") renderLogin();
     else if (S.view === "about") renderAbout();
     else if (S.view === "project") renderProjectForm();
+    else if (S.view === "insights") renderInsights();
     else renderWork();
     renderStatus();
   }
@@ -1052,6 +1061,487 @@
       '<p class="adm-hint" style="margin-top:16px">순서는 행을 마우스로 끌어다 놓거나 ↑ ↓ 버튼으로 바꿉니다. 폰·아이패드에서는 행 왼쪽의 <b>⠿ 핸들</b>을 손가락으로 잡고 끌면 바뀝니다. <b>📌</b> 로 상단 고정한 작업물은 맨 위에 「고정됨」 배지와 함께 모이고, 드래그·↑↓는 고정끼리 / 고정 안 한 작업물끼리 각각 안에서 움직입니다. 수정·삭제·순서 변경은 아래 「사이트에 반영」을 눌러야 실제 사이트에 저장됩니다.</p>' +
       "</div>" +
       saveBarHTML();
+  }
+
+  /* =========================================================
+     9-1. 인사이트 탭 (비공개 방문자 통계 · Cloudflare Worker + D1)
+     ---------------------------------------------------------
+     · Worker 의 GET /stats 는 GitHub @colorminu 토큰으로만 열립니다.
+     · #admin 이 이미 가진 GitHub 토큰(S.conn.token)을 Authorization 헤더로 보냅니다.
+     · 기간: 오늘 / 7일 / 30일 / 전체  ·  작업물을 누르면 스틸별 체류가 펼쳐집니다.
+     ========================================================= */
+
+  function fmtInt(n) {
+    var v = Math.round(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function secText(sec) {
+    var s = Number(sec) || 0;
+    if (s >= 60) {
+      var m = Math.floor(s / 60);
+      var r = Math.round(s - m * 60);
+      if (r === 60) {
+        m += 1;
+        r = 0;
+      }
+      return m + "분 " + r + "초";
+    }
+    return (Math.round(s * 10) / 10) + "초";
+  }
+
+  function dayText(day) {
+    var s = String(day || "");
+    if (s.length < 10) return s;
+    return parseInt(s.slice(5, 7), 10) + "월 " + parseInt(s.slice(8, 10), 10) + "일";
+  }
+
+  function shortDay(day) {
+    var s = String(day || "");
+    if (s.length < 10) return s;
+    return parseInt(s.slice(5, 7), 10) + "/" + parseInt(s.slice(8, 10), 10);
+  }
+
+  function insightRangeLabel(range) {
+    if (range === "today") return "오늘";
+    if (range === "30d") return "최근 30일";
+    if (range === "all") return "전체 기간";
+    return "최근 7일";
+  }
+
+  function findAdminProject(projectId) {
+    var list = S.projects || [];
+    for (var i = 0; i < list.length; i++) {
+      if (txt(list[i] && list[i].id) === projectId) return list[i];
+    }
+    return null;
+  }
+
+  function adminProjectStills(p) {
+    if (!p) return [];
+    var out = [];
+    (Array.isArray(p.stills) ? p.stills : []).forEach(function (s) {
+      var src = stillSrc(s);
+      if (src) out.push(src);
+    });
+    return out;
+  }
+
+  function insightsRangeHTML() {
+    var st = S.insights;
+    var items = [
+      ["today", "오늘"],
+      ["7d", "7일"],
+      ["30d", "30일"],
+      ["all", "전체"]
+    ];
+    return (
+      '<div class="adm-range" role="group" aria-label="통계 기간">' +
+      items
+        .map(function (it) {
+          var on = st.range === it[0];
+          return (
+            '<button type="button" class="adm-range-btn' +
+            (on ? " is-active" : "") +
+            '" data-act="insight-range" data-range="' +
+            it[0] +
+            '" aria-pressed="' +
+            (on ? "true" : "false") +
+            '">' +
+            it[1] +
+            "</button>"
+          );
+        })
+        .join("") +
+      "</div>"
+    );
+  }
+
+  function renderInsights() {
+    var st = S.insights;
+    var head =
+      '<div class="adm-page-head">' +
+      "<div>" +
+      '<h1 class="adm-h1">인사이트</h1>' +
+      '<p class="adm-lead">공개 홈페이지 방문자·유입 경로·작업물별 스틸 체류 시간입니다. GitHub @colorminu 토큰으로만 열람됩니다.</p>' +
+      "</div>" +
+      insightsRangeHTML() +
+      "</div>";
+
+    var content = "";
+    if (S.demo || !S.conn || !S.conn.token) {
+      content =
+        '<div class="adm-empty adm-insights-empty">' +
+        '<p class="adm-empty-title">GitHub 연결 후 통계를 볼 수 있어요</p>' +
+        '<p class="adm-hint">미리보기 모드에서는 실제 통계를 불러오지 않습니다.</p>' +
+        '<div class="adm-btn-row"><button type="button" class="adm-btn adm-btn-primary" data-act="to-login">GitHub 연결하기</button></div>' +
+        "</div>";
+    } else if (st.error) {
+      content =
+        '<div class="adm-error">' +
+        esc(st.error) +
+        "</div>" +
+        '<div class="adm-btn-row"><button type="button" class="adm-btn" data-act="insight-retry">다시 불러오기</button></div>';
+    } else if (!st.data) {
+      content =
+        '<div class="adm-empty adm-insights-empty"><p class="adm-empty-title"><span class="adm-spinner" aria-hidden="true"></span> 통계를 불러오는 중…</p></div>';
+    } else {
+      content = insightsBodyHTML(st.data);
+    }
+
+    body.innerHTML = '<div class="adm-page adm-insights">' + head + content + "</div>";
+  }
+
+  function insightsBodyHTML(d) {
+    var k = d.kpis || {};
+    if (!k.visitors && !k.views && !k.dwellRecords) return insightsEmptyHTML(d);
+    return (
+      insightsKpiHTML(d) +
+      insightsChartHTML(d) +
+      insightsSourcesHTML(d) +
+      insightsProjectsHTML(d) +
+      insightsFootHTML(d)
+    );
+  }
+
+  function insightsEmptyHTML(d) {
+    return (
+      '<div class="adm-empty adm-insights-empty">' +
+      '<p class="adm-empty-title">수집 시작됨 · 첫 방문이 들어오면 여기에 표시됩니다</p>' +
+      '<p class="adm-hint">' +
+      esc(insightRangeLabel(d.range)) +
+      "에는 아직 기록이 없어요. 홈페이지에 방문이 들어오면 몇 초 안에 여기에 반영됩니다.</p>" +
+      insightsFootHTML(d) +
+      "</div>"
+    );
+  }
+
+  function insightsKpiHTML(d) {
+    var k = d.kpis || {};
+    var cards = [
+      { label: "방문자 수", sub: "UV · 고유 방문자", value: fmtInt(k.visitors), unit: "명" },
+      {
+        label: "조회수",
+        sub: "페이지 방문 " + fmtInt(k.pageViews) + " + 작업물 열람 " + fmtInt(k.projectViews),
+        value: fmtInt(k.views),
+        unit: "회"
+      },
+      { label: "평균 체류 시간", sub: "스틸 1장당 평균", value: secText(k.avgDwellSec), unit: "" }
+    ];
+    return (
+      '<div class="adm-kpis">' +
+      cards
+        .map(function (c) {
+          return (
+            '<div class="adm-kpi">' +
+            '<p class="adm-kpi-label">' +
+            esc(c.label) +
+            "</p>" +
+            '<p class="adm-kpi-value">' +
+            esc(c.value) +
+            (c.unit ? '<span class="adm-kpi-unit">' + c.unit + "</span>" : "") +
+            "</p>" +
+            '<p class="adm-kpi-sub">' +
+            esc(c.sub) +
+            "</p>" +
+            "</div>"
+          );
+        })
+        .join("") +
+      "</div>"
+    );
+  }
+
+  function insightsChartHTML(d) {
+    var daily = Array.isArray(d.daily) ? d.daily : [];
+    if (!daily.length) return "";
+    var max = 0;
+    daily.forEach(function (x) {
+      if ((x.visitors || 0) > max) max = x.visitors || 0;
+    });
+    if (!max) max = 1;
+    var n = daily.length;
+    var dense = n > 10; // 30일·전체는 숫자 라벨을 생략
+    var labelEvery = Math.max(1, Math.ceil(n / 8));
+    var cols = daily
+      .map(function (x, i) {
+        var v = x.visitors || 0;
+        var h = v > 0 ? Math.max(4, Math.round((v / max) * 100)) : 0;
+        var tip = dayText(x.day) + " · 방문자 " + v + "명 · 조회 " + (x.views || 0) + "회";
+        var val = dense ? "" : '<span class="adm-chart-val">' + v + "</span>";
+        var xl = i === 0 || i === n - 1 || i % labelEvery === 0 ? '<span class="adm-chart-xl">' + shortDay(x.day) + "</span>" : "";
+        return (
+          '<div class="adm-chart-col" title="' +
+          esc(tip) +
+          '"><div class="adm-chart-plot">' +
+          val +
+          '<span class="adm-chart-bar" style="height:' +
+          h +
+          '%"></span></div>' +
+          xl +
+          "</div>"
+        );
+      })
+      .join("");
+    return (
+      '<section class="adm-ins-section">' +
+      '<div class="adm-ins-head"><h2 class="adm-ins-h2">방문 추이</h2>' +
+      '<p class="adm-ins-note">' +
+      esc(insightRangeLabel(d.range)) +
+      " · 막대는 일별 방문자 수(UV), 마우스를 올리면 조회수까지</p></div>" +
+      '<div class="adm-chart' +
+      (dense ? " is-dense" : "") +
+      '"><div class="adm-chart-cols">' +
+      cols +
+      "</div></div>" +
+      "</section>"
+    );
+  }
+
+  function insightsSourcesHTML(d) {
+    var refs = Array.isArray(d.referrers) ? d.referrers : [];
+    var devs = Array.isArray(d.devices) ? d.devices : [];
+    var refRows = refs.length
+      ? refs
+          .map(function (r) {
+            var w = Math.max(0, Math.min(100, r.pct));
+            return (
+              '<li class="adm-barrow">' +
+              '<span class="adm-barrow-label">' +
+              esc(r.label) +
+              "</span>" +
+              '<span class="adm-barrow-track"><span class="adm-barrow-fill" style="width:' +
+              w +
+              '%"></span></span>' +
+              '<span class="adm-barrow-num">' +
+              esc(r.pct) +
+              "% <em>" +
+              fmtInt(r.visits) +
+              "회</em></span>" +
+              "</li>"
+            );
+          })
+          .join("")
+      : '<li class="adm-barrow adm-barrow--none">유입 기록이 없습니다.</li>';
+    var devRows = devs.length
+      ? devs
+          .map(function (x) {
+            var w = Math.max(0, Math.min(100, x.pct));
+            return (
+              '<li class="adm-barrow">' +
+              '<span class="adm-barrow-label">' +
+              esc(x.label) +
+              "</span>" +
+              '<span class="adm-barrow-track"><span class="adm-barrow-fill" style="width:' +
+              w +
+              '%"></span></span>' +
+              '<span class="adm-barrow-num">' +
+              esc(x.pct) +
+              "% <em>" +
+              fmtInt(x.visits) +
+              "회</em></span>" +
+              "</li>"
+            );
+          })
+          .join("")
+      : '<li class="adm-barrow adm-barrow--none">기록이 없습니다.</li>';
+    return (
+      '<div class="adm-ins-grid">' +
+      '<section class="adm-ins-section">' +
+      '<div class="adm-ins-head"><h2 class="adm-ins-h2">유입 경로</h2><p class="adm-ins-note">방문이 시작된 곳</p></div>' +
+      '<ul class="adm-bar-list">' +
+      refRows +
+      "</ul>" +
+      "</section>" +
+      '<section class="adm-ins-section">' +
+      '<div class="adm-ins-head"><h2 class="adm-ins-h2">기기</h2><p class="adm-ins-note">모바일 · 데스크톱 비율</p></div>' +
+      '<ul class="adm-bar-list">' +
+      devRows +
+      "</ul>" +
+      "</section>" +
+      "</div>"
+    );
+  }
+
+  function insightsStillsHTML(p, proj, stills) {
+    var list = Array.isArray(stills) ? stills : [];
+    if (!list.length) return '<div class="adm-ins-stills"><p class="adm-hint">아직 스틸 체류 기록이 없습니다.</p></div>';
+    var srcs = adminProjectStills(proj);
+    var maxAvg = 0.1;
+    list.forEach(function (s) {
+      if (s.avgSec > maxAvg) maxAvg = s.avgSec;
+    });
+    var rows = list
+      .map(function (s) {
+        var src = srcs[s.stillIdx - 1] || (proj ? stillSrc(proj.cover) : "") || "";
+        var w = Math.max(2, Math.min(100, Math.round((s.avgSec / maxAvg) * 100)));
+        return (
+          '<div class="adm-ins-still">' +
+          '<span class="adm-ins-still-no">' +
+          s.stillIdx +
+          "</span>" +
+          (src
+            ? '<span class="adm-ins-still-thumb"><img src="' + esc(src) + '" alt="" loading="lazy" draggable="false"></span>'
+            : '<span class="adm-ins-still-thumb adm-thumb--empty"></span>') +
+          '<span class="adm-ins-still-main">' +
+          '<span class="adm-ins-still-top"><span class="adm-ins-still-name">스틸 ' +
+          s.stillIdx +
+          '</span><span class="adm-ins-still-avg">평균 ' +
+          esc(secText(s.avgSec)) +
+          "</span></span>" +
+          '<span class="adm-ins-still-track"><span class="adm-ins-still-fill" style="width:' +
+          w +
+          '%"></span></span>' +
+          '<span class="adm-ins-still-meta">자동 ' +
+          esc(secText(s.autoSec)) +
+          " · 손으로 본 시간 " +
+          esc(secText(s.manualSec)) +
+          " · 확대 " +
+          esc(secText(s.lightboxSec)) +
+          " · " +
+          fmtInt(s.views) +
+          "회</span>" +
+          "</span>" +
+          "</div>"
+        );
+      })
+      .join("");
+    return '<div class="adm-ins-stills">' + rows + "</div>";
+  }
+
+  function insightsProjectsHTML(d) {
+    var projects = Array.isArray(d.projects) ? d.projects : [];
+    if (!projects.length) return "";
+    var openId = S.insights.openProject || "";
+    var rows = projects
+      .slice(0, 20)
+      .map(function (p, i) {
+        var proj = findAdminProject(p.projectId);
+        var title = proj ? txt(proj.title) || p.projectId : p.projectId;
+        var cover = proj ? stillSrc(proj.cover) || adminProjectStills(proj)[0] || "" : "";
+        var isOpen = openId === p.projectId;
+        var stills = (d.stills && d.stills[p.projectId]) || [];
+        var html =
+          '<li class="adm-rank-item' +
+          (isOpen ? " is-open" : "") +
+          '">' +
+          '<button type="button" class="adm-rank-row" data-act="insight-project" data-project="' +
+          esc(p.projectId) +
+          '" aria-expanded="' +
+          (isOpen ? "true" : "false") +
+          '">' +
+          '<span class="adm-rank-no">' +
+          (i + 1) +
+          "</span>" +
+          (cover
+            ? '<span class="adm-rank-thumb"><img src="' + esc(cover) + '" alt="" loading="lazy" draggable="false"></span>'
+            : '<span class="adm-rank-thumb adm-thumb--empty"></span>') +
+          '<span class="adm-rank-main">' +
+          '<span class="adm-rank-title">' +
+          esc(title) +
+          "</span>" +
+          '<span class="adm-rank-meta">열람 ' +
+          fmtInt(p.views) +
+          "회 · 방문자 " +
+          fmtInt(p.visitors) +
+          "명 · 평균 체류 " +
+          esc(secText(p.avgSec)) +
+          " · 총 " +
+          esc(secText(p.totalSec)) +
+          "</span>" +
+          "</span>" +
+          '<span class="adm-rank-caret" aria-hidden="true">' +
+          (isOpen ? "▴" : "▾") +
+          "</span>" +
+          "</button>";
+        if (isOpen) html += insightsStillsHTML(p, proj, stills);
+        html += "</li>";
+        return html;
+      })
+      .join("");
+
+    return (
+      '<section class="adm-ins-section">' +
+      '<div class="adm-ins-head"><h2 class="adm-ins-h2">인기 게시물</h2>' +
+      '<p class="adm-ins-note">열람 많은 순 · 누르면 스틸별 평균 체류 시간이 펼쳐집니다</p></div>' +
+      '<ol class="adm-rank">' +
+      rows +
+      "</ol>" +
+      "</section>"
+    );
+  }
+
+  function insightsFootHTML(d) {
+    var t = "";
+    try {
+      var dt = new Date(d.generatedAt);
+      if (!isNaN(dt.getTime())) t = pad2(dt.getHours()) + ":" + pad2(dt.getMinutes());
+    } catch (e) {
+      /* 무시 */
+    }
+    return (
+      '<div class="adm-ins-foot">' +
+      "<span>데이터 기준 " +
+      esc(d.today || "") +
+      " (KST)" +
+      (t ? " · 불러온 시각 " + esc(t) : "") +
+      "</span>" +
+      '<button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-act="insight-refresh">새로고침</button>' +
+      "</div>"
+    );
+  }
+
+  async function loadInsights(force) {
+    var st = S.insights;
+    if (S.demo || !S.conn || !S.conn.token) {
+      if (S.view === "insights") renderInsights();
+      return;
+    }
+    if (st.loading && !force) return;
+    var reqId = ++st.reqId;
+    st.loading = true;
+    st.error = "";
+    st.errorKind = "";
+    if (S.view === "insights") renderInsights();
+    try {
+      var res = await fetch(ANALYTICS_ENDPOINT + "/stats?range=" + encodeURIComponent(st.range), {
+        method: "GET",
+        headers: { Authorization: "Bearer " + S.conn.token, Accept: "application/json" },
+        cache: "no-store"
+      });
+      var data = null;
+      try {
+        data = await res.json();
+      } catch (e) {
+        data = null;
+      }
+      if (reqId !== st.reqId) return;
+      if (!res.ok || !data || !data.ok) {
+        if (res.status === 401) {
+          st.error = "GitHub 토큰이 만료되었거나 올바르지 않아 통계를 불러오지 못했습니다. 로그아웃 후 다시 연결해 주세요.";
+          st.errorKind = "auth";
+        } else if (res.status === 403) {
+          st.error = "이 GitHub 계정으로는 통계를 볼 수 없습니다. @colorminu 계정만 열람할 수 있습니다.";
+          st.errorKind = "auth";
+        } else {
+          st.error = "통계를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. (" + res.status + ")";
+          st.errorKind = "net";
+        }
+        st.data = null;
+      } else {
+        st.data = data;
+      }
+    } catch (e) {
+      if (reqId !== st.reqId) return;
+      st.error = "통계 서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.";
+      st.errorKind = "net";
+      st.data = null;
+    } finally {
+      if (reqId === st.reqId) {
+        st.loading = false;
+        if (S.view === "insights") renderInsights();
+      }
+    }
   }
 
   /* =========================================================
@@ -2698,10 +3188,13 @@
       S.aboutGallery = aboutGalleryFrom(S.cfg);
       S.linksDraft = clone((S.cfg.links || []).filter(function (l) { return l && (l.href || l.label); }));
       S.view = "about";
+    } else if (view === "insights") {
+      S.view = "insights";
     } else {
       S.view = "work";
     }
     render();
+    if (S.view === "insights") loadInsights(true);
     if (root) root.scrollTop = 0;
     window.scrollTo(0, 0);
   }
@@ -2723,6 +3216,7 @@
       S.files = {};
       S.dirty = { projects: false, site: false };
       S.editing = null;
+      S.insights = emptyInsights();
       S.view = "login";
       status("로그아웃했습니다. 저장된 토큰을 지웠습니다.", "ok");
       render();
@@ -2863,6 +3357,31 @@
     if (act === "tab") {
       e.preventDefault();
       switchTab(btn.getAttribute("data-view"));
+      return;
+    }
+    if (act === "insight-range") {
+      e.preventDefault();
+      var rng = btn.getAttribute("data-range") || "7d";
+      if (S.insights.range !== rng) {
+        S.insights.range = rng;
+        S.insights.data = null;
+        S.insights.error = "";
+        S.insights.loading = false;
+        renderInsights();
+        loadInsights(true);
+      }
+      return;
+    }
+    if (act === "insight-retry" || act === "insight-refresh") {
+      e.preventDefault();
+      loadInsights(true);
+      return;
+    }
+    if (act === "insight-project") {
+      e.preventDefault();
+      var ipj = btn.getAttribute("data-project") || "";
+      S.insights.openProject = S.insights.openProject === ipj ? "" : ipj;
+      renderInsights();
       return;
     }
     if (act === "toggle-token") {

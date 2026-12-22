@@ -1800,6 +1800,16 @@
     var colorbar = root.querySelector(".still-colorbar");
     var activeStill = 0;
 
+    /* 통계(analytics.js): 스틸이 바뀔 때만 알립니다.
+       Date.now() - autoScrollAt 이 700ms 이내면 4초 자동 넘김(auto), 아니면 사용자가 넘긴 것(manual). */
+    var reportedStill = -1;
+    function reportStill(i) {
+      if (reportedStill === i) return;
+      reportedStill = i;
+      var pa = window.PortfolioAnalytics;
+      if (pa && pa.stillShown) pa.stillShown(i + 1, Date.now() - autoScrollAt <= 700 ? "auto" : "manual");
+    }
+
     function updateColorbar(i) {
       activeStill = i;
       if (!colorbar) return;
@@ -1906,6 +1916,7 @@
         t.setAttribute("aria-current", on ? "true" : "false");
       });
       updateColorbar(i);
+      reportStill(i); // 통계: 스틸 번호가 바뀌면 알림 (자동/수동 구분)
     }
 
     function scrollToIndex(i, smooth, instant) {
@@ -1965,6 +1976,10 @@
     function bumpMotion() {
       stopAuto();
       stopSettle();
+      // 통계: 같은 스틸을 보는 중에 사용자가 손대면 auto → manual 구간으로 나눕니다.
+      if (window.PortfolioAnalytics && window.PortfolioAnalytics.modeChange) {
+        window.PortfolioAnalytics.modeChange("manual");
+      }
       settleTimer = window.setTimeout(function () {
         settleTimer = 0;
         if (holding) return;
@@ -1976,6 +1991,9 @@
       holding = true;
       stopAuto();
       stopSettle();
+      if (window.PortfolioAnalytics && window.PortfolioAnalytics.modeChange) {
+        window.PortfolioAnalytics.modeChange("manual");
+      }
       window.addEventListener("pointerup", endHold);
       window.addEventListener("pointercancel", endHold);
     }
@@ -2221,6 +2239,9 @@
       state.projectSwitchTimer = null;
     }
     var wasOpen = root.classList.contains("is-open");
+    if (wasOpen && window.PortfolioAnalytics && window.PortfolioAnalytics.projectClose) {
+      window.PortfolioAnalytics.projectClose(); // 작업물 전환 전에 이전 작업물의 스틸 체류를 마감
+    }
     if (!wasOpen) state.focusBack = document.activeElement;
     if (state.stopSlider) state.stopSlider();
     state.stepVideoSlider = null;
@@ -2247,6 +2268,12 @@
     bindCarousel(root);
     bindVideoCarousel(root);
 
+    // 통계: 이 작업물 열람(project_view) + 첫 스틸 체류 시작 (스틸 2장 이상이면 4초 자동 넘김 = auto)
+    if (window.PortfolioAnalytics && window.PortfolioAnalytics.projectOpen) {
+      var stillCount = root.querySelectorAll(".still-slide").length;
+      window.PortfolioAnalytics.projectOpen(projectSlug(PROJECTS[index], index), stillCount, stillCount >= 2);
+    }
+
     document.title = txt(PROJECTS[index].title) + " — " + (txt(SITE.name) || "Portfolio");
 
     var close = root.querySelector(".modal-close");
@@ -2263,6 +2290,9 @@
     var root = $("#project-modal");
     if (!root || !root.classList.contains("is-open")) return;
 
+    if (window.PortfolioAnalytics && window.PortfolioAnalytics.projectClose) {
+      window.PortfolioAnalytics.projectClose(); // 통계: 스틸 체류 마감
+    }
     closeVideoModal();
     if (state.stopSlider) state.stopSlider();
     state.stopSlider = null;
@@ -2395,6 +2425,10 @@
 
     if (state.pauseSlider) state.pauseSlider();
 
+    // 통계: 확대 보기(lightbox) 체류 시작
+    if (window.PortfolioAnalytics && window.PortfolioAnalytics.lightboxOpen) {
+      window.PortfolioAnalytics.lightboxOpen(state.gIndex + 1);
+    }
     paintLightbox();
     void lb.offsetWidth; // 닫힘 상태 스타일을 먼저 반영해야 열림 페이드·스케일 전환이 보입니다.
     lb.classList.add("is-open");
@@ -2449,6 +2483,11 @@
     if (prev) prev.hidden = single;
     if (next) next.hidden = single;
     preloadLightboxNeighbors();
+
+    // 통계: 라이트박스에서 다른 스틸로 넘기면 그 스틸 번호로 체류 구간을 바꿉니다.
+    if (window.PortfolioAnalytics && window.PortfolioAnalytics.lightboxStep) {
+      window.PortfolioAnalytics.lightboxStep(state.gIndex + 1);
+    }
   }
 
   function stepLightbox(delta) {
@@ -2460,6 +2499,9 @@
   function closeLightbox() {
     var lb = $("#lightbox");
     if (!lb) return;
+    if (window.PortfolioAnalytics && window.PortfolioAnalytics.lightboxClose) {
+      window.PortfolioAnalytics.lightboxClose();
+    }
     if (lbPinch) lbPinch.cancel();
     lb.classList.remove("is-open");
     lb.setAttribute("aria-hidden", "true");
