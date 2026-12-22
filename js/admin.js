@@ -2316,6 +2316,21 @@
     return (Array.isArray(list) ? list : []).map(function (v) { return txt(v); }).filter(function (v) { return v; }).join("\n");
   }
 
+  /* 공개 About 과 같은 순서(영문 블록 먼저 → 한글 블록)로 소개 문단을 보여 줍니다.
+     저장할 때도 이 순서 그대로 저장되어 편집 화면과 공개 화면의 순서가 어긋나지 않습니다. */
+  function bioOrderedText(list) {
+    var hasHangul = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/;
+    var paras = (Array.isArray(list) ? list : [])
+      .map(function (v) { return txt(v); })
+      .filter(function (v) { return v; })
+      .map(function (t) { return { text: t, ko: hasHangul.test(t) }; });
+    return paras
+      .filter(function (p) { return !p.ko; })
+      .concat(paras.filter(function (p) { return p.ko; }))
+      .map(function (p) { return p.text; })
+      .join("\n\n");
+  }
+
   function linksRowsHTML(links) {
     if (!links.length) {
       return '<p class="adm-hint">링크가 없습니다. 「+ 링크 추가」로 인스타그램·비메오 주소를 넣어 보세요.</p>';
@@ -2380,7 +2395,7 @@
         galleryBlockHTML(S.aboutGallery) +
         "</div>" +
         '<div class="adm-form-grid adm-form-grid--full" style="margin-top:18px">' +
-        fieldHTML({ label: "소개 문단", name: "about.bio", value: (about.bio || []).join("\n\n"), multiline: true, placeholder: "색보정은 장면에 감정을 입히는 일이라고 생각합니다.", hint: "문단은 빈 줄로 구분합니다." }) +
+        fieldHTML({ label: "소개 문단", name: "about.bio", value: bioOrderedText(about.bio), multiline: true, placeholder: "색보정은 장면에 감정을 입히는 일이라고 생각합니다.", hint: "문단은 빈 줄로 구분합니다." }) +
         fieldHTML({ label: "툴", name: "about.tools", value: linesText(about.tools), multiline: true, hint: "한 줄에 하나씩." }) +
         fieldHTML({ label: "경력", name: "about.career", value: linesText(about.career), multiline: true, hint: "한 줄에 하나씩. 예: 2023 – 현재  프리랜서 컬러리스트" }) +
         fieldHTML({ label: "주요 클라이언트", name: "about.clients", value: linesText(about.clients), multiline: true, hint: "한 줄에 하나씩." }) +

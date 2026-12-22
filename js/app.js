@@ -881,17 +881,26 @@
     var bio = $("#about-bio");
     if (bio) {
       /* 문단마다 한글 포함 여부로 언어를 자동 판별합니다. 별도 표식 없이도
-         한글 → 영문 경계에 여백·구분선 클래스를 주어 #admin 편집(빈 줄 구분)과 충돌하지 않습니다. */
+         영문 → 한글 경계에 여백·구분선 클래스를 주어 #admin 편집(빈 줄 구분)과 충돌하지 않습니다.
+         공개 화면은 저장 순서와 관계없이 항상 영문 블록(위) → 한글 블록(아래) 순서로 그립니다.
+         (#admin 에서 다시 저장해 한글이 앞에 와도 순서가 되돌아가지 않도록 렌더링에서 보장) */
       var hasHangul = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/;
-      var prevKo = null;
-      var bioHTML = (Array.isArray(about.bio) ? about.bio : [])
+      var bioParas = (Array.isArray(about.bio) ? about.bio : [])
         .filter(has)
         .map(function (t) {
-          var ko = hasHangul.test(t);
+          return { text: t, ko: hasHangul.test(t) };
+        });
+      var bioOrdered = bioParas
+        .filter(function (p) { return !p.ko; })
+        .concat(bioParas.filter(function (p) { return p.ko; }));
+      var prevKo = null;
+      var bioHTML = bioOrdered
+        .map(function (p) {
+          var ko = p.ko;
           var cls = ko ? "is-lang-ko" : "is-lang-en";
-          if (!ko && prevKo === true) cls += " is-lang-start";
+          if (ko && prevKo === false) cls += " is-lang-start";
           prevKo = ko;
-          return "<p class=\"" + cls + "\" lang=\"" + (ko ? "ko" : "en") + "\">" + esc(t) + "</p>";
+          return "<p class=\"" + cls + "\" lang=\"" + (ko ? "ko" : "en") + "\">" + esc(p.text) + "</p>";
         })
         .join("");
       bio.innerHTML = bioHTML;
