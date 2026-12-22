@@ -830,6 +830,15 @@ html.is-intro .site-nav a:nth-child(3) {
      클릭해 연 상세 화면은 원본 비율 그대로 표시됩니다. */
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  /* 로딩 중에는 순수 블랙 대신 아주 은은한 다크 톤(#0f0f0f)으로 빈 타일 느낌을 줄입니다.
+     이미지가 로드되면(.is-img-ready / img.is-loaded) 순수 블랙(#000000)으로 돌아가
+     contain 좌우 여백이 페이지 배경과 한 덩어리로 어우러집니다. */
+  background: #0f0f0f;
+  transition: background-color 0.35s var(--ease-out);
+}
+
+.card-media.is-img-ready,
+.card-media:has(img.is-loaded) {
   background: #000000;
 }
 

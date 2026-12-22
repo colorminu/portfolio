@@ -216,9 +216,18 @@
   }
 
   // 이미지 로드 페이드인 — 로드된 <img> 에만 .is-loaded 를 붙입니다 (CSS: html.img-fade ...)
+  // 카드 이미지가 로드되면 부모 .card-media 에 .is-img-ready 를 붙여 로딩 중 톤(#0f0f0f)을
+  // 순수 블랙(#000)으로 되돌립니다. (contain 좌우 여백이 페이지 배경과 완전히 어우러지도록)
+  function markImgLoaded(img) {
+    img.classList.add("is-loaded");
+    img.classList.remove("is-broken");
+    var media = img.closest ? img.closest(".card-media") : null;
+    if (media) media.classList.add("is-img-ready");
+  }
+
   function markLoadedImages(root) {
     $$("img", root || document).forEach(function (img) {
-      if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
+      if (img.complete && img.naturalWidth > 0) markImgLoaded(img);
     });
   }
 
@@ -227,7 +236,7 @@
       "load",
       function (e) {
         var t = e.target;
-        if (t && t.tagName === "IMG") t.classList.add("is-loaded");
+        if (t && t.tagName === "IMG") markImgLoaded(t);
       },
       true
     );
@@ -235,7 +244,11 @@
       "error",
       function (e) {
         var t = e.target;
-        if (t && t.tagName === "IMG") t.classList.remove("is-loaded");
+        if (t && t.tagName === "IMG") {
+          t.classList.remove("is-loaded");
+          var media = t.closest ? t.closest(".card-media") : null;
+          if (media) media.classList.remove("is-img-ready");
+        }
       },
       true
     );
@@ -435,13 +448,22 @@
 
   /* 목록 카드에는 평소 글자 없이 스틸 이미지만 보입니다. (제목은 aria-label·alt 로 남기고,
      호버 기기(@media (hover: hover))에서만 카드 위에 프로젝트명이 떠오릅니다 — CSS .card-title) */
+  /* 첫 화면을 덮는 상위 카드(모바일 2열 기준 첫 12장, 고정 pinned 포함)는 지연 로딩을 끄고
+     즉시 불러옵니다. 그중 가장 먼저 보이는 4장에는 fetchpriority="high" 로 우선순위를 줍니다. */
+  var EAGER_CARD_COUNT = 12;
+  var HIGH_PRIORITY_CARD_COUNT = 4;
+
   function cardHTML(p, i) {
     var wide = txt(p.size).toLowerCase() === "wide";
+    var imgLoading =
+      i < EAGER_CARD_COUNT
+        ? ' loading="eager"' + (i < HIGH_PRIORITY_CARD_COUNT ? ' fetchpriority="high"' : "")
+        : ' loading="lazy"';
     return (
       '<article class="card' + (wide ? " card--wide" : "") + '" data-reveal>' +
       '<button class="card-btn" type="button" data-index="' + i + '" aria-label="' + esc(p.title) + ' 프로젝트 열기">' +
       '<span class="card-media"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) +
-      ' 스틸" loading="lazy" decoding="async" draggable="false">' +
+      ' 스틸"' + imgLoading + ' decoding="async" draggable="false">' +
       '<span class="card-title" aria-hidden="true">' + esc(p.title) + "</span>" +
       "</span>" +
       "</button>" +
@@ -507,12 +529,15 @@
   }
 
   /* 화면에 이미 들어와 있는 카드는 스크롤 없이 등장합니다.
-     baseDelay(ms) 를 넘기면 카드들이 EC 히어로 인트로처럼 55ms 간격으로 스태거 등장합니다.
+     baseDelay(ms) 를 넘기면 카드들이 EC 히어로 인트로처럼 stepMs 간격으로 스태거 등장합니다.
+     (기본 55ms·최대 10장 — 첫 진입만 30ms·최대 8장으로 짧게 쓰도록 호출부에서 넘깁니다)
      replay=true 면 화면 안의 카드 중 이미 보이던 것도 한 번 더 스태거로 재생합니다(페이지 전환). */
-  function revealInView(baseDelay, replay) {
+  function revealInView(baseDelay, replay, stepMs, capIndex) {
     var vh = window.innerHeight || document.documentElement.clientHeight || 0;
     var reduce = isReducedMotion();
     var base = typeof baseDelay === "number" && !reduce ? baseDelay : -1;
+    var step = typeof stepMs === "number" ? stepMs : 55;
+    var cap = typeof capIndex === "number" ? capIndex : 10;
     var cards = $$("#work-grid .card").filter(function (card) {
       if (card.hidden) return false;
       var rect = card.getBoundingClientRect();
@@ -531,7 +556,7 @@
       var grid = $("#work-grid");
       if (grid) void grid.offsetWidth; // 스냅 상태를 먼저 반영해야 0 → 1 전환이 다시 보입니다.
       cards.forEach(function (card, i) {
-        staggerDelay(card, base + Math.min(i, 10) * 55);
+        staggerDelay(card, base + Math.min(i, cap) * step);
         card.classList.remove("is-snap");
         card.classList.add("is-visible");
       });
@@ -539,7 +564,7 @@
     }
 
     cards.forEach(function (card, i) {
-      if (base >= 0) staggerDelay(card, base + Math.min(i, 10) * 55);
+      if (base >= 0) staggerDelay(card, base + Math.min(i, cap) * step);
       card.classList.add("is-visible");
     });
   }
@@ -682,11 +707,16 @@
       });
 
       var enterBase = 0;
+      var enterStep = 55;
+      var enterCap = 10;
       if (next) {
         void next.offsetWidth; // 숨김→표시 스타일을 먼저 반영해야 pageIn·스태거가 다시 재생됩니다.
         next.classList.add("is-entering");
-        // 첫 진입(intro)은 커튼이 걷힌 뒤(0.38s, CSS --intro-offset)부터 스태거를 시작합니다.
-        enterBase = wasIntro ? 420 : 60;
+        // 첫 진입(intro)은 커튼이 걷히는 동안(200ms)부터 짧은 간격(30ms, 최대 8장)으로 빠르게
+        // 떠올라 첫 화면 카드들이 거의 동시에 모습을 드러냅니다. 페이지 전환은 기존 간격(55ms) 유지.
+        enterBase = wasIntro ? 200 : 60;
+        enterStep = wasIntro ? 30 : 55;
+        enterCap = wasIntro ? 8 : 10;
         state.pageEnterTimer = window.setTimeout(function () {
           state.pageEnterTimer = null;
           next.classList.remove("is-entering");
@@ -695,7 +725,7 @@
 
       state.booted = true;
       if (changed && !first) scrollToTopInstant();
-      revealInView(enterBase, page === "work");
+      revealInView(enterBase, page === "work", enterStep, enterCap);
     }
 
     // 페이지 전환: 이전 페이지가 0.24s 퇴장(빠른 페이드·미세 상승)한 뒤 새 페이지가 스태거로 들어옵니다.
@@ -1922,6 +1952,41 @@
       });
       updateColorbar(i);
       reportStill(i); // 통계: 스틸 번호가 바뀌면 알림 (자동/수동 구분)
+      prefetchAround(i); // 다음·이전 스틸 미리 불러오기
+    }
+
+    /* 상세 스틸 선반입 — 현재 스틸(idx)이 보이는 동안 다음 1~2장(순환 포함)과 이전 1장을
+       미리 불러 두어, 4초 자동 넘김이 도달했을 때 검게 깜빡이지 않게 합니다.
+       · 해당 슬라이드 <img> 의 loading 을 eager 로 바꿔 실제 슬라이드가 먼저 로드되게 하고
+       · new Image() 로도 한 번 더 요청해 캐시를 데워 둡니다. */
+    var prefetchAsked = {};
+    function prefetchStill(src) {
+      if (!src || prefetchAsked[src]) return;
+      prefetchAsked[src] = true;
+      var im = new Image();
+      im.decoding = "async";
+      im.src = src;
+    }
+
+    function prefetchAround(i) {
+      if (total < 2) return;
+      var offsets = [1, 2];
+      if (i > 0) offsets.push(-1); // 첫 스틸에서는 마지막 스틸로의 역순환을 미리 받지 않음
+      var seen = {};
+      offsets.forEach(function (off) {
+        var j = ((i + off) % total + total) % total;
+        if (j === i || seen[j]) return;
+        seen[j] = true;
+        var slide = slides[j];
+        var img = slide ? slide.querySelector("img") : null;
+        if (!img) return;
+        if (img.complete && img.naturalWidth > 0) return;
+        if (img.getAttribute("loading") === "lazy") {
+          img.setAttribute("loading", "eager");
+          img.loading = "eager";
+        }
+        prefetchStill(img.getAttribute("src"));
+      });
     }
 
     function scrollToIndex(i, smooth, instant) {
@@ -2919,12 +2984,40 @@
     });
   }
 
+  /* 이미지 요청이 한 번 실패했다고 카드를 새로고침 전까지 검은 타일로 남기지 않도록
+     최대 2회 자동 재시도합니다. (400ms → 1500ms 간격, 캐시 우회용 retry 쿼리를 붙임)
+     2회 모두 실패했을 때만 is-broken 으로 숨깁니다. */
+  var IMG_RETRY_DELAYS = [400, 1500];
+  var IMG_RETRY_MAX = IMG_RETRY_DELAYS.length;
+
+  function withRetryParam(src, n) {
+    var s = String(src || "");
+    s = s.replace(/([?&])retry=\d+(?=&|$)/, "");
+    s = s.replace(/[?&]$/, "");
+    return s + (s.indexOf("?") >= 0 ? "&" : "?") + "retry=" + n;
+  }
+
   function bindBrokenImages() {
     document.addEventListener(
       "error",
       function (e) {
         var t = e.target;
-        if (t && t.tagName === "IMG") t.classList.add("is-broken");
+        if (!t || t.tagName !== "IMG") return;
+        if (t.closest && t.closest("#admin")) return; // 관리자 화면 미리보기는 admin.js 가 다룹니다.
+        var count = parseInt(t.dataset.retryCount || "0", 10) || 0;
+        if (count < IMG_RETRY_MAX) {
+          count += 1;
+          t.dataset.retryCount = String(count);
+          t.classList.remove("is-broken", "is-loaded");
+          var src = t.getAttribute("src") || "";
+          window.setTimeout(function () {
+            if (!document.body.contains(t)) return; // 닫힌 상세 모달의 이미지 등
+            if (t.complete && t.naturalWidth > 0) return; // 그 사이 다른 경로로 성공함
+            t.src = withRetryParam(src, count);
+          }, IMG_RETRY_DELAYS[count - 1]);
+          return;
+        }
+        t.classList.add("is-broken");
       },
       true
     );
