@@ -608,14 +608,14 @@
   }
 
   function pageTitle() {
-    // 문서 제목은 index.html 의 <title> 하나("Colorist — Minwoo©")로 고정합니다.
+    // 문서 제목은 index.html 의 <title> 하나("Colorist · Seong Minwoo")로 고정합니다.
     // Work·About·Contact 어느 화면이든 탭 제목을 바꾸지 않습니다.
-    return state.baseTitle || "Colorist — Minwoo©";
+    return state.baseTitle || "Colorist · Seong Minwoo";
   }
 
   function brandName() {
-    var base = state.baseTitle || "Colorist — Minwoo©";
-    var parts = base.split(" — ");
+    var base = state.baseTitle || "Colorist · Seong Minwoo";
+    var parts = base.split(" · ");
     return parts.length > 1 ? parts[parts.length - 1] : base;
   }
 
@@ -2279,7 +2279,7 @@
       window.PortfolioAnalytics.projectOpen(projectSlug(PROJECTS[index], index), stillCount, stillCount >= 2);
     }
 
-    document.title = txt(PROJECTS[index].title) + " — " + brandName();
+    document.title = txt(PROJECTS[index].title) + " · " + brandName();
 
     var close = root.querySelector(".modal-close");
     if (close && close.focus) {
