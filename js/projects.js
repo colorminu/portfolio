@@ -4,7 +4,7 @@
    ★ 이 파일은 포트폴리오 관리자 화면(#admin)에서 자동으로 저장했습니다.
    ★ 손으로 고쳐도 됩니다. 다만 관리자에서 다시 저장하면 이 형식으로 정리됩니다.
    ★ 위에서부터 차례대로 사이트에 나옵니다.
-   ★ 저장 시각: 2026-12-22 19:24
+   ★ 저장 시각: 2026-12-22 21:08
    ========================================================= */
 
 window.PROJECTS = [
@@ -15,7 +15,7 @@ window.PROJECTS = [
     "pinned": true,
     "category": "Commercial",
     "year": 2025,
-    "cover": "images/better-x2/still-1-mxw7yyvf.jpg",
+    "cover": "images/better-x2/still-2-mxw7yyvf.jpg",
     "production": "매트",
     "director": "유광굉",
     "dp": "최문용",
