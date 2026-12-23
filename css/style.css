@@ -842,6 +842,28 @@ html.is-intro .site-nav a:nth-child(3) {
   background: #000000;
 }
 
+/* 공개 스틸이 하나도 없고 대표 스틸도 비공개인 작업물 — 깨진 이미지 대신 빈 타일에 제목을 보여 줍니다. */
+.card-media--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a0a;
+}
+
+.card-media--empty::after {
+  display: none;
+}
+
+.card-media--empty .card-title {
+  position: static;
+  display: -webkit-box;
+  padding: 0 18px;
+  opacity: 0.55;
+  transform: none;
+  text-align: center;
+  pointer-events: none;
+}
+
 /* wide(2칸 스팬) 카드는 기존처럼 21:9 프레임 */
 .card--wide .card-media {
   aspect-ratio: 21 / 9;

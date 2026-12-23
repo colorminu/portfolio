@@ -459,13 +459,17 @@
       i < EAGER_CARD_COUNT
         ? ' loading="eager"' + (i < HIGH_PRIORITY_CARD_COUNT ? ' fetchpriority="high"' : "")
         : ' loading="lazy"';
+    var cover = projectCover(p);
+    // 공개 스틸이 하나도 없고 대표 스틸도 비공개면 보여 줄 이미지가 없으므로 빈 타일 + 제목으로 둡니다.
+    var media = cover
+      ? '<span class="card-media"><img src="' + esc(cover) + '" alt="' + esc(p.title) +
+        ' 스틸"' + imgLoading + ' decoding="async" draggable="false">' +
+        '<span class="card-title" aria-hidden="true">' + esc(p.title) + "</span></span>"
+      : '<span class="card-media card-media--empty"><span class="card-title" aria-hidden="true">' + esc(p.title) + "</span></span>";
     return (
       '<article class="card' + (wide ? " card--wide" : "") + '" data-reveal>' +
       '<button class="card-btn" type="button" data-index="' + i + '" aria-label="' + esc(p.title) + ' 프로젝트 열기">' +
-      '<span class="card-media"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) +
-      ' 스틸"' + imgLoading + ' decoding="async" draggable="false">' +
-      '<span class="card-title" aria-hidden="true">' + esc(p.title) + "</span>" +
-      "</span>" +
+      media +
       "</button>" +
       "</article>"
     );
@@ -1006,6 +1010,28 @@
 
   /* ---------------- 10. 프로젝트 상세 ---------------- */
 
+  /* 비공개 스틸 — project.hiddenStills = ["images/...", ...] 에 들어 있는 스틸 경로입니다.
+     · 이 배열이 없는 예전 작업물은 비공개 스틸이 없는 것(전부 공개)으로 그대로 동작합니다.
+     · 비공개 스틸은 공개 화면의 스틸 슬라이드·라이트박스·컬러바·영상 포스터·목록 대표 이미지에서 빠집니다.
+     · 파일 자체는 지우지 않으므로 #admin에서 체크를 풀면 다시 공개됩니다. */
+  function projectHiddenStills(p) {
+    return (Array.isArray(p && p.hiddenStills) ? p.hiddenStills : [])
+      .map(function (s) {
+        return typeof s === "string" ? txt(s) : txt(s && s.src);
+      })
+      .filter(function (s) {
+        return has(s);
+      });
+  }
+
+  function isStillHidden(p, src) {
+    src = txt(src);
+    if (!src) return false;
+    return projectHiddenStills(p).indexOf(src) >= 0;
+  }
+
+  /* 공개 화면에 보여 줄 스틸만 (비공개 스틸 제외). 스틸 번호·슬라이드·자동 넘김·라이트박스·
+     컬러바·다음 스틸 선반입이 모두 이 목록을 기준으로 동작합니다. */
   function projectStills(p) {
     return (Array.isArray(p.stills) ? p.stills : [])
       .map(function (s) {
@@ -1013,18 +1039,36 @@
         return { src: s && s.src, caption: txt(s && s.caption) };
       })
       .filter(function (s) {
-        return has(s.src);
+        return has(s.src) && !isStillHidden(p, s.src);
       });
+  }
+
+  /* 목록 카드·상세 대표 이미지에 쓸 공개 대표 커버.
+     · 고른 대표 이미지(cover)가 비공개 스틸이면 공개 스틸 중 첫 번째가 대신하며,
+     · 공개 스틸도 없으면 공개할 대표 이미지가 없는 것("")으로 돌려줍니다(깨진 이미지 방지).
+     · cover 가 스틸과 무관한 별도 이미지면 비공개 대상이 아니므로 그대로 씁니다. */
+  function projectCover(p) {
+    p = p || {};
+    var cover = txt(p.cover);
+    if (cover && !isStillHidden(p, cover)) return cover;
+    var stills = projectStills(p);
+    if (stills.length) return stills[0].src;
+    return "";
   }
 
   /* 영상 포스터로 보여 줄 스틸 고르기.
      · videos[].poster : "cover" 또는 이미지 경로(스틸 경로 포함), 없으면 기본
      · (예전 형식) videoPosterIndex : 스틸 번호(0부터) / "cover", videoPoster : "cover" 또는 이미지 경로
-     · 기본: 첫 번째 스틸, 스틸도 없으면 대표 이미지(cover) */
+     · 비공개 스틸은 포스터로 쓰지 않고 기본(첫 공개 스틸 → 공개 대표 커버)으로 대체합니다.
+     · 기본: 첫 번째 공개 스틸, 스틸도 없으면 공개 대표 이미지(cover) */
   function posterFromValue(p, val, stills) {
     stills = stills || projectStills(p);
     val = txt(val);
-    if (val === "cover") return has(p.cover) ? { src: txt(p.cover), caption: "" } : null;
+    if (val && isStillHidden(p, val)) val = "";
+    if (val === "cover") {
+      var cover = projectCover(p);
+      return cover ? { src: cover, caption: "" } : null;
+    }
     if (val) {
       for (var i = 0; i < stills.length; i++) {
         if (stills[i].src === val) return stills[i];
@@ -1032,7 +1076,8 @@
       return { src: val, caption: "" };
     }
     if (stills.length) return stills[0];
-    if (has(p.cover)) return { src: txt(p.cover), caption: "" };
+    var fallbackCover = projectCover(p);
+    if (fallbackCover) return { src: fallbackCover, caption: "" };
     return null;
   }
 
@@ -1041,10 +1086,16 @@
     var n = NaN;
     if (typeof raw === "number") n = raw;
     else if (typeof raw === "string" && /^\d+$/.test(txt(raw))) n = parseInt(txt(raw), 10);
-    var stills = projectStills(p);
-    if (n >= 0 && n < stills.length) return stills[n].src;
+    // 예전 번호는 전체 스틸 기준이므로 전체 목록에서 찾되, 비공개 스틸이면 기본값으로 돌립니다.
+    var all = Array.isArray(p.stills) ? p.stills : [];
+    if (n >= 0 && n < all.length) {
+      var rawSrc = typeof all[n] === "string" ? txt(all[n]) : txt(all[n] && all[n].src);
+      if (rawSrc && !isStillHidden(p, rawSrc)) return rawSrc;
+      return "";
+    }
     var direct = txt(p.videoPoster || p.videoPosterUrl);
     if (raw === "cover" || direct === "cover") return "cover";
+    if (direct && isStillHidden(p, direct)) return "";
     return direct;
   }
 
@@ -1144,9 +1195,10 @@
         new Array(STILL_COLOR_COUNT + 1).join('<span class="still-colorbar-seg"></span>') +
         "</div>"
       );
-    } else if (has(p.cover)) {
+    } else if (has(projectCover(p))) {
+      // 공개 스틸이 없을 때만 대표 이미지로 대체 — 그 대표 이미지가 비공개 스틸이면 projectCover 가 "" 를 돌려줍니다.
       media.push(
-        '<figure class="project-lead"><img src="' + esc(p.cover) + '" alt="' +
+        '<figure class="project-lead"><img src="' + esc(projectCover(p)) + '" alt="' +
         esc(p.title) + ' 스틸" draggable="false"></figure>'
       );
     }

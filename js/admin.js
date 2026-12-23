@@ -273,6 +273,19 @@
     });
     out.stills = stills;
 
+    // 스틸별 비공개 — hiddenStills: ["images/..."] (공개 화면 스틸 슬라이드에서 빠지는 스틸 경로)
+    // 실제로 out.stills 에 남아 있는 경로만 남기고, 비공개 스틸이 없으면 필드를 쓰지 않습니다(예전 작업물과 같은 모양).
+    var hiddenStills = [];
+    (Array.isArray(p.hiddenStills) ? p.hiddenStills : []).forEach(function (h) {
+      var hsrc = typeof h === "string" ? txt(h) : txt(h && h.src);
+      if (!hsrc || hiddenStills.indexOf(hsrc) >= 0) return;
+      var exists = stills.some(function (st) {
+        return (typeof st === "string" ? st : txt(st && st.src)) === hsrc;
+      });
+      if (exists) hiddenStills.push(hsrc);
+    });
+    if (hiddenStills.length) out.hiddenStills = hiddenStills;
+
     // 영상 최대 5개 — videos: [ { url, poster } ] (비어 있는 슬롯은 저장하지 않습니다)
     // poster 는 ""(기본: 첫 스틸/커버) · "cover" · 이미지 경로(스틸 또는 직접 지정) 중 하나입니다.
     // 예전 단일 video(+ videoPosterIndex / videoPoster) 형식도 그대로 videos 로 옮겨 줍니다.
@@ -970,7 +983,7 @@
       '<li class="adm-row adm-item' + (pub ? "" : " adm-row--private") + (pinned ? " adm-row--pinned" : "") +
       '" data-index="' + i + '" data-pinned="' + (pinned ? "1" : "0") + '" data-id="' + esc(txt(p.id)) + '">' +
       dragHandleHTML() +
-      thumbHTML(txt(p.cover)) +
+      thumbHTML(activeCoverSrc(p)) +
       '<div class="adm-row-main">' +
       '<div class="adm-row-title">' + esc(txt(p.title) || "(제목 없음)") +
       (pinned ? '<span class="adm-badge adm-badge--pinned">📌 고정됨</span>' : "") +
@@ -1125,6 +1138,39 @@
       if (src) out.push(src);
     });
     return out;
+  }
+
+  /* 비공개 스틸 목록 — project.hiddenStills = ["images/...", ...] 에 들어 있는 스틸 경로.
+     이 필드가 없는 예전 작업물은 전부 공개로 취급합니다. */
+  function hiddenStillsOf(p) {
+    var out = [];
+    (Array.isArray(p && p.hiddenStills) ? p.hiddenStills : []).forEach(function (s) {
+      var src = typeof s === "string" ? txt(s) : txt(s && s.src);
+      if (src && out.indexOf(src) < 0) out.push(src);
+    });
+    return out;
+  }
+
+  function isStillHidden(p, src) {
+    src = txt(src);
+    return !!src && hiddenStillsOf(p).indexOf(src) >= 0;
+  }
+
+  /* 공개 화면에 보이는 스틸 경로만 (비공개 스틸 제외) */
+  function adminPublicStillSrcs(p) {
+    return adminProjectStills(p).filter(function (src) {
+      return !isStillHidden(p, src);
+    });
+  }
+
+  /* 공개 화면에 실제로 쓰일 대표 커버 — 대표 스틸(cover)이 비공개면 첫 공개 스틸로 대체, 없으면 "" */
+  function activeCoverSrc(p) {
+    if (!p) return "";
+    var cover = txt(p.cover);
+    if (cover && !isStillHidden(p, cover)) return cover;
+    var pub = adminPublicStillSrcs(p);
+    if (pub.length) return pub[0];
+    return "";
   }
 
   function insightsRangeHTML() {
@@ -1458,14 +1504,15 @@
   function insightsStillsHTML(p, proj, stills) {
     var list = Array.isArray(stills) ? stills : [];
     if (!list.length) return '<div class="adm-ins-stills"><p class="adm-hint">아직 스틸 체류 기록이 없습니다.</p></div>';
-    var srcs = adminProjectStills(proj);
+    // 공개 사이트는 비공개 스틸을 뺀 목록으로 스틸 번호(1부터)를 매기므로 여기서도 같은 순서를 씁니다.
+    var srcs = adminPublicStillSrcs(proj);
     var maxAvg = 0.1;
     list.forEach(function (s) {
       if (s.avgSec > maxAvg) maxAvg = s.avgSec;
     });
     var rows = list
       .map(function (s) {
-        var src = srcs[s.stillIdx - 1] || (proj ? stillSrc(proj.cover) : "") || "";
+        var src = srcs[s.stillIdx - 1] || (proj ? activeCoverSrc(proj) : "") || "";
         var w = Math.max(2, Math.min(100, Math.round((s.avgSec / maxAvg) * 100)));
         return (
           '<div class="adm-ins-still">' +
@@ -1510,7 +1557,7 @@
       .map(function (p, i) {
         var proj = findAdminProject(p.projectId);
         var title = proj ? txt(proj.title) || p.projectId : p.projectId;
-        var cover = proj ? stillSrc(proj.cover) || adminProjectStills(proj)[0] || "" : "";
+        var cover = proj ? activeCoverSrc(proj) : "";
         var isOpen = openId === p.projectId;
         var stills = (d.stills && d.stills[p.projectId]) || [];
         var html =
@@ -1679,6 +1726,7 @@
       shotBy: "",
       keyword: "",
       stills: [],
+      hiddenStills: [],
       beforeImage: "",
       afterImage: "",
       note: ""
@@ -1722,15 +1770,20 @@
     var stills = Array.isArray(d && d.stills) ? d.stills : [];
     var val = txt(current);
     var matched = false;
+    var hasPublic = stills.some(function (s) {
+      var src = stillSrc(s);
+      return !!src && !isStillHidden(d, src);
+    });
     var html =
       '<option value=""' + (val === "" ? " selected" : "") + ">" +
-      (stills.length ? "기본 — 첫 번째 스틸" : "기본 — 대표 이미지(커버)") + "</option>";
+      (hasPublic ? "기본 — 첫 공개 스틸" : "기본 — 대표 이미지(커버)") + "</option>";
     stills.forEach(function (s, i) {
       var src = stillSrc(s);
       var cap = stillCaption(s);
+      var hid = isStillHidden(d, src);
       if (val === src) matched = true;
       html += '<option value="' + esc(src) + '"' + (val === src ? " selected" : "") + '>' +
-        esc("스틸 " + (i + 1) + (cap ? " — " + cap : "")) + "</option>";
+        esc("스틸 " + (i + 1) + (cap ? " — " + cap : "") + (hid ? " (비공개 — 공개 화면에서는 기본 포스터로 대체)" : "")) + "</option>";
     });
     if (val && val !== "cover" && !matched) {
       html += '<option value="' + esc(val) + '" selected>' + esc("직접 지정한 이미지 — " + baseName(val)) + "</option>";
@@ -1854,31 +1907,54 @@
     });
   }
 
-  /* 대표 이미지가 어디서 왔는지: 갤러리 스틸 / 자동(첫 스틸) / 별도 이미지 / 없음 */
+  /* 대표 이미지가 어디서 왔는지: 갤러리 스틸 / 자동(첫 공개 스틸) / 비공개 대체(fallback) /
+     비공개뿐(private-only) / 별도 이미지(custom) / 없음(none) */
   function coverInfo(d) {
     var stills = Array.isArray(d && d.stills) ? d.stills : [];
     var cover = txt(d && d.cover);
+    var hidden = hiddenStillsOf(d);
+    var isHiddenAt = function (i) {
+      return hidden.indexOf(stillSrc(stills[i])) >= 0;
+    };
+    var firstPublic = -1;
+    for (var k = 0; k < stills.length; k++) {
+      if (stillSrc(stills[k]) && !isHiddenAt(k)) {
+        firstPublic = k;
+        break;
+      }
+    }
     if (cover) {
       for (var i = 0; i < stills.length; i++) {
-        if (stillSrc(stills[i]) === cover) return { kind: "still", index: i, src: cover };
+        if (stillSrc(stills[i]) === cover) {
+          if (!isHiddenAt(i)) return { kind: "still", index: i, src: cover };
+          // 대표 스틸이 비공개 — 공개 스틸 중 첫 번째가 대신 대표로 쓰입니다.
+          if (firstPublic >= 0)
+            return { kind: "fallback", fromIndex: i, index: firstPublic, src: stillSrc(stills[firstPublic]) };
+          return { kind: "private-only", fromIndex: i, index: -1, src: "" };
+        }
       }
       return { kind: "custom", index: -1, src: cover };
     }
-    if (stills.length) return { kind: "auto", index: 0, src: stillSrc(stills[0]) };
+    if (firstPublic >= 0) return { kind: "auto", index: firstPublic, src: stillSrc(stills[firstPublic]) };
+    if (stills.length) return { kind: "private-only", fromIndex: -1, index: -1, src: "" };
     return { kind: "none", index: -1, src: "" };
   }
 
-  function stillsListHTML(stills, cover) {
+  /* 스틸 갤러리 카드 목록 — 썸네일 바로 아래에 「비공개」 토글을 둡니다.
+     비공개로 체크된 스틸은 썸네일을 흐리게 + 「비공개」 배지로 구분되고, 대표 썸네일 라디오는 고를 수 없습니다. */
+  function stillsListHTML(d) {
+    var stills = Array.isArray(d && d.stills) ? d.stills : [];
     if (!stills.length) return "";
-    var c = txt(cover);
-    var info = coverInfo({ stills: stills, cover: c });
-    var hasStillCover = info.kind === "still" || info.kind === "auto";
+    var hidden = hiddenStillsOf(d);
+    var info = coverInfo(d);
+    var hasStillCover = info.kind === "still" || info.kind === "fallback" || info.kind === "auto";
     return stills
       .map(function (s, i) {
         var src = stillSrc(s);
-        var isCover = hasStillCover && src === info.src;
+        var isHidden = hidden.indexOf(src) >= 0;
+        var isCover = hasStillCover && !isHidden && src === info.src;
         return (
-          '<li class="adm-still' + (isCover ? " is-cover" : "") + '" data-still-index="' + i + '">' +
+          '<li class="adm-still' + (isCover ? " is-cover" : "") + (isHidden ? " is-private" : "") + '" data-still-index="' + i + '">' +
           '<div class="adm-still-head">' +
           '<span class="adm-still-lead">' +
           '<span class="adm-still-num" aria-hidden="true">' + (i + 1) + "</span>" +
@@ -1889,11 +1965,17 @@
           '<circle cx="2.5" cy="13.5" r="1.45"/><circle cx="7.5" cy="13.5" r="1.45"/>' +
           "</svg></span>" +
           "</span>" +
-          '<label class="adm-still-cover">' +
+          '<label class="adm-still-cover' + (isHidden ? " is-disabled" : "") + '"' +
+          (isHidden ? ' title="비공개 스틸은 대표 썸네일로 고를 수 없습니다"' : "") + ">" +
           '<input type="radio" name="coverStill" value="' + i + '" data-cover-radio="' + i + '"' +
-          (isCover ? " checked" : "") + '> <span>썸네일</span></label>' +
+          (isCover ? " checked" : "") + (isHidden ? " disabled" : "") + '> <span>썸네일</span></label>' +
           "</div>" +
-          '<div class="adm-still-thumb" title="끌어서 순서 바꾸기"><img src="' + esc(src) + '" alt="" draggable="false"></div>' +
+          '<div class="adm-still-thumb" title="끌어서 순서 바꾸기"><img src="' + esc(src) + '" alt="" draggable="false">' +
+          (isHidden ? '<span class="adm-still-private-badge">비공개</span>' : "") +
+          "</div>" +
+          '<label class="adm-still-private' + (isHidden ? " is-checked" : "") + '">' +
+          '<input type="checkbox" data-still-private="' + i + '"' + (isHidden ? " checked" : "") + '>' +
+          '<span class="adm-still-private-text"><b>비공개</b><small>공개 스틸에서 숨김</small></span></label>' +
           '<input class="adm-input adm-input--sm" data-still-caption="' + i + '" placeholder="설명 (선택)" value="' +
           esc(stillCaption(s)) + '">' +
           '<div class="adm-still-actions">' +
@@ -1909,15 +1991,50 @@
       .join("");
   }
 
+  /* 스틸 갤러리 아래 안내 — 대표 스틸을 비공개로 바꿨을 때 / 모든 스틸이 비공개일 때 / 비공개 스틸이 있을 때 */
+  function stillsNoteHTML(d) {
+    var stills = Array.isArray(d && d.stills) ? d.stills : [];
+    if (!stills.length) return "";
+    var hiddenCount = stills.filter(function (s) {
+      return isStillHidden(d, stillSrc(s));
+    }).length;
+    var info = coverInfo(d);
+    var items = [];
+    if (hiddenCount >= stills.length) {
+      items.push({
+        kind: "warn",
+        text: "모든 스틸이 비공개입니다. 공개 화면에는 스틸 슬라이드·컬러바가 나오지 않고, 대표 썸네일도 표시되지 않습니다. (영상이 있으면 영상은 그대로 보이고, 비공개 스틸 파일은 지워지지 않습니다.)"
+      });
+    } else if (info.kind === "fallback") {
+      items.push({
+        kind: "warn",
+        text: "대표 썸네일로 고른 스틸 " + (info.fromIndex + 1) + "번이 비공개입니다. 공개 화면에서는 첫 공개 스틸(" + (info.index + 1) + "번)이 대신 대표로 표시됩니다. 그 스틸의 비공개를 해제하면 다시 원래 대표로 돌아옵니다."
+      });
+    }
+    if (hiddenCount > 0 && hiddenCount < stills.length) {
+      items.push({
+        kind: "info",
+        text: "비공개 스틸 " + hiddenCount + "장 · 공개 스틸 " + (stills.length - hiddenCount) + "장 — 비공개 스틸은 공개 사이트의 스틸 슬라이드에서 빠지고, 파일은 그대로 남아 여기서 다시 공개할 수 있습니다."
+      });
+    }
+    return items
+      .map(function (it) {
+        return '<p class="adm-still-note-item adm-still-note-item--' + it.kind + '">' + esc(it.text) + "</p>";
+      })
+      .join("");
+  }
+
   function stillsBlockHTML(d) {
     var stills = Array.isArray(d && d.stills) ? d.stills : [];
     return (
-      '<ul class="adm-stills" id="adm-stills">' + stillsListHTML(stills, d && d.cover) + "</ul>" +
+      '<ul class="adm-stills" id="adm-stills">' + stillsListHTML(d) + "</ul>" +
+      '<div id="adm-still-note">' + stillsNoteHTML(d) + "</div>" +
       '<div class="adm-btn-row">' +
       '<label class="adm-btn adm-btn-file">스틸 추가' +
       '<input type="file" accept="image/*" multiple data-file="stills" hidden></label>' +
       "</div>" +
-      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 가로형(16:9) · 세로형(9:16) · 4:5 등 어떤 비율이든 함께 올릴 수 있고, 올린 파일은 리사이즈·크롭 없이 원본 비율 그대로 저장·표시됩니다. 상세 화면은 위에서부터 순서대로이고, 카드를 마우스로 끌어다 순서를 바꿀 수 있습니다. 폰·아이패드에서는 카드 위의 <b>⠿ 핸들</b>을 손가락으로 잡고 끌면 순서가 바뀝니다. (핸들 바깥을 훑으면 평소처럼 스크롤됩니다.) 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 번째 스틸)</p>'
+      '<p class="adm-hint" style="margin-top:8px">여러 장을 한 번에 고를 수 있습니다. 가로형(16:9) · 세로형(9:16) · 4:5 등 어떤 비율이든 함께 올릴 수 있고, 올린 파일은 리사이즈·크롭 없이 원본 비율 그대로 저장·표시됩니다. 상세 화면은 위에서부터 순서대로이고, 카드를 마우스로 끌어다 순서를 바꿀 수 있습니다. 폰·아이패드에서는 카드 위의 <b>⠿ 핸들</b>을 손가락으로 잡고 끌면 순서가 바뀝니다. (핸들 바깥을 훑으면 평소처럼 스크롤됩니다.) 카드의 <b>썸네일</b> 라디오를 고르면 그 스틸이 Work 목록의 대표 이미지가 됩니다. (고르지 않으면 첫 공개 스틸)</p>' +
+      '<p class="adm-hint" style="margin-top:6px">카드 썸네일 아래 <b>비공개</b>를 체크하면 그 스틸은 공개 사이트의 스틸 슬라이드·라이트박스·컬러바에서 빠집니다. 파일은 지워지지 않고 체크를 풀면 다시 공개됩니다. 대표로 고른 스틸을 비공개로 바꾸면 공개 스틸 중 첫 번째가 대신 대표로 쓰이고, 모든 스틸이 비공개면 공개 화면에 스틸이 나오지 않습니다.</p>'
     );
   }
 
@@ -1927,12 +2044,18 @@
     var status = "";
     if (info.kind === "still")
       status = "스틸 갤러리 " + (info.index + 1) + "번째 스틸을 대표 썸네일로 쓰고 있습니다.";
+    else if (info.kind === "fallback")
+      status = "대표 썸네일로 고른 스틸 " + (info.fromIndex + 1) + "번이 비공개라 공개 화면에서는 첫 공개 스틸(" + (info.index + 1) + "번)이 대신 표시됩니다.";
+    else if (info.kind === "private-only")
+      status = info.fromIndex >= 0
+        ? "대표 썸네일로 고른 스틸 " + (info.fromIndex + 1) + "번이 비공개이고 공개 스틸이 하나도 없습니다. 공개 화면에는 이 작업물의 대표 썸네일이 표시되지 않습니다."
+        : "모든 스틸이 비공개라 공개 화면에 보여 줄 스틸·대표 이미지가 없습니다.";
     else if (info.kind === "auto")
-      status = "아직 고르지 않아 첫 번째 스틸이 대표 썸네일로 쓰입니다. 스틸 카드의 「썸네일」 라디오로 바꿀 수 있습니다.";
+      status = "아직 고르지 않아 첫 공개 스틸" + (info.index > 0 ? "(" + (info.index + 1) + "번)" : "") + "이 대표 썸네일로 쓰입니다. 스틸 카드의 「썸네일」 라디오로 바꿀 수 있습니다.";
     else if (info.kind === "custom")
       status = "갤러리 스틸과 별개인 대표 이미지를 쓰고 있습니다. · " + fileNote(info.src);
     else
-      status = "아직 대표 이미지가 없습니다. 스틸 갤러리에 이미지를 올리면 첫 번째 스틸이 자동으로 대표가 되고, 카드의 「썸네일」 라디오로 고를 수 있습니다.";
+      status = "아직 대표 이미지가 없습니다. 스틸 갤러리에 이미지를 올리면 첫 공개 스틸이 자동으로 대표가 되고, 카드의 「썸네일」 라디오로 고를 수 있습니다.";
 
     var open = info.kind === "custom" ? " open" : "";
     return (
@@ -2105,6 +2228,20 @@
       }
     });
 
+    // 스틸별 「비공개」 체크 상태도 현재 화면 값으로 맞춰 둡니다. (스틸 추가·이동·삭제 전에 체크가 풀리지 않게)
+    var privBoxes = qsa("[data-still-private]");
+    if (privBoxes.length) {
+      var hset = [];
+      privBoxes.forEach(function (cb) {
+        if (!cb.checked) return;
+        var pi = parseInt(cb.getAttribute("data-still-private"), 10);
+        var ps = S.editing.draft.stills[pi];
+        var psrc = ps && stillSrc(ps);
+        if (psrc && hset.indexOf(psrc) < 0) hset.push(psrc);
+      });
+      S.editing.draft.hiddenStills = hset;
+    }
+
     // 영상 포스터 선택도 현재 화면 값으로 맞춰 둡니다. (스틸 추가·이동 전에 선택이 풀리지 않게)
     qsa("[data-video-poster]").forEach(function (sel) {
       var i = parseInt(sel.getAttribute("data-video-poster"), 10);
@@ -2117,9 +2254,32 @@
     var list = el("adm-stills");
     if (!list || !S.editing) return;
     var d = S.editing.draft;
-    list.innerHTML = stillsListHTML(d.stills, d.cover);
+    list.innerHTML = stillsListHTML(d);
+    var note = el("adm-still-note");
+    if (note) note.innerHTML = stillsNoteHTML(d);
     refreshVideoPosterOptions();
     refreshCover();
+  }
+
+  /* 스틸 카드의 「비공개」 체크박스 토글 — hiddenStills 에 경로를 넣고 뺍니다. */
+  function toggleStillPrivate(i, on) {
+    if (!S.editing) return;
+    syncStillsFromDom();
+    var d = S.editing.draft;
+    var s = d.stills[i];
+    var src = stillSrc(s);
+    if (!src) return;
+    var hidden = hiddenStillsOf(d);
+    var at = hidden.indexOf(src);
+    if (on && at < 0) hidden.push(src);
+    if (!on && at >= 0) hidden.splice(at, 1);
+    d.hiddenStills = hidden;
+    refreshStills();
+    status(
+      on
+        ? "스틸 " + (i + 1) + "을(를) 비공개로 바꿨습니다. 「사이트에 반영」을 누르면 공개 사이트의 스틸 슬라이드에서 빠집니다."
+        : "스틸 " + (i + 1) + "을(를) 다시 공개했습니다. 「사이트에 반영」을 누르면 공개 사이트에 다시 나옵니다."
+    );
   }
 
   function refreshVideoPosterOptions() {
@@ -2138,14 +2298,21 @@
     if (!list || !S.editing) return;
     var d = S.editing.draft;
     var info = coverInfo(d);
-    var hasStillCover = info.kind === "still" || info.kind === "auto";
+    var hasStillCover = info.kind === "still" || info.kind === "fallback" || info.kind === "auto";
     qsa(".adm-still", list).forEach(function (li) {
       var idx = parseInt(li.getAttribute("data-still-index"), 10);
       var s = d.stills[idx];
-      var on = !!s && hasStillCover && stillSrc(s) === info.src;
+      var src = s ? stillSrc(s) : "";
+      var isHidden = isStillHidden(d, src);
+      var on = !!s && !isHidden && hasStillCover && src === info.src;
       li.classList.toggle("is-cover", on);
       var r = li.querySelector('input[name="coverStill"]');
-      if (r) r.checked = on;
+      if (r) {
+        r.checked = on;
+        r.disabled = isHidden;
+      }
+      var lab = li.querySelector(".adm-still-cover");
+      if (lab) lab.classList.toggle("is-disabled", isHidden);
     });
   }
 
@@ -2164,6 +2331,11 @@
     var s = d.stills[i];
     var src = stillSrc(s);
     if (!src) return;
+    // 비공개 스틸은 대표 썸네일로 고를 수 없습니다.
+    if (isStillHidden(d, src)) {
+      refreshCover();
+      return;
+    }
     var old = txt(d.cover);
     if (old === src) {
       refreshCover();
@@ -2244,15 +2416,24 @@
     var idEl = f.querySelector('[name="id"]');
     d.id = txt(idEl && idEl.value).toLowerCase();
 
-    // 대표 이미지를 따로 고르지 않았으면 첫 번째 스틸이 대표 이미지로 들어갑니다.
-    if (!txt(d.cover) && d.stills.length) d.cover = stillSrc(d.stills[0]);
+    // 대표 이미지를 따로 고르지 않았으면 첫 공개 스틸이 대표 이미지로 들어갑니다.
+    // (앞 스틸들이 비공개면 건너뛰고, 모든 스틸이 비공개면 cover 를 비워 둡니다 — 공개 화면은 빈 타일로 방어)
+    if (!txt(d.cover) && d.stills.length) {
+      for (var si = 0; si < d.stills.length; si++) {
+        var ssrc = stillSrc(d.stills[si]);
+        if (ssrc && !isStillHidden(d, ssrc)) {
+          d.cover = ssrc;
+          break;
+        }
+      }
+    }
 
     var errors = [];
     if (!d.title) errors.push("제목을 입력해 주세요.");
     if (!d.id) errors.push("주소용 이름(id)을 입력해 주세요. 영문 소문자·숫자·하이픈만 쓸 수 있습니다.");
     else if (!validId(d.id)) errors.push("주소용 이름은 영문 소문자·숫자·하이픈만 쓸 수 있습니다. (예: ioniq-6n)");
     else if (idTaken(d.id, S.editing.index)) errors.push("‘" + d.id + "’ 은(는) 다른 프로젝트가 이미 쓰고 있습니다. 다른 이름을 써 주세요.");
-    if (!txt(d.cover)) errors.push("대표 이미지를 지정해 주세요. 스틸 갤러리에 이미지를 올린 뒤 카드의 「썸네일」을 골라 주세요.");
+    if (!txt(d.cover) && !d.stills.length) errors.push("대표 이미지를 지정해 주세요. 스틸 갤러리에 이미지를 올린 뒤 카드의 「썸네일」을 골라 주세요.");
     if (!txt(d.category)) errors.push("카테고리를 골라 주세요.");
     if (d.year && !/^\d{4}$/.test(d.year)) errors.push("연도는 숫자 4자리로 적어 주세요. (예: 2026)");
     if (!!txt(d.beforeImage) !== !!txt(d.afterImage))
@@ -2288,6 +2469,7 @@
       shotBy: d.shotBy,
       keyword: d.keyword,
       stills: d.stills,
+      hiddenStills: d.hiddenStills,
       beforeImage: d.beforeImage,
       afterImage: d.afterImage,
       note: d.note
@@ -2750,6 +2932,7 @@
       draft.stills = (S.projects[index].stills || []).map(function (s) {
         return typeof s === "string" ? { src: s, caption: "" } : { src: txt(s.src), caption: txt(s.caption) };
       });
+      draft.hiddenStills = hiddenStillsOf(S.projects[index]);
     }
     S.editing = {
       isNew: isNew,
@@ -3669,9 +3852,27 @@
       var removed = sd.stills.splice(i, 1)[0];
       var src = removed && stillSrc(removed);
       if (src && S.files[src] && !stillsUseSrc(sd.stills, src)) delete S.files[src];
-      // 지운 스틸이 대표 이미지였다면 첫 번째 스틸로 대표를 옮깁니다. (스틸이 다 없어지면 비움)
+      // 지운 스틸이 비공개 목록에 있었으면 함께 빠냅니다.
+      if (src) {
+        var hs = hiddenStillsOf(sd);
+        var hat = hs.indexOf(src);
+        if (hat >= 0) {
+          hs.splice(hat, 1);
+          sd.hiddenStills = hs;
+        }
+      }
+      // 지운 스틸이 대표 이미지였다면 첫 공개 스틸로 대표를 옮깁니다. (공개 스틸이 없으면 첫 스틸, 다 없어지면 비움)
       if (src && txt(sd.cover) === src) {
-        sd.cover = sd.stills.length ? stillSrc(sd.stills[0]) : "";
+        var nextCover = "";
+        for (var di = 0; di < sd.stills.length; di++) {
+          var dsrc = stillSrc(sd.stills[di]);
+          if (dsrc && !isStillHidden(sd, dsrc)) {
+            nextCover = dsrc;
+            break;
+          }
+        }
+        if (!nextCover && sd.stills.length) nextCover = stillSrc(sd.stills[0]);
+        sd.cover = nextCover;
       }
       // 지운 스틸을 포스터로 쓰던 영상이 있으면 기본값(첫 스틸/커버)으로 되돌립니다.
       if (Array.isArray(sd.videos)) {
@@ -3736,6 +3937,11 @@
       var fileIndex = parseInt(t.getAttribute("data-i"), 10);
       handleFiles(t.files, kind, isNaN(fileIndex) ? -1 : fileIndex);
       t.value = "";
+      return;
+    }
+    if (t.matches && t.matches('input[data-still-private]')) {
+      var pi = parseInt(t.getAttribute("data-still-private"), 10);
+      if (!isNaN(pi)) toggleStillPrivate(pi, !!t.checked);
       return;
     }
     if (t.matches && t.matches('input[name="coverStill"]')) {
